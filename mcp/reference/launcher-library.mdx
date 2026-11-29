@@ -1,6 +1,6 @@
 ---
 title: "Launcher library tools"
-description: "Manage media, creative versions, approvals, collections, and templates."
+description: "Manage media, Creatives, templates, Destinations, naming, copy and tags."
 ---
 
 Check capabilities and current access before a write. Use the exact tool arguments below. Read results before retrying an uncertain provider operation.
@@ -38,6 +38,7 @@ List a bounded active creative-family page inside the currently authorized works
 | Parameter | Type | Required / default |
 | --- | --- | --- |
 | `limit` | integer | `50` |
+| `filters` | object | `{"tag_ids": [], "archive": "active", "locale": null, "format": null, "copy_ready": null}` |
 | `after_id` | uuid or null | `null` |
 | `query` | string or null | `null` |
 
@@ -54,6 +55,82 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "filters": {
+      "additionalProperties": false,
+      "description": "Filter the current content of saved Creatives.",
+      "properties": {
+        "tag_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "archive": {
+          "default": "active",
+          "enum": [
+            "active",
+            "archived",
+            "all"
+          ],
+          "type": "string"
+        },
+        "locale": {
+          "anyOf": [
+            {
+              "maxLength": 35,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "format": {
+          "anyOf": [
+            {
+              "enum": [
+                "single_image",
+                "single_video",
+                "carousel",
+                "collection",
+                "flexible",
+                "existing_post",
+                "catalog"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "copy_ready": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object",
+      "default": {
+        "tag_ids": [],
+        "archive": "active",
+        "locale": null,
+        "format": null,
+        "copy_ready": null
+      }
     },
     "after_id": {
       "anyOf": [
@@ -162,7 +239,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_get
 
-Read saved version summaries newest first; content never changes in place. Use next_before_version for older versions, then versions_get for content.
+Read saved version summaries newest first; content never changes in place. The content field contains the first returned revision. For more content, repeat the call with next_detail_cursor as detail_cursor.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -171,6 +248,7 @@ Read saved version summaries newest first; content never changes in place. Use n
 | `creative_id` | uuid | Required |
 | `before_version` | integer or null | `null` |
 | `limit` | integer | `100` |
+| `detail_cursor` | string or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -205,50 +283,25 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "detail_cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
     "creative_id"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
-<span id="launcher-creative-versions-get" />
-
-## launcher_creative_versions_get
-
-Read one exact retained version with editable copy and media bindings. Content is immutable. Save edits as a new draft version.
-
-**Access:** `mcp:read`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `creative_id` | uuid | Required |
-| `version_id` | uuid | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "creative_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "version_id": {
-      "format": "uuid",
-      "type": "string"
-    }
-  },
-  "required": [
-    "creative_id",
-    "version_id"
   ],
   "type": "object"
 }
@@ -311,6 +364,15 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "maxItems": 100,
           "type": "array"
         },
+        "tag_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
         "source_group": {
           "anyOf": [
             {
@@ -534,6 +596,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "type": "object"
         },
         "variants": {
+          "default": [],
           "items": {
             "additionalProperties": false,
             "description": "A locale member identified independently of list order.",
@@ -599,7 +662,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "type": "object"
           },
           "maxItems": 50,
-          "minItems": 1,
           "type": "array"
         },
         "media": {
@@ -720,12 +782,214 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           },
           "maxItems": 100,
           "type": "array"
+        },
+        "variations": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "description": "An independently addressable cut and its neutral file assignments.",
+            "properties": {
+              "variation_id": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "name": {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              "languages": {
+                "default": [],
+                "items": {
+                  "additionalProperties": false,
+                  "description": "One normalized locale and its own copy and files.",
+                  "properties": {
+                    "locale": {
+                      "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+                      "type": "string"
+                    },
+                    "copy": {
+                      "additionalProperties": false,
+                      "description": "Draft copy for one language of one visual cut.",
+                      "properties": {
+                        "headline": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "primary_text": {
+                          "anyOf": [
+                            {
+                              "maxLength": 10000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "maxLength": 1000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "cta": {
+                      "anyOf": [
+                        {
+                          "maxLength": 64,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "files": {
+                      "default": [],
+                      "items": {
+                        "additionalProperties": false,
+                        "description": "A reference to one immutable library file.",
+                        "properties": {
+                          "media_file_id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "dimensions": {
+                            "additionalProperties": false,
+                            "description": "Measured pixel dimensions for one file assignment.",
+                            "properties": {
+                              "width": {
+                                "exclusiveMinimum": 0,
+                                "type": "integer"
+                              },
+                              "height": {
+                                "exclusiveMinimum": 0,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "width",
+                              "height"
+                            ],
+                            "type": "object"
+                          },
+                          "card_order": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          }
+                        },
+                        "required": [
+                          "media_file_id",
+                          "dimensions"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 100,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "locale"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              "neutral_files": {
+                "default": [],
+                "items": {
+                  "additionalProperties": false,
+                  "description": "A reference to one immutable library file.",
+                  "properties": {
+                    "media_file_id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "dimensions": {
+                      "additionalProperties": false,
+                      "description": "Measured pixel dimensions for one file assignment.",
+                      "properties": {
+                        "width": {
+                          "exclusiveMinimum": 0,
+                          "type": "integer"
+                        },
+                        "height": {
+                          "exclusiveMinimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "width",
+                        "height"
+                      ],
+                      "type": "object"
+                    },
+                    "card_order": {
+                      "anyOf": [
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
+                  },
+                  "required": [
+                    "media_file_id",
+                    "dimensions"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 100,
+                "type": "array"
+              }
+            },
+            "required": [
+              "variation_id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "maxItems": 100,
+          "type": "array"
         }
       },
       "required": [
         "format",
-        "default_locale",
-        "variants"
+        "default_locale"
       ],
       "type": "object"
     }
@@ -744,15 +1008,16 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_update
 
-Edit family metadata with the current lock version; content requires a new version.
+Edit metadata or content and return the resulting Creative ID.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
 | Parameter | Type | Required / default |
 | --- | --- | --- |
 | `creative_id` | uuid | Required |
-| `family` | object | Required |
 | `expected_version` | integer | Required |
+| `family` | object or null | `null` |
+| `content` | object or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -766,66 +1031,700 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "format": "uuid",
       "type": "string"
     },
-    "family": {
-      "additionalProperties": false,
-      "description": "Editable family metadata separate from immutable content.",
-      "properties": {
-        "schema_version": {
-          "const": 1,
-          "default": 1,
-          "type": "integer"
-        },
-        "name": {
-          "maxLength": 300,
-          "minLength": 1,
-          "type": "string"
-        },
-        "concept": {
-          "anyOf": [
-            {
-              "maxLength": 200,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "tags": {
-          "default": [],
-          "items": {
-            "type": "string"
-          },
-          "maxItems": 100,
-          "type": "array"
-        },
-        "source_group": {
-          "anyOf": [
-            {
-              "maxLength": 300,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        }
-      },
-      "required": [
-        "name"
-      ],
-      "type": "object"
-    },
     "expected_version": {
       "minimum": 1,
       "type": "integer"
+    },
+    "family": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "Editable family metadata separate from immutable content.",
+          "properties": {
+            "schema_version": {
+              "const": 1,
+              "default": 1,
+              "type": "integer"
+            },
+            "name": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "concept": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "tags": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            "tag_ids": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            "source_group": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "content": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "Content edits always create a draft and never accept approval inputs.",
+          "properties": {
+            "schema_version": {
+              "const": 1,
+              "default": 1,
+              "type": "integer"
+            },
+            "format": {
+              "enum": [
+                "single_image",
+                "single_video",
+                "carousel",
+                "collection",
+                "flexible",
+                "existing_post",
+                "catalog"
+              ],
+              "type": "string"
+            },
+            "language_mode": {
+              "default": "single",
+              "enum": [
+                "single",
+                "multilingual"
+              ],
+              "type": "string"
+            },
+            "default_locale": {
+              "type": "string"
+            },
+            "cta": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "source_spec": {
+              "additionalProperties": false,
+              "description": "Content origin references; credentials and ad codes are excluded.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "kind": {
+                  "default": "new_story",
+                  "enum": [
+                    "new_story",
+                    "existing_post",
+                    "catalog",
+                    "flexible"
+                  ],
+                  "type": "string"
+                },
+                "identity": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Nonsecret provider identity requirements.",
+                      "properties": {
+                        "schema_version": {
+                          "const": 1,
+                          "default": 1,
+                          "type": "integer"
+                        },
+                        "page_id": {
+                          "anyOf": [
+                            {
+                              "maxLength": 300,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "instagram_actor_id": {
+                          "anyOf": [
+                            {
+                              "maxLength": 300,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "post_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "catalog_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "product_set_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "instant_experience_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "partnership_identity_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "partnership_permission_ref": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "url_tags": {
+                  "anyOf": [
+                    {
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "tracking_pixel_ids": {
+                  "default": [],
+                  "items": {
+                    "pattern": "^[0-9]{1,32}$",
+                    "type": "string"
+                  },
+                  "maxItems": 25,
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "variants": {
+              "default": [],
+              "items": {
+                "additionalProperties": false,
+                "description": "A locale member identified independently of list order.",
+                "properties": {
+                  "schema_version": {
+                    "const": 1,
+                    "default": 1,
+                    "type": "integer"
+                  },
+                  "variant_key": {
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "locale": {
+                    "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+                    "type": "string"
+                  },
+                  "headline": {
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "primary_text": {
+                    "maxLength": 10000,
+                    "type": "string"
+                  },
+                  "description": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "destination_url": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2048,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "deep_link": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2048,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  }
+                },
+                "required": [
+                  "variant_key",
+                  "locale",
+                  "headline",
+                  "primary_text"
+                ],
+                "type": "object"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            "media": {
+              "default": [],
+              "items": {
+                "additionalProperties": false,
+                "description": "Exact immutable media assignment within one content version.",
+                "properties": {
+                  "schema_version": {
+                    "const": 1,
+                    "default": 1,
+                    "type": "integer"
+                  },
+                  "media_asset_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "slot_key": {
+                    "maxLength": 160,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "placement_key": {
+                    "anyOf": [
+                      {
+                        "maxLength": 100,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "position": {
+                    "default": 0,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "variant_key": {
+                    "anyOf": [
+                      {
+                        "maxLength": 100,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "asset_metadata": {
+                    "additionalProperties": false,
+                    "description": "Bounded nonsecret placement hints, not raw provider payloads.",
+                    "properties": {
+                      "schema_version": {
+                        "const": 1,
+                        "default": 1,
+                        "type": "integer"
+                      },
+                      "width_px": {
+                        "anyOf": [
+                          {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "height_px": {
+                        "anyOf": [
+                          {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "duration_ms": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "aspect_ratio": {
+                        "anyOf": [
+                          {
+                            "maxLength": 32,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "media_asset_id",
+                  "slot_key"
+                ],
+                "type": "object"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            "variations": {
+              "default": [],
+              "items": {
+                "additionalProperties": false,
+                "description": "An independently addressable cut and its neutral file assignments.",
+                "properties": {
+                  "variation_id": {
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 300,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "languages": {
+                    "default": [],
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "One normalized locale and its own copy and files.",
+                      "properties": {
+                        "locale": {
+                          "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+                          "type": "string"
+                        },
+                        "copy": {
+                          "additionalProperties": false,
+                          "description": "Draft copy for one language of one visual cut.",
+                          "properties": {
+                            "headline": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1000,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "primary_text": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 10000,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "description": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1000,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "cta": {
+                          "anyOf": [
+                            {
+                              "maxLength": 64,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "files": {
+                          "default": [],
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "A reference to one immutable library file.",
+                            "properties": {
+                              "media_file_id": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "dimensions": {
+                                "additionalProperties": false,
+                                "description": "Measured pixel dimensions for one file assignment.",
+                                "properties": {
+                                  "width": {
+                                    "exclusiveMinimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "height": {
+                                    "exclusiveMinimum": 0,
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "width",
+                                  "height"
+                                ],
+                                "type": "object"
+                              },
+                              "card_order": {
+                                "anyOf": [
+                                  {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              }
+                            },
+                            "required": [
+                              "media_file_id",
+                              "dimensions"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "locale"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 50,
+                    "type": "array"
+                  },
+                  "neutral_files": {
+                    "default": [],
+                    "items": {
+                      "additionalProperties": false,
+                      "description": "A reference to one immutable library file.",
+                      "properties": {
+                        "media_file_id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "dimensions": {
+                          "additionalProperties": false,
+                          "description": "Measured pixel dimensions for one file assignment.",
+                          "properties": {
+                            "width": {
+                              "exclusiveMinimum": 0,
+                              "type": "integer"
+                            },
+                            "height": {
+                              "exclusiveMinimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "width",
+                            "height"
+                          ],
+                          "type": "object"
+                        },
+                        "card_order": {
+                          "anyOf": [
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "required": [
+                        "media_file_id",
+                        "dimensions"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "variation_id",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "maxItems": 100,
+              "type": "array"
+            }
+          },
+          "required": [
+            "format",
+            "default_locale"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
     }
   },
   "required": [
     "creative_id",
-    "family",
     "expected_version"
   ],
   "type": "object"
@@ -867,495 +1766,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
   "required": [
     "creative_id",
     "expected_version"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
-<span id="launcher-creative-versions-create" />
-
-## launcher_creative_versions_create
-
-Save corrected content as a new immutable draft version; preserve prior successful launches.
-
-**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `creative_id` | uuid | Required |
-| `content` | object | Required |
-| `expected_version` | integer | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "creative_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "content": {
-      "additionalProperties": false,
-      "description": "Content edits always create a draft and never accept approval inputs.",
-      "properties": {
-        "schema_version": {
-          "const": 1,
-          "default": 1,
-          "type": "integer"
-        },
-        "format": {
-          "enum": [
-            "single_image",
-            "single_video",
-            "carousel",
-            "collection",
-            "flexible",
-            "existing_post",
-            "catalog"
-          ],
-          "type": "string"
-        },
-        "language_mode": {
-          "default": "single",
-          "enum": [
-            "single",
-            "multilingual"
-          ],
-          "type": "string"
-        },
-        "default_locale": {
-          "type": "string"
-        },
-        "cta": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "source_spec": {
-          "additionalProperties": false,
-          "description": "Content origin references; credentials and ad codes are excluded.",
-          "properties": {
-            "schema_version": {
-              "const": 1,
-              "default": 1,
-              "type": "integer"
-            },
-            "kind": {
-              "default": "new_story",
-              "enum": [
-                "new_story",
-                "existing_post",
-                "catalog",
-                "flexible"
-              ],
-              "type": "string"
-            },
-            "identity": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Nonsecret provider identity requirements.",
-                  "properties": {
-                    "schema_version": {
-                      "const": 1,
-                      "default": 1,
-                      "type": "integer"
-                    },
-                    "page_id": {
-                      "anyOf": [
-                        {
-                          "maxLength": 300,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "instagram_actor_id": {
-                      "anyOf": [
-                        {
-                          "maxLength": 300,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    }
-                  },
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "post_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "catalog_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "product_set_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "instant_experience_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "partnership_identity_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "partnership_permission_ref": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "url_tags": {
-              "anyOf": [
-                {
-                  "maxLength": 2048,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "tracking_pixel_ids": {
-              "default": [],
-              "items": {
-                "pattern": "^[0-9]{1,32}$",
-                "type": "string"
-              },
-              "maxItems": 25,
-              "type": "array"
-            }
-          },
-          "type": "object"
-        },
-        "variants": {
-          "items": {
-            "additionalProperties": false,
-            "description": "A locale member identified independently of list order.",
-            "properties": {
-              "schema_version": {
-                "const": 1,
-                "default": 1,
-                "type": "integer"
-              },
-              "variant_key": {
-                "maxLength": 100,
-                "minLength": 1,
-                "type": "string"
-              },
-              "locale": {
-                "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
-                "type": "string"
-              },
-              "headline": {
-                "maxLength": 1000,
-                "type": "string"
-              },
-              "primary_text": {
-                "maxLength": 10000,
-                "type": "string"
-              },
-              "description": {
-                "default": "",
-                "maxLength": 1000,
-                "type": "string"
-              },
-              "destination_url": {
-                "anyOf": [
-                  {
-                    "maxLength": 2048,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "deep_link": {
-                "anyOf": [
-                  {
-                    "maxLength": 2048,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              }
-            },
-            "required": [
-              "variant_key",
-              "locale",
-              "headline",
-              "primary_text"
-            ],
-            "type": "object"
-          },
-          "maxItems": 50,
-          "minItems": 1,
-          "type": "array"
-        },
-        "media": {
-          "default": [],
-          "items": {
-            "additionalProperties": false,
-            "description": "Exact immutable media assignment within one content version.",
-            "properties": {
-              "schema_version": {
-                "const": 1,
-                "default": 1,
-                "type": "integer"
-              },
-              "media_asset_id": {
-                "format": "uuid",
-                "type": "string"
-              },
-              "slot_key": {
-                "maxLength": 160,
-                "minLength": 1,
-                "type": "string"
-              },
-              "placement_key": {
-                "anyOf": [
-                  {
-                    "maxLength": 100,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "position": {
-                "default": 0,
-                "minimum": 0,
-                "type": "integer"
-              },
-              "variant_key": {
-                "anyOf": [
-                  {
-                    "maxLength": 100,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "asset_metadata": {
-                "additionalProperties": false,
-                "description": "Bounded nonsecret placement hints, not raw provider payloads.",
-                "properties": {
-                  "schema_version": {
-                    "const": 1,
-                    "default": 1,
-                    "type": "integer"
-                  },
-                  "width_px": {
-                    "anyOf": [
-                      {
-                        "exclusiveMinimum": 0,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "default": null
-                  },
-                  "height_px": {
-                    "anyOf": [
-                      {
-                        "exclusiveMinimum": 0,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "default": null
-                  },
-                  "duration_ms": {
-                    "anyOf": [
-                      {
-                        "minimum": 0,
-                        "type": "integer"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "default": null
-                  },
-                  "aspect_ratio": {
-                    "anyOf": [
-                      {
-                        "maxLength": 32,
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "default": null
-                  }
-                },
-                "type": "object"
-              }
-            },
-            "required": [
-              "media_asset_id",
-              "slot_key"
-            ],
-            "type": "object"
-          },
-          "maxItems": 100,
-          "type": "array"
-        }
-      },
-      "required": [
-        "format",
-        "default_locale",
-        "variants"
-      ],
-      "type": "object"
-    },
-    "expected_version": {
-      "minimum": 1,
-      "type": "integer"
-    }
-  },
-  "required": [
-    "creative_id",
-    "content",
-    "expected_version"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
-<span id="launcher-creative-versions-revoke" />
-
-## launcher_creative_versions_revoke
-
-Revoke the complete saved bundle with a reason; retained history remains immutable.
-
-**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `creative_id` | uuid | Required |
-| `version_id` | uuid | Required |
-| `reason` | string | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "creative_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "version_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "reason": {
-      "maxLength": 1000,
-      "minLength": 1,
-      "type": "string"
-    }
-  },
-  "required": [
-    "creative_id",
-    "version_id",
-    "reason"
   ],
   "type": "object"
 }
@@ -1955,6 +2365,11 @@ List bounded active templates within the authorized workspace.
 | Parameter | Type | Required / default |
 | --- | --- | --- |
 | `limit` | integer | `50` |
+| `search` | string or null | `null` |
+| `archived` | boolean | `false` |
+| `destination_refs` | array | `[]` |
+| `fits` | boolean or null | `null` |
+| `version_id` | uuid or null | `null` |
 | `after_id` | uuid or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
@@ -1970,6 +2385,80 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "search": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "archived": {
+      "default": false,
+      "type": "boolean"
+    },
+    "destination_refs": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "description": "Select one immutable Destination revision.",
+        "properties": {
+          "destination_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "destination_id",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "maxItems": 50,
+      "type": "array"
+    },
+    "fits": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "version_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "after_id": {
       "anyOf": [
@@ -2071,6 +2560,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "default": 1,
               "type": "integer"
             },
+            "destination_kinds": {
+              "default": [],
+              "items": {
+                "enum": [
+                  "website",
+                  "web_funnel",
+                  "web2app",
+                  "app_store",
+                  "deep_link"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
             "campaign": {
               "additionalProperties": false,
               "description": "Requested campaign declarations without claiming provider support.",
@@ -3090,6 +3593,81 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     "all",
                     "concept",
                     "manual"
+                  ],
+                  "type": "string"
+                },
+                "campaigns_by": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "creative",
+                    "concept",
+                    "language"
+                  ],
+                  "type": "string"
+                },
+                "group_by": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "creative",
+                    "variation",
+                    "concept",
+                    "language"
+                  ],
+                  "type": "string"
+                },
+                "min_ads_per_adset": {
+                  "default": 1,
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_ads_per_adset": {
+                  "default": 50,
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_campaigns": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "max_adsets_per_campaign": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "language_targeting": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "ad_language"
+                  ],
+                  "type": "string"
+                },
+                "fill": {
+                  "default": "sequential",
+                  "enum": [
+                    "sequential",
+                    "spread"
                   ],
                   "type": "string"
                 }
@@ -3181,6 +3759,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "default": 1,
               "type": "integer"
             },
+            "destination_kinds": {
+              "default": [],
+              "items": {
+                "enum": [
+                  "website",
+                  "web_funnel",
+                  "web2app",
+                  "app_store",
+                  "deep_link"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
             "campaign": {
               "additionalProperties": false,
               "description": "Requested campaign declarations without claiming provider support.",
@@ -4202,6 +4794,81 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     "manual"
                   ],
                   "type": "string"
+                },
+                "campaigns_by": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "creative",
+                    "concept",
+                    "language"
+                  ],
+                  "type": "string"
+                },
+                "group_by": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "creative",
+                    "variation",
+                    "concept",
+                    "language"
+                  ],
+                  "type": "string"
+                },
+                "min_ads_per_adset": {
+                  "default": 1,
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_ads_per_adset": {
+                  "default": 50,
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_campaigns": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "max_adsets_per_campaign": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "language_targeting": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "ad_language"
+                  ],
+                  "type": "string"
+                },
+                "fill": {
+                  "default": "sequential",
+                  "enum": [
+                    "sequential",
+                    "spread"
+                  ],
+                  "type": "string"
                 }
               },
               "type": "object"
@@ -4260,6 +4927,7 @@ Archive a template identity while retaining previously pinned configuration vers
 | --- | --- | --- |
 | `template_id` | uuid | Required |
 | `expected_version` | integer | Required |
+| `dry_run` | boolean | `false` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -4276,6 +4944,10 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "expected_version": {
       "minimum": 1,
       "type": "integer"
+    },
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
     }
   },
   "required": [
@@ -4299,6 +4971,7 @@ List imported asset IDs and metadata; storage locations stay private.
 | Parameter | Type | Required / default |
 | --- | --- | --- |
 | `limit` | integer | `50` |
+| `filters` | object | `{"tag_ids": [], "archive": "active", "locale": null, "width_px": null, "height_px": null, "sha256": null, "unused": null}` |
 | `search` | string or null | `null` |
 | `media_type` | image, video or null | `null` |
 | `source_kind` | upload, google_drive or null | `null` |
@@ -4319,6 +4992,100 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "filters": {
+      "additionalProperties": false,
+      "description": "Filter files by inspected properties and retained Creative assignments.",
+      "properties": {
+        "tag_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "archive": {
+          "default": "active",
+          "enum": [
+            "active",
+            "archived",
+            "all"
+          ],
+          "type": "string"
+        },
+        "locale": {
+          "anyOf": [
+            {
+              "maxLength": 35,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "width_px": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "height_px": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-fA-F]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unused": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object",
+      "default": {
+        "tag_ids": [],
+        "archive": "active",
+        "locale": null,
+        "width_px": null,
+        "height_px": null,
+        "sha256": null,
+        "unused": null
+      }
     },
     "search": {
       "anyOf": [
@@ -4423,6 +5190,8 @@ Read imported media metadata without private URLs or object keys.
 | Parameter | Type | Required / default |
 | --- | --- | --- |
 | `media_asset_id` | uuid | Required |
+| `limit` | integer | `50` |
+| `after_id` | uuid or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -4435,6 +5204,28 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "media_asset_id": {
       "format": "uuid",
       "type": "string"
+    },
+    "limit": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "after_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
@@ -4529,21 +5320,23 @@ Read local policy; preview must check current provider eligibility.
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
 <Accordion title="Full input schema">
-  ```json
-  {
-    "additionalProperties": false,
-    "properties": {
-      "ad_account_id": {
-        "format": "uuid",
-        "type": "string"
-      }
-    },
-    "required": [
-      "ad_account_id"
-    ],
-    "type": "object"
-  }
-  ```
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ad_account_id"
+  ],
+  "type": "object"
+}
+```
+
 </Accordion>
 
 <span id="launcher-languages-list" />
@@ -4557,13 +5350,15 @@ List every supported language identity; launch preview rechecks Meta.
 **Arguments:** none.
 
 <Accordion title="Full input schema">
-  ```json
-  {
-    "additionalProperties": false,
-    "properties": {},
-    "type": "object"
-  }
-  ```
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
 </Accordion>
 
 <span id="launcher-template-versions-get" />
@@ -4582,24 +5377,3916 @@ Read retained immutable configuration, including older pinned versions.
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
 <Accordion title="Full input schema">
-  ```json
-  {
-    "additionalProperties": false,
-    "properties": {
-      "template_id": {
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "template_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "version_id": {
+      "format": "uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "template_id",
+    "version_id"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-copy-resolve" />
+
+## launcher_copy_resolve
+
+Resolve copy and return the source of each field.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `data` | object | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "description": "Explicit variation copy and shared overrides for one locale.",
+      "properties": {
+        "locale": {
+          "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+          "type": "string"
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "creative_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "creative_version_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "variation_id": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "creative": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "description": "Independent localized fields. An absent field can receive a default.",
+              "properties": {
+                "headline": {
+                  "anyOf": [
+                    {
+                      "maxLength": 1000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "primary_text": {
+                  "anyOf": [
+                    {
+                      "maxLength": 10000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "maxLength": 1000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "cta": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "shared": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "description": "Independent localized fields. An absent field can receive a default.",
+              "properties": {
+                "headline": {
+                  "anyOf": [
+                    {
+                      "maxLength": 1000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "primary_text": {
+                  "anyOf": [
+                    {
+                      "maxLength": 10000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "maxLength": 1000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "cta": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "locale"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-copy-rules-create" />
+
+## launcher_copy_rules_create
+
+Save a workspace copy rule.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `data` | object | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "description": "Select a copy default when all requested tags match one locale.",
+      "properties": {
+        "headline": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "primary_text": {
+          "anyOf": [
+            {
+              "maxLength": 10000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cta": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "locale": {
+          "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+          "type": "string"
+        },
+        "match_tags": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "locale"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-copy-rules-delete" />
+
+## launcher_copy_rules_delete
+
+Preview or delete a copy rule.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `rule_id` | uuid | Required |
+| `expected_version` | integer | Required |
+| `dry_run` | boolean | `false` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "rule_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "rule_id",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-copy-rules-list" />
+
+## launcher_copy_rules_list
+
+List matching copy rules.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `locale` | string or null | `null` |
+| `tag` | string or null | `null` |
+| `limit` | integer | `50` |
+| `cursor` | string or null | `null` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "locale": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tag": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-copy-rules-update" />
+
+## launcher_copy_rules_update
+
+Save edits to a copy rule.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `rule_id` | uuid | Required |
+| `data` | object | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "rule_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "Omitted fields survive. An explicit null clears a copy field.",
+      "properties": {
+        "headline": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "primary_text": {
+          "anyOf": [
+            {
+              "maxLength": 10000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cta": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "locale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "match_tags": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "rule_id",
+    "data",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-creatives-create-bulk" />
+
+## launcher_creatives_create_bulk
+
+Preview groups or save them with their reviewed digest and request key. For a large preview, pass next_detail_cursor with the same arguments. Large receipts return saved IDs. Use launcher_creatives_get to read each one.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `data` | object | Required |
+| `section` | candidates, conflicts, creative_ids | `"candidates"` |
+| `cursor` | string or null | `null` |
+| `detail_cursor` | string or null | `null` |
+| `limit` | integer | `30` |
+| `expected_snapshot_digest` | string or null | `null` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "description": "Preview an explicit selection or atomically commit its reviewed digest.",
+      "properties": {
+        "source": {
+          "default": "media",
+          "enum": [
+            "media",
+            "launch_items"
+          ],
+          "type": "string"
+        },
+        "media_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "launch_item_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "ad_account_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "performance_filter": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "description": "Read or qualify confirmed ads over whole account-local days.",
+              "properties": {
+                "window_days": {
+                  "default": 7,
+                  "enum": [
+                    7,
+                    14,
+                    30,
+                    "all"
+                  ],
+                  "title": "Window Days"
+                },
+                "date_to": {
+                  "anyOf": [
+                    {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "unit": {
+                  "enum": [
+                    "ad",
+                    "ad_set",
+                    "campaign",
+                    "launch",
+                    "creative",
+                    "variation",
+                    "variation_locale",
+                    "media_asset"
+                  ],
+                  "type": "string",
+                  "default": "ad"
+                },
+                "group_ids": {
+                  "default": [],
+                  "items": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 5000,
+                  "type": "array"
+                },
+                "source": {
+                  "additionalProperties": false,
+                  "description": "Limit source mappings before grouping and ranking.",
+                  "properties": {
+                    "kind": {
+                      "default": "all",
+                      "enum": [
+                        "all",
+                        "lane",
+                        "manual",
+                        "creatives",
+                        "media"
+                      ],
+                      "type": "string"
+                    },
+                    "lane_id": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
+                  },
+                  "type": "object"
+                },
+                "destination_id": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "creative_ids": {
+                  "default": [],
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 5000,
+                  "type": "array"
+                },
+                "media_file_ids": {
+                  "default": [],
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 5000,
+                  "type": "array"
+                },
+                "variation_ids": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 5000,
+                  "type": "array"
+                },
+                "locales": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                "launch_ids": {
+                  "default": [],
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 5000,
+                  "type": "array"
+                },
+                "action_type": {
+                  "anyOf": [
+                    {
+                      "maxLength": 150,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "attribution_window": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "1d_click",
+                        "7d_click",
+                        "1d_view"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "metrics": {
+                  "default": [],
+                  "items": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "spend",
+                          "impressions",
+                          "clicks",
+                          "conversions",
+                          "conversion_value",
+                          "ctr",
+                          "cpm",
+                          "cpc",
+                          "cpa",
+                          "roas"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "maxItems": 10,
+                  "type": "array"
+                },
+                "conditions": {
+                  "default": [],
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "Compare one observed metric to the supplied threshold.",
+                    "properties": {
+                      "metric_ref": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "spend",
+                              "impressions",
+                              "clicks",
+                              "conversions",
+                              "conversion_value",
+                              "ctr",
+                              "cpm",
+                              "cpc",
+                              "cpa",
+                              "roas"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "op": {
+                        "enum": [
+                          "gte",
+                          "gt",
+                          "lte",
+                          "lt",
+                          "eq"
+                        ],
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,76}|(?=[\\d.]{1,77}0*$)\\d*\\.\\d*0*$)",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "metric_ref",
+                      "op",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 20,
+                  "type": "array"
+                },
+                "order_by": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "spend",
+                            "impressions",
+                            "clicks",
+                            "conversions",
+                            "conversion_value",
+                            "ctr",
+                            "cpm",
+                            "cpc",
+                            "cpa",
+                            "roas"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "order_direction": {
+                  "default": "desc",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ],
+                  "type": "string"
+                },
+                "top": {
+                  "anyOf": [
+                    {
+                      "maximum": 5000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "settings": {
+          "additionalProperties": false,
+          "description": "Bounded, reviewable inputs shared by bulk and launch preparation.",
+          "properties": {
+            "group_by": {
+              "default": "number",
+              "enum": [
+                "number",
+                "file"
+              ],
+              "type": "string"
+            },
+            "default_locale": {
+              "default": "en",
+              "type": "string"
+            },
+            "locales": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            "cta": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "assignments": {
+              "default": [],
+              "items": {
+                "additionalProperties": false,
+                "description": "Operator corrections to filename-derived grouping.",
+                "properties": {
+                  "media_file_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "group_key": {
+                    "anyOf": [
+                      {
+                        "maxLength": 300,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "creative_name": {
+                    "anyOf": [
+                      {
+                        "maxLength": 300,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "dimensions": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Measured pixel dimensions for one file assignment.",
+                        "properties": {
+                          "width": {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                          },
+                          "height": {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "width",
+                          "height"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "variation_id": {
+                    "anyOf": [
+                      {
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "variation_name": {
+                    "anyOf": [
+                      {
+                        "maxLength": 300,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "locale": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  }
+                },
+                "required": [
+                  "media_file_id"
+                ],
+                "type": "object"
+              },
+              "maxItems": 5000,
+              "type": "array"
+            },
+            "copy_by_locale": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "description": "Draft copy for one language of one visual cut.",
+                "properties": {
+                  "headline": {
+                    "anyOf": [
+                      {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "primary_text": {
+                    "anyOf": [
+                      {
+                        "maxLength": 10000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  }
+                },
+                "type": "object"
+              },
+              "maxProperties": 50,
+              "type": "object"
+            },
+            "copy_overrides": {
+              "default": [],
+              "items": {
+                "additionalProperties": false,
+                "description": "Explicit copy scoped to one cut and locale in a reviewed group.",
+                "properties": {
+                  "group_key": {
+                    "maxLength": 300,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "variation_id": {
+                    "maxLength": 300,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string"
+                  },
+                  "copy": {
+                    "additionalProperties": false,
+                    "description": "Draft copy for one language of one visual cut.",
+                    "properties": {
+                      "headline": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "primary_text": {
+                        "anyOf": [
+                          {
+                            "maxLength": 10000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "group_key",
+                  "variation_id",
+                  "locale",
+                  "copy"
+                ],
+                "type": "object"
+              },
+              "maxItems": 5000,
+              "type": "array"
+            },
+            "tag_ids": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "request_key": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "review_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object"
+    },
+    "section": {
+      "default": "candidates",
+      "enum": [
+        "candidates",
+        "conflicts",
+        "creative_ids"
+      ],
+      "type": "string"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "detail_cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "default": 30,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "expected_snapshot_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-destinations-archive" />
+
+## launcher_destinations_archive
+
+Preview or archive a destination.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `destination_id` | uuid | Required |
+| `expected_version` | integer | Required |
+| `dry_run` | boolean | `false` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "destination_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "dry_run": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "destination_id",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-destinations-create" />
+
+## launcher_destinations_create
+
+Save the first destination revision.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `data` | object | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "description": "Workspace click target and the customer app or web tracking settings.",
+      "properties": {
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "website",
+            "web_funnel",
+            "web2app",
+            "app_store",
+            "deep_link"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "type": "string"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "enum": [
+                "ios",
+                "android"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "meta_app_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "deep_link": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "dataset_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "event": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "url_tags": {
+          "default": "",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "app_tag": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "url"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-destinations-get" />
+
+## launcher_destinations_get
+
+Read the selected destination revision.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `destination_id` | uuid | Required |
+| `revision` | integer or null | `null` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "destination_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "revision": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "destination_id"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-destinations-list" />
+
+## launcher_destinations_list
+
+List matching destinations with a workspace-bound cursor.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `q` | string or null | `null` |
+| `kind` | website, web_funnel, web2app, app_store, deep_link or null | `null` |
+| `app_tag` | string or null | `null` |
+| `archived` | boolean | `false` |
+| `limit` | integer | `50` |
+| `cursor` | string or null | `null` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "q": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "website",
+            "web_funnel",
+            "web2app",
+            "app_store",
+            "deep_link"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "app_tag": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "archived": {
+      "default": false,
+      "type": "boolean"
+    },
+    "limit": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-destinations-restore" />
+
+## launcher_destinations_restore
+
+Restore a destination for new selections.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `destination_id` | uuid | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "destination_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "destination_id",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-destinations-update" />
+
+## launcher_destinations_update
+
+Save a new destination revision.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `destination_id` | uuid | Required |
+| `data` | object | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "destination_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "Only supplied fields change. Null clears an optional field.",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "website",
+                "web_funnel",
+                "web2app",
+                "app_store",
+                "deep_link"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "enum": [
+                "ios",
+                "android"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "meta_app_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "deep_link": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "dataset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "url_tags": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "app_tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "type": "object"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "destination_id",
+    "data",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-media-archive" />
+
+## launcher_media_archive
+
+Archive the selected files under a stable request key.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `media_ids` | array | Required |
+| `request_key` | string | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "media_ids": {
+      "items": {
         "format": "uuid",
         "type": "string"
       },
-      "version_id": {
+      "maxItems": 1000,
+      "minItems": 1,
+      "type": "array"
+    },
+    "request_key": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "media_ids",
+    "request_key"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-media-filename-preview" />
+
+## launcher_media_filename_preview
+
+Parse filenames without saving any files or tags.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `filenames` | array | Required |
+| `scheme` | object or null | `null` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "filenames": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "type": "array"
+    },
+    "scheme": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "One version of naming patterns, dictionaries and filename-to-tag mappings.",
+          "properties": {
+            "grammar_version": {
+              "const": 1,
+              "default": 1,
+              "type": "integer"
+            },
+            "patterns": {
+              "additionalProperties": {
+                "maxLength": 320,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "campaign",
+                  "adset",
+                  "ad",
+                  "creative",
+                  "media"
+                ],
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "filename_pattern": {
+              "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+              "maxLength": 240,
+              "minLength": 1,
+              "type": "string"
+            },
+            "mappings": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "dictionaries": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "filenames"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-media-restore" />
+
+## launcher_media_restore
+
+Restore the selected files under a stable request key.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `media_ids` | array | Required |
+| `request_key` | string | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "media_ids": {
+      "items": {
         "format": "uuid",
         "type": "string"
-      }
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "type": "array"
     },
-    "required": [
-      "template_id",
-      "version_id"
-    ],
-    "type": "object"
-  }
-  ```
+    "request_key": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "media_ids",
+    "request_key"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-naming-get" />
+
+## launcher_naming_get
+
+Read workspace naming rules.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+**Arguments:** none.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-naming-preview" />
+
+## launcher_naming_preview
+
+Preview names without saving changes.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `data` | object | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "description": "Evaluate saved or supplied patterns for bounded sample input.",
+      "properties": {
+        "scheme": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "description": "One version of naming patterns, dictionaries and filename-to-tag mappings.",
+              "properties": {
+                "grammar_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "patterns": {
+                  "additionalProperties": {
+                    "maxLength": 320,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "propertyNames": {
+                    "enum": [
+                      "campaign",
+                      "adset",
+                      "ad",
+                      "creative",
+                      "media"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "filename_pattern": {
+                  "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "mappings": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "dictionaries": {
+                  "additionalProperties": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "level": {
+          "enum": [
+            "campaign",
+            "adset",
+            "ad",
+            "creative",
+            "media"
+          ],
+          "type": "string"
+        },
+        "samples": {
+          "items": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "type": "array"
+        },
+        "instant": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "time_zone": {
+          "default": "UTC",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "samples"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "data"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-naming-update" />
+
+## launcher_naming_update
+
+Save a reviewed naming scheme.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `data` | object | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "additionalProperties": false,
+      "description": "One version of naming patterns, dictionaries and filename-to-tag mappings.",
+      "properties": {
+        "grammar_version": {
+          "const": 1,
+          "default": 1,
+          "type": "integer"
+        },
+        "patterns": {
+          "additionalProperties": {
+            "maxLength": 320,
+            "minLength": 1,
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "campaign",
+              "adset",
+              "ad",
+              "creative",
+              "media"
+            ],
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "filename_pattern": {
+          "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+          "maxLength": 240,
+          "minLength": 1,
+          "type": "string"
+        },
+        "mappings": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "dictionaries": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "data",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-tags-assign" />
+
+## launcher_tags_assign
+
+Apply tag changes to all reviewed records atomically.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `target_type` | creative, media | Required |
+| `target_ids` | array | Required |
+| `add` | array | `[]` |
+| `remove` | array | `[]` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "target_type": {
+      "enum": [
+        "creative",
+        "media"
+      ],
+      "type": "string"
+    },
+    "target_ids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "type": "array"
+    },
+    "add": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "remove": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 100,
+      "type": "array"
+    }
+  },
+  "required": [
+    "target_type",
+    "target_ids"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-tags-create" />
+
+## launcher_tags_create
+
+Create a tag group or a value.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `group` | string | Required |
+| `value` | string or null | `null` |
+| `color` | string | `"automatic"` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "group": {
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "color": {
+      "default": "automatic",
+      "type": "string"
+    }
+  },
+  "required": [
+    "group"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-tags-delete" />
+
+## launcher_tags_delete
+
+Delete an unused group or value.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `tag_id` | uuid | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "tag_id": {
+      "format": "uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "tag_id"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-tags-list" />
+
+## launcher_tags_list
+
+List canonical workspace tag groups and values.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+**Arguments:** none.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-tags-update" />
+
+## launcher_tags_update
+
+Update tag presentation.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `tag_id` | uuid | Required |
+| `display_name` | string or null | `null` |
+| `color` | string or null | `null` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "tag_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "display_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "color": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "tag_id"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-templates-draft" />
+
+## launcher_templates_draft
+
+Build unsaved defaults for the selected destinations.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `destination_refs` | array | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "destination_refs": {
+      "items": {
+        "additionalProperties": false,
+        "description": "Select one immutable Destination revision.",
+        "properties": {
+          "destination_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "destination_id",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "destination_refs"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-templates-restore" />
+
+## launcher_templates_restore
+
+Restore a template under the reviewed revision.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `template_id` | uuid | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "template_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "template_id",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-templates-update" />
+
+## launcher_templates_update
+
+Save template settings under the reviewed revision.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `template_id` | uuid | Required |
+| `data` | object | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "template_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "Named reusable exact template version input.",
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "config": {
+          "additionalProperties": false,
+          "description": "Typed initial template subset; capability evidence is external.",
+          "properties": {
+            "schema_version": {
+              "const": 1,
+              "default": 1,
+              "type": "integer"
+            },
+            "destination_kinds": {
+              "default": [],
+              "items": {
+                "enum": [
+                  "website",
+                  "web_funnel",
+                  "web2app",
+                  "app_store",
+                  "deep_link"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "campaign": {
+              "additionalProperties": false,
+              "description": "Requested campaign declarations without claiming provider support.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "objective": {
+                  "enum": [
+                    "OUTCOME_AWARENESS",
+                    "OUTCOME_TRAFFIC",
+                    "OUTCOME_ENGAGEMENT",
+                    "OUTCOME_LEADS",
+                    "OUTCOME_APP_PROMOTION",
+                    "OUTCOME_SALES"
+                  ],
+                  "type": "string"
+                },
+                "buying_type": {
+                  "default": "AUCTION",
+                  "enum": [
+                    "AUCTION",
+                    "RESERVED"
+                  ],
+                  "type": "string"
+                },
+                "special_categories": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "category_countries": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "adset_budget_sharing": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "objective"
+              ],
+              "type": "object"
+            },
+            "budget": {
+              "additionalProperties": false,
+              "description": "One budget owner and period using integer currency minor units.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "owner": {
+                  "enum": [
+                    "campaign",
+                    "adset"
+                  ],
+                  "type": "string"
+                },
+                "period": {
+                  "enum": [
+                    "daily",
+                    "lifetime"
+                  ],
+                  "type": "string"
+                },
+                "amount_minor": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 9223372036854775807,
+                  "type": "integer"
+                },
+                "currency": {
+                  "pattern": "^[A-Z]{3}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "owner",
+                "period",
+                "amount_minor",
+                "currency"
+              ],
+              "type": "object"
+            },
+            "adset": {
+              "additionalProperties": false,
+              "description": "Account-scoped capability validation owns enum compatibility.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "destination": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "optimization_goal": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "billing_event": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "promoted_object": {
+                  "additionalProperties": false,
+                  "description": "Explicit destination references validated further by capabilities.",
+                  "properties": {
+                    "schema_version": {
+                      "const": 1,
+                      "default": 1,
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "enum": [
+                        "website",
+                        "app",
+                        "web_app",
+                        "form",
+                        "messaging",
+                        "calls",
+                        "catalog",
+                        "event",
+                        "profile",
+                        "omnichannel"
+                      ],
+                      "type": "string"
+                    },
+                    "dataset_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "event": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "custom_conversion_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "application_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "store_url": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "os": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "page_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "form_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "channel": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "identity_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "flow_ref": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "phone": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "availability": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "catalog_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "product_set_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "event_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "profile_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "location_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "smart_pse_enabled": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "type": "object"
+                },
+                "targeting": {
+                  "additionalProperties": false,
+                  "description": "Country and audience controls with independent exclusions.",
+                  "properties": {
+                    "schema_version": {
+                      "const": 1,
+                      "default": 1,
+                      "type": "integer"
+                    },
+                    "countries": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "excluded_countries": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "included_locations": {
+                      "default": [],
+                      "items": {
+                        "additionalProperties": false,
+                        "description": "Exact location-search reference with optional city radius.",
+                        "properties": {
+                          "schema_version": {
+                            "const": 1,
+                            "default": 1,
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "enum": [
+                              "region",
+                              "city",
+                              "zip"
+                            ],
+                            "type": "string"
+                          },
+                          "key": {
+                            "maxLength": 100,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "radius": {
+                            "anyOf": [
+                              {
+                                "exclusiveMinimum": 0,
+                                "maximum": 1000,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "distance_unit": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "kilometer",
+                                  "mile"
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "key"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 100,
+                      "type": "array"
+                    },
+                    "excluded_locations": {
+                      "default": [],
+                      "items": {
+                        "additionalProperties": false,
+                        "description": "Exact location-search reference with optional city radius.",
+                        "properties": {
+                          "schema_version": {
+                            "const": 1,
+                            "default": 1,
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "enum": [
+                              "region",
+                              "city",
+                              "zip"
+                            ],
+                            "type": "string"
+                          },
+                          "key": {
+                            "maxLength": 100,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "radius": {
+                            "anyOf": [
+                              {
+                                "exclusiveMinimum": 0,
+                                "maximum": 1000,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "distance_unit": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "kilometer",
+                                  "mile"
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "key"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 100,
+                      "type": "array"
+                    },
+                    "genders": {
+                      "default": [],
+                      "items": {
+                        "enum": [
+                          1,
+                          2
+                        ],
+                        "type": "integer"
+                      },
+                      "type": "array"
+                    },
+                    "user_os": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 10,
+                      "type": "array"
+                    },
+                    "user_device": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 100,
+                      "type": "array"
+                    },
+                    "advantage_audience": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "custom_audiences": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "excluded_custom_audiences": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "locales": {
+                      "default": [],
+                      "items": {
+                        "type": "integer"
+                      },
+                      "type": "array"
+                    },
+                    "age_min": {
+                      "anyOf": [
+                        {
+                          "maximum": 65,
+                          "minimum": 13,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "age_max": {
+                      "anyOf": [
+                        {
+                          "maximum": 65,
+                          "minimum": 13,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "audience_semantics": {
+                      "default": "control",
+                      "enum": [
+                        "control",
+                        "suggestion"
+                      ],
+                      "type": "string"
+                    },
+                    "user_age_unknown": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "location_types": {
+                      "default": [],
+                      "items": {
+                        "enum": [
+                          "home",
+                          "recent",
+                          "travel_in",
+                          "frequently_in"
+                        ],
+                        "type": "string"
+                      },
+                      "maxItems": 4,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "placements": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "bid": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Bid values preserve minor units or decimal ROAS text.",
+                      "properties": {
+                        "schema_version": {
+                          "const": 1,
+                          "default": 1,
+                          "type": "integer"
+                        },
+                        "strategy": {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "amount_minor": {
+                          "anyOf": [
+                            {
+                              "exclusiveMinimum": 0,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "min_roas": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "required": [
+                        "strategy"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "delivery": {
+                  "additionalProperties": false,
+                  "description": "Deterministic schedule policy without automatic catch-up.",
+                  "properties": {
+                    "schema_version": {
+                      "const": 1,
+                      "default": 1,
+                      "type": "integer"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "dst_gap": {
+                      "const": "skip",
+                      "default": "skip",
+                      "type": "string"
+                    },
+                    "dst_repeat": {
+                      "const": "second",
+                      "default": "second",
+                      "type": "string"
+                    },
+                    "missed_run": {
+                      "const": "skip",
+                      "default": "skip",
+                      "type": "string"
+                    },
+                    "start_at": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "end_at": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "start_offset_seconds": {
+                      "anyOf": [
+                        {
+                          "maximum": 31536000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "duration_seconds": {
+                      "anyOf": [
+                        {
+                          "exclusiveMinimum": 0,
+                          "maximum": 31536000,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
+                  },
+                  "required": [
+                    "timezone"
+                  ],
+                  "type": "object"
+                },
+                "is_skadnetwork_attribution": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "attribution": {
+                  "default": [],
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "Explicit provider attribution event and bounded integer window.",
+                    "properties": {
+                      "schema_version": {
+                        "const": 1,
+                        "default": 1,
+                        "type": "integer"
+                      },
+                      "event_type": {
+                        "enum": [
+                          "CLICK_THROUGH",
+                          "VIEW_THROUGH",
+                          "ENGAGED_VIDEO_VIEW"
+                        ],
+                        "type": "string"
+                      },
+                      "window_days": {
+                        "maximum": 28,
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "event_type",
+                      "window_days"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 10,
+                  "type": "array"
+                },
+                "frequency": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Awareness frequency request; account eligibility is checked externally.",
+                      "properties": {
+                        "schema_version": {
+                          "const": 1,
+                          "default": 1,
+                          "type": "integer"
+                        },
+                        "impressions": {
+                          "exclusiveMinimum": 0,
+                          "maximum": 1000,
+                          "type": "integer"
+                        },
+                        "days": {
+                          "exclusiveMinimum": 0,
+                          "maximum": 90,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "impressions",
+                        "days"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "dayparts": {
+                  "default": [],
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "Ordered provider delivery interval without a general scheduler language.",
+                    "properties": {
+                      "schema_version": {
+                        "const": 1,
+                        "default": 1,
+                        "type": "integer"
+                      },
+                      "days": {
+                        "items": {
+                          "type": "integer"
+                        },
+                        "maxItems": 7,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "start_minute": {
+                        "exclusiveMaximum": 1440,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "end_minute": {
+                        "exclusiveMinimum": 0,
+                        "maximum": 1440,
+                        "type": "integer"
+                      },
+                      "timezone_type": {
+                        "default": "ADVERTISER",
+                        "enum": [
+                          "ADVERTISER",
+                          "USER"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "days",
+                      "start_minute",
+                      "end_minute"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                "beneficiary": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "payor": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "destination",
+                "optimization_goal",
+                "billing_event",
+                "promoted_object",
+                "targeting",
+                "delivery"
+              ],
+              "type": "object"
+            },
+            "creative_policy": {
+              "additionalProperties": false,
+              "description": "Whole-version language and partnership requirements.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "allowed_formats": {
+                  "items": {
+                    "enum": [
+                      "single_image",
+                      "single_video",
+                      "carousel",
+                      "collection",
+                      "flexible",
+                      "existing_post",
+                      "catalog"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "language_mode": {
+                  "default": "single",
+                  "enum": [
+                    "single",
+                    "multilingual"
+                  ],
+                  "type": "string"
+                },
+                "missing_variant_policy": {
+                  "const": "block",
+                  "default": "block",
+                  "type": "string"
+                },
+                "partnership_required": {
+                  "default": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "allowed_formats"
+              ],
+              "type": "object"
+            },
+            "naming": {
+              "additionalProperties": false,
+              "description": "Patterns are expanded and collision-checked before admission.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "campaign": {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "adset": {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "ad": {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "campaign",
+                "adset",
+                "ad"
+              ],
+              "type": "object"
+            },
+            "structure": {
+              "additionalProperties": false,
+              "description": "Bounded structure modes rather than a general workflow builder.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "mode": {
+                  "default": "all",
+                  "enum": [
+                    "all",
+                    "concept",
+                    "manual"
+                  ],
+                  "type": "string"
+                },
+                "campaigns_by": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "creative",
+                    "concept",
+                    "language"
+                  ],
+                  "type": "string"
+                },
+                "group_by": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "creative",
+                    "variation",
+                    "concept",
+                    "language"
+                  ],
+                  "type": "string"
+                },
+                "min_ads_per_adset": {
+                  "default": 1,
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_ads_per_adset": {
+                  "default": 50,
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_campaigns": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "max_adsets_per_campaign": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "language_targeting": {
+                  "default": "none",
+                  "enum": [
+                    "none",
+                    "ad_language"
+                  ],
+                  "type": "string"
+                },
+                "fill": {
+                  "default": "sequential",
+                  "enum": [
+                    "sequential",
+                    "spread"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "requested_status": {
+              "description": "Requested provider status, distinct from actual delivery.",
+              "enum": [
+                "PAUSED",
+                "ACTIVE"
+              ],
+              "type": "string",
+              "default": "PAUSED"
+            }
+          },
+          "required": [
+            "campaign",
+            "budget",
+            "adset",
+            "creative_policy",
+            "naming"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "config"
+      ],
+      "type": "object"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "template_id",
+    "data",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
 </Accordion>

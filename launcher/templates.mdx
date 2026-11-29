@@ -1,33 +1,18 @@
 ---
 title: "Create launch templates"
-description: "Save versioned campaign settings, budgets, destinations, and naming."
+description: "Set grouping, budgets, targeting and delivery for future Launches."
 ---
 
-A template holds settings you can reuse across launches. Saving an edit creates a new template version; earlier launches keep the settings they used.
+Select a campaign objective, choose who owns the budget, and set delivery and audience settings. Select a Destination when you prepare the Launch. A template's objective and the Destination must fit.
 
-## Create a template
+## Group ads and set a budget
 
-Open **Launcher → Templates** and select **Create template**. Set:
+Choose the number of ads per ad set. With ten eligible ads and a cap of three per set, the plan needs four sets if the last partial set is allowed. Check the actual plan after exclusions and batch limits.
 
-- Campaign objective and budget ownership.
-- Daily or lifetime budget, currency, and amount.
-- Destination, optimization goal, billing event, and promotion details.
-- Targeting and delivery settings.
-- Allowed creative formats and language mode.
-- Grouping and object naming.
+For campaign budgets, review the amount once per campaign. For ad set budgets, review each planned ad set. Keep the currency and period with the amount. A lifetime budget requires an end time. The launch trigger starts work in Superlaunch. Delivery dates control when created ads can run on Meta.
 
-Use the available selectors for provider objects such as Pages and promotion assets. Resolve exact IDs instead of entering an object name as an ID. Through MCP, use `launcher_assets_list` and follow its parent requirements and cursors. Pages and Instagram accounts come from synced data; check `sync_status` and `synced_at`. Other asset kinds use live provider discovery.
+## Apply settings
 
-## Budget and delivery
+Choose the template during [Launch setup](/launcher/launch) or [Lane setup](/launcher/schedules). Review the grouping and resulting budget before confirming. When a template changes, inspect the revised settings before you adopt them for a Lane. Each accepted Launch retains its own settings.
 
-Confirm that the budget currency matches the account. The web interface accepts displayed currency amounts; MCP fields ending in `_minor` use integer minor units. For USD, `1000` means $10.00.
-
-Review bid strategy, bid amount, or ROAS constraints where the chosen objective requires them. A ROAS value is a ratio, not a currency amount.
-
-Set the delivery time zone before entering start and end times. A launch schedule controls when Superlaunch starts work; template delivery settings control the provider's delivery times.
-
-## Reuse or revise
-
-Save the template and choose the version during [launch setup](/launcher/launch). Through MCP, use `launcher_templates_get` to inspect its versions, `launcher_template_versions_get` to read an exact retained version, and `launcher_template_versions_create` to save new settings.
-
-Archive a template to remove it from active use. Keep earlier version IDs when reviewing an existing launch or schedule.
+Use the [Destination guide](/launcher/destinations) for links, app IDs and tracking. Use [Naming](/launcher/naming) for the names of planned campaign objects.

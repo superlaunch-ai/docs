@@ -51,6 +51,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "additionalProperties": false,
       "description": "Open the media picker or create one bounded signed upload grant.",
       "properties": {
+        "tag_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "include_filename_tags": {
+          "default": false,
+          "type": "boolean"
+        },
+        "duplicate_policy": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "reuse_exact"
+          ],
+          "type": "string"
+        },
         "request_id": {
           "format": "uuid",
           "type": "string"
@@ -153,6 +174,7 @@ Upload up to ten files into the current workspace media library. The total inter
 | `media_id` | uuid or null | `null` |
 | `request_id` | uuid or null | `null` |
 | `ad_account_id` | uuid or null | `null` |
+| `intake` | object or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -245,6 +267,46 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "default": null,
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "intake": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "Apply the same explicit intake policy to each chosen file.",
+          "properties": {
+            "tag_ids": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            "include_filename_tags": {
+              "default": false,
+              "type": "boolean"
+            },
+            "duplicate_policy": {
+              "default": "allow",
+              "enum": [
+                "allow",
+                "reuse_exact"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "object",
         "null"
       ]
     }
@@ -1257,135 +1319,137 @@ Patch selected existing campaign fields. Budgets use integer account minor units
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
 <Accordion title="Full input schema">
-  ```json
-  {
-    "additionalProperties": false,
-    "properties": {
-      "payload": {
-        "additionalProperties": false,
-        "description": "Patch one existing campaign; monetary values use account minor units.",
-        "properties": {
-          "request_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "ad_account_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "target_id": {
-            "maxLength": 300,
-            "minLength": 1,
-            "type": "string"
-          },
-          "changes": {
-            "additionalProperties": false,
-            "description": "Campaign-level fields; zero spend_cap explicitly removes the cap.",
-            "properties": {
-              "name": {
-                "anyOf": [
-                  {
-                    "maxLength": 300,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "status": {
-                "anyOf": [
-                  {
-                    "enum": [
-                      "ACTIVE",
-                      "PAUSED"
-                    ],
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "daily_budget": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "lifetime_budget": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "bid_strategy": {
-                "anyOf": [
-                  {
-                    "enum": [
-                      "LOWEST_COST_WITHOUT_CAP",
-                      "LOWEST_COST_WITH_BID_CAP",
-                      "COST_CAP",
-                      "LOWEST_COST_WITH_MIN_ROAS"
-                    ],
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "spend_cap": {
-                "anyOf": [
-                  {
-                    "minimum": 0,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              }
-            },
-            "type": "object"
-          },
-          "dry_run": {
-            "default": true,
-            "type": "boolean"
-          }
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "payload": {
+      "additionalProperties": false,
+      "description": "Patch one existing campaign; monetary values use account minor units.",
+      "properties": {
+        "request_id": {
+          "format": "uuid",
+          "type": "string"
         },
-        "required": [
-          "request_id",
-          "ad_account_id",
-          "target_id",
-          "changes"
-        ],
-        "type": "object"
-      }
-    },
-    "required": [
-      "payload"
-    ],
-    "type": "object"
-  }
-  ```
+        "ad_account_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "target_id": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "changes": {
+          "additionalProperties": false,
+          "description": "Campaign-level fields; zero spend_cap explicitly removes the cap.",
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "PAUSED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "daily_budget": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "lifetime_budget": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "bid_strategy": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "LOWEST_COST_WITHOUT_CAP",
+                    "LOWEST_COST_WITH_BID_CAP",
+                    "COST_CAP",
+                    "LOWEST_COST_WITH_MIN_ROAS"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "spend_cap": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "type": "object"
+        },
+        "dry_run": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "ad_account_id",
+        "target_id",
+        "changes"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "payload"
+  ],
+  "type": "object"
+}
+```
+
 </Accordion>
 
 <span id="adsets-update" />
@@ -1403,1205 +1467,1207 @@ Patch existing ad-set settings. Dates require UTC offsets; nested objects merge 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
 <Accordion title="Full input schema">
-  ```json
-  {
-    "additionalProperties": false,
-    "properties": {
-      "payload": {
-        "additionalProperties": false,
-        "description": "Patch an existing ad set without changing parent budgets or status.",
-        "properties": {
-          "request_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "ad_account_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "target_id": {
-            "maxLength": 300,
-            "minLength": 1,
-            "type": "string"
-          },
-          "changes": {
-            "additionalProperties": false,
-            "description": "Editable ad-set settings, validated against its current parent and state.",
-            "properties": {
-              "name": {
-                "anyOf": [
-                  {
-                    "maxLength": 300,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "status": {
-                "anyOf": [
-                  {
-                    "enum": [
-                      "ACTIVE",
-                      "PAUSED"
-                    ],
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "daily_budget": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "lifetime_budget": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "bid_strategy": {
-                "anyOf": [
-                  {
-                    "enum": [
-                      "LOWEST_COST_WITHOUT_CAP",
-                      "LOWEST_COST_WITH_BID_CAP",
-                      "COST_CAP",
-                      "LOWEST_COST_WITH_MIN_ROAS"
-                    ],
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "start_time": {
-                "anyOf": [
-                  {
-                    "format": "date-time",
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "end_time": {
-                "anyOf": [
-                  {
-                    "format": "date-time",
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "targeting": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "description": "Partial targeting; nested objects merge and selected lists replace.",
-                    "properties": {
-                      "interests": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "An existing provider audience or interest identity.",
-                              "properties": {
-                                "id": {
-                                  "maxLength": 300,
-                                  "minLength": 1,
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id"
-                              ],
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "behaviors": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "An existing provider audience or interest identity.",
-                              "properties": {
-                                "id": {
-                                  "maxLength": 300,
-                                  "minLength": 1,
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id"
-                              ],
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "custom_audiences": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "An existing provider audience or interest identity.",
-                              "properties": {
-                                "id": {
-                                  "maxLength": 300,
-                                  "minLength": 1,
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id"
-                              ],
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "age_min": {
-                        "anyOf": [
-                          {
-                            "maximum": 65,
-                            "minimum": 18,
-                            "type": "integer"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "age_max": {
-                        "anyOf": [
-                          {
-                            "maximum": 65,
-                            "minimum": 18,
-                            "type": "integer"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "genders": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "enum": [
-                                1,
-                                2
-                              ],
-                              "type": "integer"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "locales": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "exclusiveMinimum": 0,
-                              "type": "integer"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "geo_locations": {
-                        "anyOf": [
-                          {
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "payload": {
+      "additionalProperties": false,
+      "description": "Patch an existing ad set without changing parent budgets or status.",
+      "properties": {
+        "request_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "ad_account_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "target_id": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "changes": {
+          "additionalProperties": false,
+          "description": "Editable ad-set settings, validated against its current parent and state.",
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "PAUSED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "daily_budget": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "lifetime_budget": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "bid_strategy": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "LOWEST_COST_WITHOUT_CAP",
+                    "LOWEST_COST_WITH_BID_CAP",
+                    "COST_CAP",
+                    "LOWEST_COST_WITH_MIN_ROAS"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "start_time": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "end_time": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "targeting": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "description": "Partial targeting; nested objects merge and selected lists replace.",
+                  "properties": {
+                    "interests": {
+                      "anyOf": [
+                        {
+                          "items": {
                             "additionalProperties": false,
-                            "description": "Selected location lists; provided lists replace their previous contents.",
+                            "description": "An existing provider audience or interest identity.",
                             "properties": {
-                              "countries": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "pattern": "^[A-Z]{2}$",
-                                      "type": "string"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              },
-                              "regions": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "additionalProperties": false,
-                                      "description": "A provider geographic location key.",
-                                      "properties": {
-                                        "key": {
-                                          "maxLength": 300,
-                                          "minLength": 1,
-                                          "type": "string"
-                                        },
-                                        "radius": {
-                                          "anyOf": [
-                                            {
-                                              "maximum": 80,
-                                              "minimum": 1,
-                                              "type": "integer"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        },
-                                        "distance_unit": {
-                                          "anyOf": [
-                                            {
-                                              "enum": [
-                                                "mile",
-                                                "kilometer"
-                                              ],
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        }
-                                      },
-                                      "required": [
-                                        "key"
-                                      ],
-                                      "type": "object"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              },
-                              "cities": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "additionalProperties": false,
-                                      "description": "A provider geographic location key.",
-                                      "properties": {
-                                        "key": {
-                                          "maxLength": 300,
-                                          "minLength": 1,
-                                          "type": "string"
-                                        },
-                                        "radius": {
-                                          "anyOf": [
-                                            {
-                                              "maximum": 80,
-                                              "minimum": 1,
-                                              "type": "integer"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        },
-                                        "distance_unit": {
-                                          "anyOf": [
-                                            {
-                                              "enum": [
-                                                "mile",
-                                                "kilometer"
-                                              ],
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        }
-                                      },
-                                      "required": [
-                                        "key"
-                                      ],
-                                      "type": "object"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              },
-                              "zips": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "additionalProperties": false,
-                                      "description": "A provider geographic location key.",
-                                      "properties": {
-                                        "key": {
-                                          "maxLength": 300,
-                                          "minLength": 1,
-                                          "type": "string"
-                                        },
-                                        "radius": {
-                                          "anyOf": [
-                                            {
-                                              "maximum": 80,
-                                              "minimum": 1,
-                                              "type": "integer"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        },
-                                        "distance_unit": {
-                                          "anyOf": [
-                                            {
-                                              "enum": [
-                                                "mile",
-                                                "kilometer"
-                                              ],
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        }
-                                      },
-                                      "required": [
-                                        "key"
-                                      ],
-                                      "type": "object"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              },
-                              "location_types": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "enum": [
-                                        "home",
-                                        "recent",
-                                        "travel_in"
-                                      ],
-                                      "type": "string"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              }
-                            },
-                            "type": "object"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "excluded_geo_locations": {
-                        "anyOf": [
-                          {
-                            "additionalProperties": false,
-                            "description": "Selected location lists; provided lists replace their previous contents.",
-                            "properties": {
-                              "countries": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "pattern": "^[A-Z]{2}$",
-                                      "type": "string"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              },
-                              "regions": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "additionalProperties": false,
-                                      "description": "A provider geographic location key.",
-                                      "properties": {
-                                        "key": {
-                                          "maxLength": 300,
-                                          "minLength": 1,
-                                          "type": "string"
-                                        },
-                                        "radius": {
-                                          "anyOf": [
-                                            {
-                                              "maximum": 80,
-                                              "minimum": 1,
-                                              "type": "integer"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        },
-                                        "distance_unit": {
-                                          "anyOf": [
-                                            {
-                                              "enum": [
-                                                "mile",
-                                                "kilometer"
-                                              ],
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        }
-                                      },
-                                      "required": [
-                                        "key"
-                                      ],
-                                      "type": "object"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              },
-                              "cities": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "additionalProperties": false,
-                                      "description": "A provider geographic location key.",
-                                      "properties": {
-                                        "key": {
-                                          "maxLength": 300,
-                                          "minLength": 1,
-                                          "type": "string"
-                                        },
-                                        "radius": {
-                                          "anyOf": [
-                                            {
-                                              "maximum": 80,
-                                              "minimum": 1,
-                                              "type": "integer"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        },
-                                        "distance_unit": {
-                                          "anyOf": [
-                                            {
-                                              "enum": [
-                                                "mile",
-                                                "kilometer"
-                                              ],
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        }
-                                      },
-                                      "required": [
-                                        "key"
-                                      ],
-                                      "type": "object"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              },
-                              "zips": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "additionalProperties": false,
-                                      "description": "A provider geographic location key.",
-                                      "properties": {
-                                        "key": {
-                                          "maxLength": 300,
-                                          "minLength": 1,
-                                          "type": "string"
-                                        },
-                                        "radius": {
-                                          "anyOf": [
-                                            {
-                                              "maximum": 80,
-                                              "minimum": 1,
-                                              "type": "integer"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        },
-                                        "distance_unit": {
-                                          "anyOf": [
-                                            {
-                                              "enum": [
-                                                "mile",
-                                                "kilometer"
-                                              ],
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "default": null
-                                        }
-                                      },
-                                      "required": [
-                                        "key"
-                                      ],
-                                      "type": "object"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              },
-                              "location_types": {
-                                "anyOf": [
-                                  {
-                                    "items": {
-                                      "enum": [
-                                        "home",
-                                        "recent",
-                                        "travel_in"
-                                      ],
-                                      "type": "string"
-                                    },
-                                    "type": "array"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "default": null
-                              }
-                            },
-                            "type": "object"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "excluded_custom_audiences": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "An existing provider audience or interest identity.",
-                              "properties": {
-                                "id": {
-                                  "maxLength": 300,
-                                  "minLength": 1,
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id"
-                              ],
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "targeting_automation": {
-                        "anyOf": [
-                          {
-                            "additionalProperties": false,
-                            "description": "Explicit Advantage audience control.",
-                            "properties": {
-                              "advantage_audience": {
-                                "enum": [
-                                  0,
-                                  1
-                                ],
-                                "type": "integer"
+                              "id": {
+                                "maxLength": 300,
+                                "minLength": 1,
+                                "type": "string"
                               }
                             },
                             "required": [
-                              "advantage_audience"
+                              "id"
                             ],
                             "type": "object"
                           },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "flexible_spec": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "Supported detailed targeting selections.",
-                              "properties": {
-                                "interests": {
-                                  "anyOf": [
-                                    {
-                                      "items": {
-                                        "additionalProperties": false,
-                                        "description": "An existing provider audience or interest identity.",
-                                        "properties": {
-                                          "id": {
-                                            "maxLength": 300,
-                                            "minLength": 1,
-                                            "type": "string"
-                                          }
-                                        },
-                                        "required": [
-                                          "id"
-                                        ],
-                                        "type": "object"
-                                      },
-                                      "type": "array"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "behaviors": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "An existing provider audience or interest identity.",
+                            "properties": {
+                              "id": {
+                                "maxLength": 300,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "custom_audiences": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "An existing provider audience or interest identity.",
+                            "properties": {
+                              "id": {
+                                "maxLength": 300,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "age_min": {
+                      "anyOf": [
+                        {
+                          "maximum": 65,
+                          "minimum": 18,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "age_max": {
+                      "anyOf": [
+                        {
+                          "maximum": 65,
+                          "minimum": 18,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "genders": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "enum": [
+                              1,
+                              2
+                            ],
+                            "type": "integer"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "locales": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "exclusiveMinimum": 0,
+                            "type": "integer"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "geo_locations": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Selected location lists; provided lists replace their previous contents.",
+                          "properties": {
+                            "countries": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "pattern": "^[A-Z]{2}$",
+                                    "type": "string"
+                                  },
+                                  "type": "array"
                                 },
-                                "behaviors": {
-                                  "anyOf": [
-                                    {
-                                      "items": {
-                                        "additionalProperties": false,
-                                        "description": "An existing provider audience or interest identity.",
-                                        "properties": {
-                                          "id": {
-                                            "maxLength": 300,
-                                            "minLength": 1,
-                                            "type": "string"
-                                          }
-                                        },
-                                        "required": [
-                                          "id"
-                                        ],
-                                        "type": "object"
-                                      },
-                                      "type": "array"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                },
-                                "custom_audiences": {
-                                  "anyOf": [
-                                    {
-                                      "items": {
-                                        "additionalProperties": false,
-                                        "description": "An existing provider audience or interest identity.",
-                                        "properties": {
-                                          "id": {
-                                            "maxLength": 300,
-                                            "minLength": 1,
-                                            "type": "string"
-                                          }
-                                        },
-                                        "required": [
-                                          "id"
-                                        ],
-                                        "type": "object"
-                                      },
-                                      "type": "array"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
+                                {
+                                  "type": "null"
                                 }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "publisher_platforms": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "enum": [
-                                "facebook",
-                                "instagram",
-                                "audience_network",
-                                "messenger",
-                                "threads"
                               ],
-                              "type": "string"
+                              "default": null
                             },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "facebook_positions": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "maxLength": 300,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "instagram_positions": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "maxLength": 300,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "audience_network_positions": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "maxLength": 300,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "messenger_positions": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "maxLength": 300,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "threads_positions": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "maxLength": 300,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "device_platforms": {
-                        "anyOf": [
-                          {
-                            "items": {
-                              "enum": [
-                                "mobile",
-                                "desktop"
+                            "regions": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "description": "A provider geographic location key.",
+                                    "properties": {
+                                      "key": {
+                                        "maxLength": 300,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "maximum": 80,
+                                            "minimum": 1,
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "distance_unit": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "mile",
+                                              "kilometer"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
                               ],
-                              "type": "string"
+                              "default": null
                             },
-                            "type": "array"
+                            "cities": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "description": "A provider geographic location key.",
+                                    "properties": {
+                                      "key": {
+                                        "maxLength": 300,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "maximum": 80,
+                                            "minimum": 1,
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "distance_unit": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "mile",
+                                              "kilometer"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "zips": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "description": "A provider geographic location key.",
+                                    "properties": {
+                                      "key": {
+                                        "maxLength": 300,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "maximum": 80,
+                                            "minimum": 1,
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "distance_unit": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "mile",
+                                              "kilometer"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "location_types": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "enum": [
+                                      "home",
+                                      "recent",
+                                      "travel_in"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
                           },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      }
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
                     },
-                    "type": "object"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "optimization_goal": {
-                "anyOf": [
-                  {
-                    "maxLength": 300,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "destination_type": {
-                "anyOf": [
-                  {
-                    "maxLength": 300,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "promoted_object": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "description": "Dataset/pixel and conversion event or destination resource selection.",
-                    "properties": {
-                      "pixel_id": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
+                    "excluded_geo_locations": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Selected location lists; provided lists replace their previous contents.",
+                          "properties": {
+                            "countries": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "pattern": "^[A-Z]{2}$",
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "regions": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "description": "A provider geographic location key.",
+                                    "properties": {
+                                      "key": {
+                                        "maxLength": 300,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "maximum": 80,
+                                            "minimum": 1,
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "distance_unit": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "mile",
+                                              "kilometer"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "cities": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "description": "A provider geographic location key.",
+                                    "properties": {
+                                      "key": {
+                                        "maxLength": 300,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "maximum": 80,
+                                            "minimum": 1,
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "distance_unit": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "mile",
+                                              "kilometer"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "zips": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "additionalProperties": false,
+                                    "description": "A provider geographic location key.",
+                                    "properties": {
+                                      "key": {
+                                        "maxLength": 300,
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "radius": {
+                                        "anyOf": [
+                                          {
+                                            "maximum": 80,
+                                            "minimum": 1,
+                                            "type": "integer"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "distance_unit": {
+                                        "anyOf": [
+                                          {
+                                            "enum": [
+                                              "mile",
+                                              "kilometer"
+                                            ],
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "location_types": {
+                              "anyOf": [
+                                {
+                                  "items": {
+                                    "enum": [
+                                      "home",
+                                      "recent",
+                                      "travel_in"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "type": "array"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
                           },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "custom_event_type": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "custom_conversion_id": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "application_id": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "object_store_url": {
-                        "anyOf": [
-                          {
-                            "format": "uri",
-                            "maxLength": 2083,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "page_id": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "product_set_id": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      }
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
                     },
-                    "type": "object"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "attribution_spec": {
-                "anyOf": [
-                  {
-                    "items": {
-                      "additionalProperties": false,
-                      "description": "Explicit click or view attribution window.",
-                      "properties": {
-                        "event_type": {
-                          "enum": [
-                            "CLICK_THROUGH",
-                            "VIEW_THROUGH"
+                    "excluded_custom_audiences": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "An existing provider audience or interest identity.",
+                            "properties": {
+                              "id": {
+                                "maxLength": 300,
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "targeting_automation": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Explicit Advantage audience control.",
+                          "properties": {
+                            "advantage_audience": {
+                              "enum": [
+                                0,
+                                1
+                              ],
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "advantage_audience"
                           ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "flexible_spec": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "Supported detailed targeting selections.",
+                            "properties": {
+                              "interests": {
+                                "anyOf": [
+                                  {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "description": "An existing provider audience or interest identity.",
+                                      "properties": {
+                                        "id": {
+                                          "maxLength": 300,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "behaviors": {
+                                "anyOf": [
+                                  {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "description": "An existing provider audience or interest identity.",
+                                      "properties": {
+                                        "id": {
+                                          "maxLength": 300,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "custom_audiences": {
+                                "anyOf": [
+                                  {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "description": "An existing provider audience or interest identity.",
+                                      "properties": {
+                                        "id": {
+                                          "maxLength": 300,
+                                          "minLength": 1,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "id"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "type": "array"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "publisher_platforms": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "enum": [
+                              "facebook",
+                              "instagram",
+                              "audience_network",
+                              "messenger",
+                              "threads"
+                            ],
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "facebook_positions": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "maxLength": 300,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "instagram_positions": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "maxLength": 300,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "audience_network_positions": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "maxLength": 300,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "messenger_positions": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "maxLength": 300,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "threads_positions": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "maxLength": 300,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "device_platforms": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "enum": [
+                              "mobile",
+                              "desktop"
+                            ],
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "optimization_goal": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "destination_type": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "promoted_object": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "description": "Dataset/pixel and conversion event or destination resource selection.",
+                  "properties": {
+                    "pixel_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
                           "type": "string"
                         },
-                        "window_days": {
-                          "enum": [
-                            1,
-                            7
-                          ],
-                          "type": "integer"
+                        {
+                          "type": "null"
                         }
-                      },
-                      "required": [
-                        "event_type",
-                        "window_days"
                       ],
-                      "type": "object"
+                      "default": null
                     },
-                    "maxItems": 2,
-                    "minItems": 1,
-                    "type": "array"
+                    "custom_event_type": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "custom_conversion_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "application_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "object_store_url": {
+                      "anyOf": [
+                        {
+                          "format": "uri",
+                          "maxLength": 2083,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "page_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "product_set_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
                   },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "billing_event": {
-                "anyOf": [
-                  {
-                    "maxLength": 300,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "bid_amount": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "bid_constraints": {
-                "anyOf": [
-                  {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "attribution_spec": {
+              "anyOf": [
+                {
+                  "items": {
                     "additionalProperties": false,
-                    "description": "Meta minimum ROAS expressed in provider units (10000 equals 1.0).",
+                    "description": "Explicit click or view attribution window.",
                     "properties": {
-                      "roas_average_floor": {
-                        "exclusiveMinimum": 0,
+                      "event_type": {
+                        "enum": [
+                          "CLICK_THROUGH",
+                          "VIEW_THROUGH"
+                        ],
+                        "type": "string"
+                      },
+                      "window_days": {
+                        "enum": [
+                          1,
+                          7
+                        ],
                         "type": "integer"
                       }
                     },
                     "required": [
-                      "roas_average_floor"
+                      "event_type",
+                      "window_days"
                     ],
                     "type": "object"
                   },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              }
+                  "maxItems": 2,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
             },
-            "type": "object"
+            "billing_event": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "bid_amount": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "bid_constraints": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "description": "Meta minimum ROAS expressed in provider units (10000 equals 1.0).",
+                  "properties": {
+                    "roas_average_floor": {
+                      "exclusiveMinimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "roas_average_floor"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
           },
-          "dry_run": {
-            "default": true,
-            "type": "boolean"
-          }
+          "type": "object"
         },
-        "required": [
-          "request_id",
-          "ad_account_id",
-          "target_id",
-          "changes"
-        ],
-        "type": "object"
-      }
-    },
-    "required": [
-      "payload"
-    ],
-    "type": "object"
-  }
-  ```
+        "dry_run": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "ad_account_id",
+        "target_id",
+        "changes"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "payload"
+  ],
+  "type": "object"
+}
+```
+
 </Accordion>
 
 <span id="ads-update" />
@@ -2619,83 +2685,238 @@ Patch one existing ad. Content requires creative_policy=replace. Edits may trigg
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
 <Accordion title="Full input schema">
-  ```json
-  {
-    "additionalProperties": false,
-    "properties": {
-      "payload": {
-        "additionalProperties": false,
-        "description": "Patch an existing ad; replacement creative creation must be explicit.",
-        "properties": {
-          "request_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "ad_account_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "target_id": {
-            "maxLength": 300,
-            "minLength": 1,
-            "type": "string"
-          },
-          "changes": {
-            "additionalProperties": false,
-            "description": "Existing ad edits, without implicit ad or creative creation.",
-            "properties": {
-              "name": {
-                "anyOf": [
-                  {
-                    "maxLength": 300,
-                    "minLength": 1,
-                    "type": "string"
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "payload": {
+      "additionalProperties": false,
+      "description": "Patch an existing ad; replacement creative creation must be explicit.",
+      "properties": {
+        "request_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "ad_account_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "target_id": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "changes": {
+          "additionalProperties": false,
+          "description": "Existing ad edits, without implicit ad or creative creation.",
+          "properties": {
+            "name": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "PAUSED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "creative_id": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "description": "Content edits require an explicitly authorized replacement creative.",
+                  "properties": {
+                    "primary_text": {
+                      "anyOf": [
+                        {
+                          "maxLength": 10000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "headline": {
+                      "anyOf": [
+                        {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "maxLength": 1000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "call_to_action": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "destination_url": {
+                      "anyOf": [
+                        {
+                          "format": "uri",
+                          "maxLength": 2083,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "url_tags": {
+                      "anyOf": [
+                        {
+                          "maxLength": 4096,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "page_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "instagram_user_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "object_story_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
                   },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "status": {
-                "anyOf": [
-                  {
-                    "enum": [
-                      "ACTIVE",
-                      "PAUSED"
-                    ],
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "creative_id": {
-                "anyOf": [
-                  {
-                    "maxLength": 300,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "content": {
-                "anyOf": [
-                  {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "creative_policy": {
+              "anyOf": [
+                {
+                  "const": "replace",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "tracking_specs": {
+              "anyOf": [
+                {
+                  "items": {
                     "additionalProperties": false,
-                    "description": "Content edits require an explicitly authorized replacement creative.",
+                    "description": "Selected supported conversion tracking identities.",
                     "properties": {
-                      "primary_text": {
+                      "action_type": {
+                        "items": {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "fb_pixel": {
                         "anyOf": [
                           {
-                            "maxLength": 10000,
-                            "type": "string"
+                            "items": {
+                              "maxLength": 300,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "type": "array"
                           },
                           {
                             "type": "null"
@@ -2703,101 +2924,15 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         ],
                         "default": null
                       },
-                      "headline": {
+                      "application": {
                         "anyOf": [
                           {
-                            "maxLength": 1000,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "description": {
-                        "anyOf": [
-                          {
-                            "maxLength": 1000,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "call_to_action": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "destination_url": {
-                        "anyOf": [
-                          {
-                            "format": "uri",
-                            "maxLength": 2083,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "url_tags": {
-                        "anyOf": [
-                          {
-                            "maxLength": 4096,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "page_id": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "instagram_user_id": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "object_story_id": {
-                        "anyOf": [
-                          {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
+                            "items": {
+                              "maxLength": 300,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "type": "array"
                           },
                           {
                             "type": "null"
@@ -2806,121 +2941,54 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         "default": null
                       }
                     },
+                    "required": [
+                      "action_type"
+                    ],
                     "type": "object"
                   },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "creative_policy": {
-                "anyOf": [
-                  {
-                    "const": "replace",
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "tracking_specs": {
-                "anyOf": [
-                  {
-                    "items": {
-                      "additionalProperties": false,
-                      "description": "Selected supported conversion tracking identities.",
-                      "properties": {
-                        "action_type": {
-                          "items": {
-                            "maxLength": 300,
-                            "minLength": 1,
-                            "type": "string"
-                          },
-                          "type": "array"
-                        },
-                        "fb_pixel": {
-                          "anyOf": [
-                            {
-                              "items": {
-                                "maxLength": 300,
-                                "minLength": 1,
-                                "type": "string"
-                              },
-                              "type": "array"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "default": null
-                        },
-                        "application": {
-                          "anyOf": [
-                            {
-                              "items": {
-                                "maxLength": 300,
-                                "minLength": 1,
-                                "type": "string"
-                              },
-                              "type": "array"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "default": null
-                        }
-                      },
-                      "required": [
-                        "action_type"
-                      ],
-                      "type": "object"
-                    },
-                    "type": "array"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "conversion_domain": {
-                "anyOf": [
-                  {
-                    "maxLength": 300,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              }
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
             },
-            "type": "object"
+            "conversion_domain": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
           },
-          "dry_run": {
-            "default": true,
-            "type": "boolean"
-          }
+          "type": "object"
         },
-        "required": [
-          "request_id",
-          "ad_account_id",
-          "target_id",
-          "changes"
-        ],
-        "type": "object"
-      }
-    },
-    "required": [
-      "payload"
-    ],
-    "type": "object"
-  }
-  ```
+        "dry_run": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "ad_account_id",
+        "target_id",
+        "changes"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "payload"
+  ],
+  "type": "object"
+}
+```
+
 </Accordion>

@@ -1,37 +1,21 @@
 ---
 title: "Launcher overview"
-description: "Save creative versions, reuse campaign settings, and run immediate or scheduled launches."
+description: "Prepare ads, choose when to launch them, and trace the result in your workspace."
 ---
 
-Launcher creates campaigns and ads from your workspace's creative library. Use it to prepare batches, reuse campaign settings, schedule work, and inspect provider results.
+Use a Launch for a single batch. Use a Lane when you want Superlaunch to select new work over time. Both use the same templates, destination settings and creative library.
 
-## The building blocks
-
-| Object | Purpose |
+| Object | What you save |
 | --- | --- |
-| Media | Uploaded or imported image or video |
-| Creative | A named family of content with saved versions |
-| Saved creative version | Exact content selected for a launch |
-| Collection | A fixed selection or smart filter over creatives |
-| Template version | Saved campaign, ad-set, budget, and naming settings |
-| Launch | Submitted work with recorded inputs and operation results |
-| Schedule | Recurring launch configuration and limits |
+| Media file | An uploaded or imported image or video |
+| Creative | One or more variations with files and copy for each language |
+| Destination | A website, store listing or deep link, with tracking settings |
+| Template | Campaign, ad set, budget and delivery settings |
+| Lane | A source filter, trigger and policy for future batches |
+| Launch | One account's reviewed settings, selected inputs and execution results |
 
-The library belongs to the workspace. Launches target an ad account. Authoring, execution, scheduling, and control require their respective permissions. Account limits cap the campaigns and configured budgets that Launcher can create; they are not a cap on all Meta account spend.
+The library belongs to the workspace. Each Launch targets one ad account. An agent acts with the permissions of the user who authorized it.
 
-## Prepare and launch
+For a website campaign, [add media](/launcher/media), [review the Creative](/launcher/creatives), select a [Destination](/launcher/destinations) and [submit a Launch](/launcher/launch). For repeated app campaigns, save a store Destination, check the app ID and platform, then configure a [Lane](/launcher/schedules).
 
-1. [Upload or import media](/launcher/media).
-2. [Save a creative version](/launcher/creatives).
-3. [Create a template](/launcher/templates).
-4. Select creatives or a [collection](/launcher/collections).
-5. [Prepare and submit a launch](/launcher/launch).
-6. Inspect its [results and recovery options](/launcher/recovery).
-
-Through MCP, call `launcher_discover` to check available tools, limits, and setup requirements. Use `launcher_capabilities` for account policy and `launcher_languages_list` for supported language identities. Preview checks current provider eligibility.
-
-## Preview and usage
-
-A preview estimates selected creatives, writes, budget exposure, and usage. It reserves nothing. Submission checks saved content eligibility, access, billing, and limits again.
-
-Superlaunch records usage for confirmed changes in Meta. Check **Billing** for your allowance and recorded usage.
+Preview shows the planned work and budget. After execution, check the [created objects](/launcher/recovery) and the workspace Activity record. Billing records eligible confirmed provider changes.

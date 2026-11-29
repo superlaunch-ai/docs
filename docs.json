@@ -57,6 +57,10 @@
           "launcher/creatives",
           "launcher/collections",
           "launcher/templates",
+          "launcher/destinations",
+          "launcher/copy",
+          "launcher/naming",
+          "launcher/tags",
           "launcher/launch",
           "launcher/schedules",
           "launcher/recovery"

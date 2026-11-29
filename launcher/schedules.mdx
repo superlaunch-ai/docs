@@ -1,33 +1,18 @@
 ---
-title: "Schedule recurring launches"
-description: "Set recurring timing, selection behavior, and batch limits."
+title: "Run a Lane"
+description: "Select new work from the library each time a Lane runs."
 ---
 
-A recurring schedule prepares launches from saved configuration. You need scheduling access as well as the permissions required for the launch.
+Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. With media, set a name or tag filter, or confirm that all files qualify.
 
-## Create a schedule
+Set the minimum and maximum batch size. Choose whether a Lane can reuse its own prior work or work used by other Lanes. Review the policy before enabling automatic execution.
 
-1. Open launch setup.
-2. Choose **Test new creatives** and a saved template version.
-3. Choose a collection and review its selection behavior.
-4. Select recurring timing.
-5. Set the frequency, time, and **Schedule time zone**.
-6. Set the batch count and budget limits.
-7. Review whether created objects stay paused or activate.
-8. Save the schedule.
+| Trigger | When the Lane evaluates its source |
+| --- | --- |
+| Manual | When an authorized user requests a run |
+| Calendar | At the configured local schedule |
+| Supply | After eligible new supply meets the configured conditions |
 
-The schedule time zone determines when the recurring job starts. Provider delivery settings in the template are separate.
+Each eligible batch becomes a Launch with a reference to its Lane. A single scheduled Launch keeps its accepted selection. A Lane evaluates its source again for each trigger. Open the Lane's history to inspect each Launch and its result.
 
-## Check saved settings
-
-The schedule uses specific template and collection versions. Review them before saving; editing a template later does not update the version selected by the schedule. Runs that have already started keep their original settings.
-
-Superlaunch skips overlapping and missed runs. Each new run checks saved creative eligibility, access, billing, and limits before launching.
-
-## Pause, edit, and inspect
-
-Open the schedule to inspect its current status and recent work. Read its lock version before an MCP update. Use `launcher_schedules_change_status` to change status and `launcher_schedules_update` to revise configuration.
-
-Read the resulting launch and operation records after an occurrence. If it fails, review the reason before re-enabling or retrying.
-
-See [Launcher MCP tools](/mcp/reference/launcher-schedules) for exact schedule fields.
+A Lane created by an agent runs on behalf of the user it represents. Each Launch records its Lane and whether it started manually or automatically. Keep the Lane owner's workspace access and account connection active. Pause the Lane to stop future automatic starts. Inspect existing Launches separately.

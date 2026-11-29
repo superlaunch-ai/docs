@@ -1,48 +1,14 @@
 ---
-title: "Prepare and submit a launch"
-description: "Select an operation, saved content, target, timing, and delivery status."
+title: "Prepare a Launch"
+description: "Review the selected ads, planned hierarchy, budget and trigger before you submit."
 ---
 
-Before you submit, confirm the workspace, ad account, saved creative versions, and campaign settings. A launch can create campaigns and ads in Meta and count toward your workspace usage.
+Choose the workspace and ad account. Use Quick for a small selection. Use Bulk to review a larger batch. You can start with saved Creatives or with media files.
 
-## Choose an operation
+1. Select the source and its files or Creatives. For media, review the proposed variation and language groups. Correct the file assignments and fill missing copy.
+2. Choose a template, the Destination and the publishing identity. Check the Facebook Page and any Instagram identity.
+3. Set the trigger. For a scheduled Launch, check the date, local time and time zone. Use a [Lane](/launcher/schedules) to select fresh inputs on a recurring basis.
+4. Review the campaign, ad set and ad hierarchy. Check excluded items, their reasons, the budget owner, amounts and delivery status. Activation can start spend.
+5. Confirm the plan. If inputs change after preview, refresh it and review the changes before confirming again.
 
-Choose a **Launch type**:
-
-| Launch type | Use it to |
-| --- | --- |
-| Test new creatives | Create a test from saved library content |
-| Promote successful tests | Use results from earlier tests in a new campaign or an existing ad set |
-| Refresh an existing ad set | Add creatives to an ad set you select |
-
-For an existing ad set, review its current settings before submitting. Use `launcher_source_details_get` to read normalized source settings and page through source ads. Use the returned IDs and follow `next_cursor`.
-
-Through MCP, call `launcher_discover`, resolve accounts, and use `launcher_targets_list` followed by `launcher_targets_get` when an existing target is required.
-
-## Prepare the inputs
-
-1. Open **Launcher** and choose the ad account.
-2. Select **New launch** and enter a **Launch name**.
-3. Select the operation and template version. Pin exact saved creative versions when you need specific content.
-4. Choose creatives or resolve a collection.
-5. Review grouping, budget, and targeting.
-6. Choose the launch time. Recurring timing is available for **Test new creatives**.
-7. Choose **Create paused** or **Activate after creation**.
-
-Activation can start delivery and spend. Confirm that choice before submission.
-
-## Preview
-
-Select **Preview (optional)** to check the planned Meta objects, names, estimated usage, and configured budgets. Meta can still reject a request at submission or execution.
-
-Correct missing inputs and review the selection. Submission checks permissions, saved content eligibility, provider state, billing, and limits again.
-
-## Version reuse
-
-Use `selection.creative_versions` to pin exact versions. Use `manual_groups.creative_version_ids` for explicit grouping. Selecting another saved version needs no retest reason. Reusing the same confirmed version requires `retest_reason`; held or uncertain usage cannot be retested. Read current usage before submitting.
-
-## Submit and track
-
-Submit the launch once. Your agent should use one stable `request_key` for the intended operation and retain the returned launch ID.
-
-Read `launcher_launches_get` and `launcher_run_operations` until you understand the final outcome. A batch can contain both successful and failed operations. See [Recover a launch](/launcher/recovery).
+The accepted Launch records its inputs and settings. Open its [results](/launcher/recovery) to see which objects Meta created. A planned ad can still fail when Meta validates it.

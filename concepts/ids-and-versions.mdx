@@ -10,8 +10,10 @@ Resolve IDs from Superlaunch before creating or changing an object. A name helps
 | `ad_account_id` | Superlaunch account UUID | `ad_accounts_list` |
 | `brand_id` | Superlaunch brand UUID | `brands_list` |
 | Provider campaign, ad-set, or ad ID | Object in Meta | `assets_list`, `launcher_targets_list`, or a creation result |
-| Launcher creative ID | Creative family in the workspace library | `launcher_creatives_list` |
-| Creative version ID | Exact saved content version | `launcher_creatives_get` |
+| Launcher creative ID | Saved Creative in the workspace library | `launcher_creatives_list` |
+| Variation ID | One cut within a Creative | `launcher_creatives_get` |
+| Destination ID and revision | Click target and tracking settings | `launcher_destinations_get` |
+| Lane ID | Repeated selection and launch policy | `launcher_lanes_list` |
 | Template version ID | Exact saved launch settings | `launcher_templates_get` |
 | Run or activity ID | Submitted work or its audit record | Submission result or activity list |
 
@@ -21,7 +23,7 @@ A Launcher creative ID and a Meta creative ID refer to different objects. Keep t
 
 Read an object before editing it. Tools that accept `expected_version` or `expected_lock_version` require the current value from a read. If another person edits it first, refresh the object and review the change before trying again.
 
-A saved creative or template version preserves the inputs used by an earlier launch. Saving a newer version does not rewrite those earlier inputs. Approval applies to an exact creative version.
+A Launch saves the exact content, settings and source references used for execution. Open its result to inspect the ad and its parent objects after later edits to the library.
 
 ## Request IDs and keys
 

@@ -297,6 +297,11 @@ Resolve exact saved inputs and operation counts; preview reserves nothing. Pin s
 | Parameter | Type | Required / default |
 | --- | --- | --- |
 | `request` | object | Required |
+| `section` | campaigns, ad_sets, ads, ad_content, repeats, exclusions | `"ads"` |
+| `parent_id` | uuid or null | `null` |
+| `node_id` | uuid or null | `null` |
+| `cursor` | string or null | `null` |
+| `limit` | integer | `50` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -362,9 +367,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "enum": [
                 "direct",
                 "fixed",
-                "smart"
+                "smart",
+                "media",
+                "filter"
               ],
               "type": "string"
+            },
+            "media_file_ids": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 1000,
+              "type": "array"
             },
             "creative_ids": {
               "default": [],
@@ -1034,6 +1050,585 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             }
           ],
           "default": null
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "description": "Share source selection and delivery inputs across Launches and Lanes.",
+              "properties": {
+                "source": {
+                  "enum": [
+                    "creatives",
+                    "media"
+                  ],
+                  "type": "string"
+                },
+                "template_version_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "destination_refs": {
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "Select one immutable Destination revision.",
+                    "properties": {
+                      "destination_id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "revision": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "destination_id",
+                      "revision"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "identity": {
+                  "additionalProperties": false,
+                  "description": "Identify the Page and optional Instagram identity for this run.",
+                  "properties": {
+                    "page_id": {
+                      "maxLength": 300,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "instagram_actor_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
+                  },
+                  "required": [
+                    "page_id"
+                  ],
+                  "type": "object"
+                },
+                "selected_locales": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                "performance_filter": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Read or qualify confirmed ads over whole account-local days.",
+                      "properties": {
+                        "window_days": {
+                          "default": 7,
+                          "enum": [
+                            7,
+                            14,
+                            30,
+                            "all"
+                          ],
+                          "title": "Window Days"
+                        },
+                        "date_to": {
+                          "anyOf": [
+                            {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "unit": {
+                          "enum": [
+                            "ad",
+                            "ad_set",
+                            "campaign",
+                            "launch",
+                            "creative",
+                            "variation",
+                            "variation_locale",
+                            "media_asset"
+                          ],
+                          "type": "string",
+                          "default": "ad"
+                        },
+                        "group_ids": {
+                          "default": [],
+                          "items": {
+                            "maxLength": 1024,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "source": {
+                          "additionalProperties": false,
+                          "description": "Limit source mappings before grouping and ranking.",
+                          "properties": {
+                            "kind": {
+                              "default": "all",
+                              "enum": [
+                                "all",
+                                "lane",
+                                "manual",
+                                "creatives",
+                                "media"
+                              ],
+                              "type": "string"
+                            },
+                            "lane_id": {
+                              "anyOf": [
+                                {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "destination_id": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "creative_ids": {
+                          "default": [],
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "media_file_ids": {
+                          "default": [],
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "variation_ids": {
+                          "default": [],
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "locales": {
+                          "default": [],
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
+                        "launch_ids": {
+                          "default": [],
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "action_type": {
+                          "anyOf": [
+                            {
+                              "maxLength": 150,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "attribution_window": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "1d_click",
+                                "7d_click",
+                                "1d_view"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "metrics": {
+                          "default": [],
+                          "items": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "spend",
+                                  "impressions",
+                                  "clicks",
+                                  "conversions",
+                                  "conversion_value",
+                                  "ctr",
+                                  "cpm",
+                                  "cpc",
+                                  "cpa",
+                                  "roas"
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "maxItems": 10,
+                          "type": "array"
+                        },
+                        "conditions": {
+                          "default": [],
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "Compare one observed metric to the supplied threshold.",
+                            "properties": {
+                              "metric_ref": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "spend",
+                                      "impressions",
+                                      "clicks",
+                                      "conversions",
+                                      "conversion_value",
+                                      "ctr",
+                                      "cpm",
+                                      "cpc",
+                                      "cpa",
+                                      "roas"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "op": {
+                                "enum": [
+                                  "gte",
+                                  "gt",
+                                  "lte",
+                                  "lt",
+                                  "eq"
+                                ],
+                                "type": "string"
+                              },
+                              "value": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,76}|(?=[\\d.]{1,77}0*$)\\d*\\.\\d*0*$)",
+                                    "type": "string"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "metric_ref",
+                              "op",
+                              "value"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
+                        "order_by": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "spend",
+                                    "impressions",
+                                    "clicks",
+                                    "conversions",
+                                    "conversion_value",
+                                    "ctr",
+                                    "cpm",
+                                    "cpc",
+                                    "cpa",
+                                    "roas"
+                                  ],
+                                  "type": "string"
+                                },
+                                {
+                                  "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "order_direction": {
+                          "default": "desc",
+                          "enum": [
+                            "asc",
+                            "desc"
+                          ],
+                          "type": "string"
+                        },
+                        "top": {
+                          "anyOf": [
+                            {
+                              "maximum": 5000,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "media_intake": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "tag_ids": {
+                  "default": [],
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                "name_contains": {
+                  "anyOf": [
+                    {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "formats": {
+                  "default": [],
+                  "items": {
+                    "enum": [
+                      "single_image",
+                      "single_video",
+                      "carousel",
+                      "collection",
+                      "flexible",
+                      "existing_post",
+                      "catalog"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "all_files": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "language_delivery": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "separate",
+                        "multilingual"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "max_ads_per_set": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "source",
+                "template_version_id",
+                "destination_refs",
+                "identity"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "trigger": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "description": "Describe a manual, calendar or supply event.",
+              "properties": {
+                "kind": {
+                  "default": "manual",
+                  "enum": [
+                    "manual",
+                    "calendar",
+                    "supply"
+                  ],
+                  "type": "string"
+                },
+                "timezone": {
+                  "default": "UTC",
+                  "type": "string"
+                },
+                "due_at": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "cron_expression": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "settle_seconds": {
+                  "default": 0,
+                  "maximum": 604800,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "minimum_ready": {
+                  "default": 1,
+                  "maximum": 1000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "deadline": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expected_snapshot_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -1045,6 +1640,72 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "selection"
       ],
       "type": "object"
+    },
+    "section": {
+      "default": "ads",
+      "enum": [
+        "campaigns",
+        "ad_sets",
+        "ads",
+        "ad_content",
+        "repeats",
+        "exclusions"
+      ],
+      "type": "string"
+    },
+    "parent_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "node_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
     }
   },
   "required": [
@@ -1132,9 +1793,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "enum": [
                 "direct",
                 "fixed",
-                "smart"
+                "smart",
+                "media",
+                "filter"
               ],
               "type": "string"
+            },
+            "media_file_ids": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 1000,
+              "type": "array"
             },
             "creative_ids": {
               "default": [],
@@ -1804,6 +2476,585 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             }
           ],
           "default": null
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "description": "Share source selection and delivery inputs across Launches and Lanes.",
+              "properties": {
+                "source": {
+                  "enum": [
+                    "creatives",
+                    "media"
+                  ],
+                  "type": "string"
+                },
+                "template_version_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "destination_refs": {
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "Select one immutable Destination revision.",
+                    "properties": {
+                      "destination_id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "revision": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "destination_id",
+                      "revision"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "identity": {
+                  "additionalProperties": false,
+                  "description": "Identify the Page and optional Instagram identity for this run.",
+                  "properties": {
+                    "page_id": {
+                      "maxLength": 300,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "instagram_actor_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    }
+                  },
+                  "required": [
+                    "page_id"
+                  ],
+                  "type": "object"
+                },
+                "selected_locales": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                "performance_filter": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Read or qualify confirmed ads over whole account-local days.",
+                      "properties": {
+                        "window_days": {
+                          "default": 7,
+                          "enum": [
+                            7,
+                            14,
+                            30,
+                            "all"
+                          ],
+                          "title": "Window Days"
+                        },
+                        "date_to": {
+                          "anyOf": [
+                            {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "unit": {
+                          "enum": [
+                            "ad",
+                            "ad_set",
+                            "campaign",
+                            "launch",
+                            "creative",
+                            "variation",
+                            "variation_locale",
+                            "media_asset"
+                          ],
+                          "type": "string",
+                          "default": "ad"
+                        },
+                        "group_ids": {
+                          "default": [],
+                          "items": {
+                            "maxLength": 1024,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "source": {
+                          "additionalProperties": false,
+                          "description": "Limit source mappings before grouping and ranking.",
+                          "properties": {
+                            "kind": {
+                              "default": "all",
+                              "enum": [
+                                "all",
+                                "lane",
+                                "manual",
+                                "creatives",
+                                "media"
+                              ],
+                              "type": "string"
+                            },
+                            "lane_id": {
+                              "anyOf": [
+                                {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "destination_id": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "creative_ids": {
+                          "default": [],
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "media_file_ids": {
+                          "default": [],
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "variation_ids": {
+                          "default": [],
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "locales": {
+                          "default": [],
+                          "items": {
+                            "type": "string"
+                          },
+                          "maxItems": 100,
+                          "type": "array"
+                        },
+                        "launch_ids": {
+                          "default": [],
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 5000,
+                          "type": "array"
+                        },
+                        "action_type": {
+                          "anyOf": [
+                            {
+                              "maxLength": 150,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "attribution_window": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "1d_click",
+                                "7d_click",
+                                "1d_view"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "metrics": {
+                          "default": [],
+                          "items": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  "spend",
+                                  "impressions",
+                                  "clicks",
+                                  "conversions",
+                                  "conversion_value",
+                                  "ctr",
+                                  "cpm",
+                                  "cpc",
+                                  "cpa",
+                                  "roas"
+                                ],
+                                "type": "string"
+                              },
+                              {
+                                "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "maxItems": 10,
+                          "type": "array"
+                        },
+                        "conditions": {
+                          "default": [],
+                          "items": {
+                            "additionalProperties": false,
+                            "description": "Compare one observed metric to the supplied threshold.",
+                            "properties": {
+                              "metric_ref": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "spend",
+                                      "impressions",
+                                      "clicks",
+                                      "conversions",
+                                      "conversion_value",
+                                      "ctr",
+                                      "cpm",
+                                      "cpc",
+                                      "cpa",
+                                      "roas"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  {
+                                    "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "op": {
+                                "enum": [
+                                  "gte",
+                                  "gt",
+                                  "lte",
+                                  "lt",
+                                  "eq"
+                                ],
+                                "type": "string"
+                              },
+                              "value": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,76}|(?=[\\d.]{1,77}0*$)\\d*\\.\\d*0*$)",
+                                    "type": "string"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "metric_ref",
+                              "op",
+                              "value"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20,
+                          "type": "array"
+                        },
+                        "order_by": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "enum": [
+                                    "spend",
+                                    "impressions",
+                                    "clicks",
+                                    "conversions",
+                                    "conversion_value",
+                                    "ctr",
+                                    "cpm",
+                                    "cpc",
+                                    "cpa",
+                                    "roas"
+                                  ],
+                                  "type": "string"
+                                },
+                                {
+                                  "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                                  "type": "string"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "order_direction": {
+                          "default": "desc",
+                          "enum": [
+                            "asc",
+                            "desc"
+                          ],
+                          "type": "string"
+                        },
+                        "top": {
+                          "anyOf": [
+                            {
+                              "maximum": 5000,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "media_intake": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "tag_ids": {
+                  "default": [],
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                "name_contains": {
+                  "anyOf": [
+                    {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "formats": {
+                  "default": [],
+                  "items": {
+                    "enum": [
+                      "single_image",
+                      "single_video",
+                      "carousel",
+                      "collection",
+                      "flexible",
+                      "existing_post",
+                      "catalog"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "all_files": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "language_delivery": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "separate",
+                        "multilingual"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "max_ads_per_set": {
+                  "anyOf": [
+                    {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "source",
+                "template_version_id",
+                "destination_refs",
+                "identity"
+              ],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "trigger": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "description": "Describe a manual, calendar or supply event.",
+              "properties": {
+                "kind": {
+                  "default": "manual",
+                  "enum": [
+                    "manual",
+                    "calendar",
+                    "supply"
+                  ],
+                  "type": "string"
+                },
+                "timezone": {
+                  "default": "UTC",
+                  "type": "string"
+                },
+                "due_at": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "cron_expression": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "settle_seconds": {
+                  "default": 0,
+                  "maximum": 604800,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "minimum_ready": {
+                  "default": 1,
+                  "maximum": 1000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "deadline": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expected_snapshot_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -1838,6 +3089,12 @@ List newest launches first within the current workspace and account grants. Pass
 | --- | --- | --- |
 | `ad_account_id` | uuid | Required |
 | `limit` | integer | `50` |
+| `lane_id` | uuid or null | `null` |
+| `status` | string or null | `null` |
+| `source` | string or null | `null` |
+| `search` | string or null | `null` |
+| `start` | date-time or null | `null` |
+| `end` | date-time or null | `null` |
 | `after_id` | uuid or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
@@ -1857,6 +3114,99 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "lane_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "search": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "start": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "after_id": {
       "anyOf": [
@@ -1888,7 +3238,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_get
 
-Poll retained launch state; use linked Activity for individual provider outcomes.
+Poll retained launch state; use linked Activity for individual provider outcomes. For more content, repeat the call with next_detail_cursor as detail_cursor.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -1896,6 +3246,9 @@ Poll retained launch state; use linked Activity for individual provider outcomes
 | --- | --- | --- |
 | `ad_account_id` | uuid | Required |
 | `launch_id` | uuid | Required |
+| `cursor` | string or null | `null` |
+| `limit` | integer | `30` |
+| `detail_cursor` | string or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -1912,6 +3265,42 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "launch_id": {
       "format": "uuid",
       "type": "string"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "default": 30,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "detail_cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
@@ -2250,62 +3639,1161 @@ Read normalized source settings and a page of ads before cloning or editing. Fol
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
 <Accordion title="Full input schema">
-  ```json
-  {
-    "additionalProperties": false,
-    "properties": {
-      "ad_account_id": {
-        "format": "uuid",
-        "type": "string"
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "adset_id": {
+      "pattern": "^[0-9]{1,32}$",
+      "type": "string"
+    },
+    "campaign_id": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9]{1,32}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "default": 25,
+      "maximum": 25,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "ad_account_id",
+    "adset_id"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-launch-results-list" />
+
+## launcher_launch_results_list
+
+Read planned, confirmed and uncertain nodes for one authorized account.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `ad_account_id` | uuid | Required |
+| `query` | object | `{"level": "ad", "node_id": null, "launch_id": null, "lane_id": null, "parent_id": null, "creative_id": null, "media_file_id": null, "destination_id": null, "provider_id": null, "status": null, "search": null, "source": null, "start": null, "end": null, "limit": 50}` |
+| `cursor` | string or null | `null` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "query": {
+      "additionalProperties": false,
+      "description": "Continue a public query with its bound cursor.",
+      "properties": {
+        "level": {
+          "default": "ad",
+          "enum": [
+            "campaign",
+            "ad_set",
+            "ad"
+          ],
+          "type": "string"
+        },
+        "node_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "launch_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lane_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "creative_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "media_file_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "destination_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "provider_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "search": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "anyOf": [
+            {
+              "enum": [
+                "media",
+                "creatives"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "start": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "end": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        }
       },
-      "adset_id": {
-        "pattern": "^[0-9]{1,32}$",
-        "type": "string"
-      },
-      "campaign_id": {
-        "anyOf": [
-          {
-            "pattern": "^[0-9]{1,32}$",
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "limit": {
-        "default": 25,
-        "maximum": 25,
-        "minimum": 1,
-        "type": "integer"
-      },
-      "cursor": {
-        "anyOf": [
-          {
-            "maxLength": 4096,
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "type": [
-          "string",
-          "null"
-        ]
+      "type": "object",
+      "default": {
+        "level": "ad",
+        "node_id": null,
+        "launch_id": null,
+        "lane_id": null,
+        "parent_id": null,
+        "creative_id": null,
+        "media_file_id": null,
+        "destination_id": null,
+        "provider_id": null,
+        "status": null,
+        "search": null,
+        "source": null,
+        "start": null,
+        "end": null,
+        "limit": 50
       }
     },
-    "required": [
-      "ad_account_id",
-      "adset_id"
-    ],
-    "type": "object"
-  }
-  ```
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "ad_account_id"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-performance-preview" />
+
+## launcher_performance_preview
+
+Preview account-scoped performance using committed reporting data.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `request` | object | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "additionalProperties": false,
+      "description": "Bind shared qualification criteria to an authorized reporting account and page.",
+      "properties": {
+        "window_days": {
+          "default": 7,
+          "enum": [
+            7,
+            14,
+            30,
+            "all"
+          ],
+          "title": "Window Days"
+        },
+        "date_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unit": {
+          "enum": [
+            "ad",
+            "ad_set",
+            "campaign",
+            "launch",
+            "creative",
+            "variation",
+            "variation_locale",
+            "media_asset"
+          ],
+          "type": "string",
+          "default": "ad"
+        },
+        "group_ids": {
+          "default": [],
+          "items": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "source": {
+          "additionalProperties": false,
+          "description": "Limit source mappings before grouping and ranking.",
+          "properties": {
+            "kind": {
+              "default": "all",
+              "enum": [
+                "all",
+                "lane",
+                "manual",
+                "creatives",
+                "media"
+              ],
+              "type": "string"
+            },
+            "lane_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "type": "object"
+        },
+        "destination_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "creative_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "media_file_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "variation_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "locales": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "launch_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "action_type": {
+          "anyOf": [
+            {
+              "maxLength": 150,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attribution_window": {
+          "anyOf": [
+            {
+              "enum": [
+                "1d_click",
+                "7d_click",
+                "1d_view"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "metrics": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "spend",
+                  "impressions",
+                  "clicks",
+                  "conversions",
+                  "conversion_value",
+                  "ctr",
+                  "cpm",
+                  "cpc",
+                  "cpa",
+                  "roas"
+                ],
+                "type": "string"
+              },
+              {
+                "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
+              }
+            ]
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
+        "conditions": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "description": "Compare one observed metric to the supplied threshold.",
+            "properties": {
+              "metric_ref": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "spend",
+                      "impressions",
+                      "clicks",
+                      "conversions",
+                      "conversion_value",
+                      "ctr",
+                      "cpm",
+                      "cpc",
+                      "cpa",
+                      "roas"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "op": {
+                "enum": [
+                  "gte",
+                  "gt",
+                  "lte",
+                  "lt",
+                  "eq"
+                ],
+                "type": "string"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,76}|(?=[\\d.]{1,77}0*$)\\d*\\.\\d*0*$)",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "metric_ref",
+              "op",
+              "value"
+            ],
+            "type": "object"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "order_by": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "enum": [
+                    "spend",
+                    "impressions",
+                    "clicks",
+                    "conversions",
+                    "conversion_value",
+                    "ctr",
+                    "cpm",
+                    "cpc",
+                    "cpa",
+                    "roas"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "order_direction": {
+          "default": "desc",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "type": "string"
+        },
+        "top": {
+          "anyOf": [
+            {
+              "maximum": 5000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ad_account_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "limit": {
+          "default": 50,
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "group_id": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_cursor": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_limit": {
+          "default": 10,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ad_account_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "request"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-performance-query" />
+
+## launcher_performance_query
+
+Query account-scoped performance using committed reporting data.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `request` | object | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "additionalProperties": false,
+      "description": "Bind shared qualification criteria to an authorized reporting account and page.",
+      "properties": {
+        "window_days": {
+          "default": 7,
+          "enum": [
+            7,
+            14,
+            30,
+            "all"
+          ],
+          "title": "Window Days"
+        },
+        "date_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unit": {
+          "enum": [
+            "ad",
+            "ad_set",
+            "campaign",
+            "launch",
+            "creative",
+            "variation",
+            "variation_locale",
+            "media_asset"
+          ],
+          "type": "string",
+          "default": "ad"
+        },
+        "group_ids": {
+          "default": [],
+          "items": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "source": {
+          "additionalProperties": false,
+          "description": "Limit source mappings before grouping and ranking.",
+          "properties": {
+            "kind": {
+              "default": "all",
+              "enum": [
+                "all",
+                "lane",
+                "manual",
+                "creatives",
+                "media"
+              ],
+              "type": "string"
+            },
+            "lane_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "type": "object"
+        },
+        "destination_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "creative_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "media_file_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "variation_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "locales": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "launch_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 5000,
+          "type": "array"
+        },
+        "action_type": {
+          "anyOf": [
+            {
+              "maxLength": 150,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attribution_window": {
+          "anyOf": [
+            {
+              "enum": [
+                "1d_click",
+                "7d_click",
+                "1d_view"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "metrics": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "spend",
+                  "impressions",
+                  "clicks",
+                  "conversions",
+                  "conversion_value",
+                  "ctr",
+                  "cpm",
+                  "cpc",
+                  "cpa",
+                  "roas"
+                ],
+                "type": "string"
+              },
+              {
+                "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                "type": "string"
+              }
+            ]
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
+        "conditions": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "description": "Compare one observed metric to the supplied threshold.",
+            "properties": {
+              "metric_ref": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "spend",
+                      "impressions",
+                      "clicks",
+                      "conversions",
+                      "conversion_value",
+                      "ctr",
+                      "cpm",
+                      "cpc",
+                      "cpa",
+                      "roas"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "op": {
+                "enum": [
+                  "gte",
+                  "gt",
+                  "lte",
+                  "lt",
+                  "eq"
+                ],
+                "type": "string"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,76}|(?=[\\d.]{1,77}0*$)\\d*\\.\\d*0*$)",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "metric_ref",
+              "op",
+              "value"
+            ],
+            "type": "object"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "order_by": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "enum": [
+                    "spend",
+                    "impressions",
+                    "clicks",
+                    "conversions",
+                    "conversion_value",
+                    "ctr",
+                    "cpm",
+                    "cpc",
+                    "cpa",
+                    "roas"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+                  "type": "string"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "order_direction": {
+          "default": "desc",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "type": "string"
+        },
+        "top": {
+          "anyOf": [
+            {
+              "maximum": 5000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ad_account_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "limit": {
+          "default": 50,
+          "maximum": 200,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "maxLength": 8192,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "group_id": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_cursor": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_limit": {
+          "default": 10,
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ad_account_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "request"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-launch-results-content" />
+
+## launcher_launch_results_content
+
+Read all frozen copy and files, including long multilingual content.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `ad_account_id` | uuid | Required |
+| `node_id` | uuid | Required |
+| `cursor` | string or null | `null` |
+| `limit` | integer | `50` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "node_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limit": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ad_account_id",
+    "node_id"
+  ],
+  "type": "object"
+}
+```
+
 </Accordion>

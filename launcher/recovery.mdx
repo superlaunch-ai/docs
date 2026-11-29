@@ -7,9 +7,11 @@ A submitted launch can succeed, fail, or finish with only some operations comple
 
 ## Inspect the result
 
-Open the launch in **Launcher**. Review operation status, provider object IDs, error codes, and suggested recovery steps.
+Open the Launch and inspect its campaign, ad set and ad results. Each planned node has its own identity. A confirmed create records the Meta object ID. Open an ad to trace its Creative, variation, language and files. Check the parent campaign and ad set when you need to find the object in Meta.
 
-Through MCP, read `launcher_launches_get`, then `launcher_run_operations`. Use the result's available operations and recovery guidance instead of guessing from a status label.
+Use **Activity** to inspect the recorded actions. A partial Launch can have both confirmed writes and unresolved actions. Billing settles confirmed billable writes and holds unresolved effects for reconciliation. Creation status and delivery are separate.
+
+Through MCP, read `launcher_launches_get`, then `launcher_run_operations`. For an ad with many files or copy entries, page through `launcher_launch_results_content` using its node ID. HTTP clients can read the same data from `GET /api/launcher/launch-results/{node_id}/content`. Use the result's available operations and recovery guidance instead of guessing from a status label.
 
 ## Retry unchanged work
 
@@ -19,12 +21,12 @@ Successful provider writes already exist. Avoid resubmitting the entire batch to
 
 ## Replace corrected content
 
-To fix a failed item's content, save a corrected creative version. Through MCP, use `launcher_launches_replacement_candidates` to find items eligible for replacement. Submit the corrected version with the returned replacement details, the target ad set, and a new request key.
+To fix a failed item's content, save the corrected Creative. Through MCP, use `launcher_launches_replacement_candidates` to find items eligible for replacement. Submit the corrected version with the returned replacement details, the target ad set, and a new request key.
 
 Preview the corrected selection and inspect the fresh target before submission. Changed content is a new operation.
 
 ## Cancel or hold a launch
 
-Use `launcher_launches_cancel` to request cancellation. Use `launcher_launches_change_status` to hold or resume an unstarted launch; it does not set the delivery status of existing provider ads. A missed launch time requires Run now or a new time.
+Use `launcher_launches_cancel` to request cancellation. Use `launcher_launches_change_status` to hold or resume an unstarted launch. Existing provider ads keep their delivery status. A missed launch time requires Run now or a new time.
 
 A cancellation request does not erase provider objects or guarantee that a write already underway stops. Read the resulting state and account activity.
