@@ -79,10 +79,10 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_launches_list`](/mcp/reference/launcher-launches#launcher-launches-list) | Read | List newest launches first within the current workspace and account grants. |
 | [`launcher_launches_get`](/mcp/reference/launcher-launches#launcher-launches-get) | Read | Poll retained launch state; use linked Activity for individual provider outcomes. |
 | [`launcher_launches_change_status`](/mcp/reference/launcher-launches#launcher-launches-change-status) | Write | Hold or resume an unstarted run; a missed time requires Run now or a new time. |
-| [`launcher_launches_cancel`](/mcp/reference/launcher-launches#launcher-launches-cancel) | Write | Request cancellation; release only claims with confirmed no-write evidence. |
+| [`launcher_launches_cancel`](/mcp/reference/launcher-launches#launcher-launches-cancel) | Write | Stop a launch. |
 | [`launcher_launches_replacement_candidates`](/mcp/reference/launcher-launches#launcher-launches-replacement-candidates) | Read | Inspect failed-item replacement choices. |
 | [`launcher_run_operations`](/mcp/reference/launcher-launches#launcher-run-operations) | Read | Read scoped results and attempts using Launcher read access. |
-| [`launcher_launches_retry`](/mcp/reference/launcher-launches#launcher-launches-retry) | Write | Retry unchanged inputs after no-write proof. |
+| [`launcher_launches_retry`](/mcp/reference/launcher-launches#launcher-launches-retry) | Write | Run a failed launch again from its unchanged inputs. |
 | [`launcher_source_details_get`](/mcp/reference/launcher-launches#launcher-source-details-get) | Read | Read normalized source settings and a page of ads before cloning or editing. |
 | [`launcher_launch_results_list`](/mcp/reference/launcher-launches#launcher-launch-results-list) | Read | Read planned, confirmed and uncertain nodes for one authorized account. |
 | [`launcher_performance_preview`](/mcp/reference/launcher-launches#launcher-performance-preview) | Read | Preview account-scoped performance using committed reporting data. |

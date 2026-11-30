@@ -1,32 +1,34 @@
 ---
 title: "Inspect and recover launches"
-description: "Understand partial results and choose retries or replacement work."
+description: "Understand failed launches, retry them or correct their content."
 ---
 
-A submitted launch can succeed, fail, or finish with only some operations complete. Inspect operation results before deciding how to recover it.
+A launch is complete or gone. It creates campaigns, ad sets and ads paused, and activates them only after Meta confirmed every one. If a step fails, the launch deletes what it created in Meta and is marked failed.
 
 ## Inspect the result
 
 Open the Launch and inspect its campaign, ad set and ad results. Each planned node has its own identity. A confirmed create records the Meta object ID. Open an ad to trace its Creative, variation, language and files. Check the parent campaign and ad set when you need to find the object in Meta.
 
-Use **Activity** to inspect the recorded actions. A partial Launch can have both confirmed writes and unresolved actions. Billing settles confirmed billable writes and holds unresolved effects for reconciliation. Creation status and delivery are separate.
+Use **Activity** to inspect the recorded actions. Billing charges each write that Meta confirmed, also when a failed launch later deletes its result. Creation status and delivery are separate.
 
 Through MCP, read `launcher_launches_get`, then `launcher_run_operations`. For an ad with many files or copy entries, page through `launcher_launch_results_content` using its node ID. HTTP clients can read the same data from `GET /api/launcher/launch-results/{node_id}/content`. Use the result's available operations and recovery guidance instead of guessing from a status label.
 
-## Retry unchanged work
+## What a failed launch leaves behind
 
-Use `launcher_launches_retry` only for operations that the current result identifies as eligible. Retain the original inputs for that work and use the request fields required by the retry tool.
+- Uploaded files and creatives stay in the Meta media library. A retry uses them again.
+- If Meta never answered a create request, a paused campaign, or a paused ad in your existing ad set, can remain. It cannot spend.
+- If Meta refuses a deletion for a long time, the Launch lists the remaining Meta IDs so you can delete them in Ads Manager.
 
-Successful provider writes already exist. Avoid resubmitting the entire batch to address one failed item.
+A rate limit is not a failure. The Launch waits and sends the same write again.
 
-## Replace corrected content
+## Retry a failed launch
 
-To fix a failed item's content, save the corrected Creative. Through MCP, use `launcher_launches_replacement_candidates` to find items eligible for replacement. Submit the corrected version with the returned replacement details, the target ad set, and a new request key.
+Open the Launch and choose **Retry launch**. Through MCP, use `launcher_launches_retry` with the current Launch version. The retry uses the original inputs and creates everything again.
 
-Preview the corrected selection and inspect the fresh target before submission. Changed content is a new operation.
+## Correct the content
+
+To fix rejected content, save the corrected Creative and start a new Launch with it.
 
 ## Cancel or hold a launch
 
-Use `launcher_launches_cancel` to request cancellation. Use `launcher_launches_change_status` to hold or resume an unstarted launch. Existing provider ads keep their delivery status. A missed launch time requires Run now or a new time.
-
-A cancellation request does not erase provider objects or guarantee that a write already underway stops. Read the resulting state and account activity.
+Use `launcher_launches_cancel` to stop a Launch. It deletes the campaigns, ad sets and ads that the Launch has created so far. A completed Launch cannot be cancelled. Use `launcher_launches_change_status` to hold or resume an unstarted launch. A missed launch time requires Run now or a new time.

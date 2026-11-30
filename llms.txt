@@ -46,7 +46,7 @@
 - [Organize workspace tags](https://docs.superlaunch.pro/launcher/tags.md): Use shared tag values for selection and copy rules.
 - [Prepare a Launch](https://docs.superlaunch.pro/launcher/launch.md): Review the selected ads, planned hierarchy, budget and trigger before you submit.
 - [Run a Lane](https://docs.superlaunch.pro/launcher/schedules.md): Select new work from the library each time a Lane runs.
-- [Inspect and recover launches](https://docs.superlaunch.pro/launcher/recovery.md): Understand partial results and choose retries or replacement work.
+- [Inspect and recover launches](https://docs.superlaunch.pro/launcher/recovery.md): Understand failed launches, retry them or correct their content.
 
 ## MCP
 

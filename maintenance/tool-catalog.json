@@ -15800,7 +15800,7 @@
   {
     "name": "launcher_launches_cancel",
     "title": "Cancel a launch",
-    "description": "Request cancellation; release only claims with confirmed no-write\nevidence.",
+    "description": "Stop a launch. Campaigns, ad sets and ads that it already created are\nremoved, unless the launch has completed.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -19479,7 +19479,7 @@
   {
     "name": "launcher_launches_retry",
     "title": "Retry a launch",
-    "description": "Retry unchanged inputs after no-write proof. Use attempt 0 for every\nuntouched operation after a failed preflight; uncertainty stays blocked.",
+    "description": "Run a failed launch again from its unchanged inputs. A failed launch\nremoves the campaigns, ad sets and ads that it created before it finishes.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -19494,25 +19494,12 @@
         "expected_version": {
           "minimum": 1,
           "type": "integer"
-        },
-        "expected_attempts": {
-          "additionalProperties": {
-            "minimum": 0,
-            "type": "integer"
-          },
-          "maxProperties": 5000,
-          "minProperties": 1,
-          "propertyNames": {
-            "format": "uuid"
-          },
-          "type": "object"
         }
       },
       "required": [
         "ad_account_id",
         "launch_id",
-        "expected_version",
-        "expected_attempts"
+        "expected_version"
       ],
       "type": "object"
     },

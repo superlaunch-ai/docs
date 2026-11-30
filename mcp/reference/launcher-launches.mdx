@@ -3390,7 +3390,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_cancel
 
-Request cancellation; release only claims with confirmed no-write evidence.
+Stop a launch. Campaigns, ad sets and ads that it already created are removed, unless the launch has completed.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3564,7 +3564,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_retry
 
-Retry unchanged inputs after no-write proof. Use attempt 0 for every untouched operation after a failed preflight; uncertainty stays blocked.
+Run a failed launch again from its unchanged inputs. A failed launch removes the campaigns, ad sets and ads that it created before it finishes.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3573,7 +3573,6 @@ Retry unchanged inputs after no-write proof. Use attempt 0 for every untouched o
 | `ad_account_id` | uuid | Required |
 | `launch_id` | uuid | Required |
 | `expected_version` | integer | Required |
-| `expected_attempts` | object | Required |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -3594,25 +3593,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "expected_version": {
       "minimum": 1,
       "type": "integer"
-    },
-    "expected_attempts": {
-      "additionalProperties": {
-        "minimum": 0,
-        "type": "integer"
-      },
-      "maxProperties": 5000,
-      "minProperties": 1,
-      "propertyNames": {
-        "format": "uuid"
-      },
-      "type": "object"
     }
   },
   "required": [
     "ad_account_id",
     "launch_id",
-    "expected_version",
-    "expected_attempts"
+    "expected_version"
   ],
   "type": "object"
 }
