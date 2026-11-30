@@ -2521,7 +2521,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_create
 
-Save a typed template and its first exact configuration version without a provider effect.
+Save a typed template and its first exact configuration version without a provider effect. Ask the user whether its campaigns start PAUSED or ACTIVE and set config.requested_status. Lanes use this status. For a launch, pass the template's status unless the user chooses another.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3675,7 +3675,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "object"
             },
             "requested_status": {
-              "description": "Requested provider status, distinct from actual delivery.",
+              "description": "Whether new campaigns, ad sets and ads start PAUSED or ACTIVE. Ask the user before saving a template. Lanes always use this status; ACTIVE ads can spend.",
               "enum": [
                 "PAUSED",
                 "ACTIVE"
@@ -4874,7 +4874,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "object"
             },
             "requested_status": {
-              "description": "Requested provider status, distinct from actual delivery.",
+              "description": "Whether new campaigns, ad sets and ads start PAUSED or ACTIVE. Ask the user before saving a template. Lanes always use this status; ACTIVE ads can spend.",
               "enum": [
                 "PAUSED",
                 "ACTIVE"
@@ -9250,7 +9250,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "object"
             },
             "requested_status": {
-              "description": "Requested provider status, distinct from actual delivery.",
+              "description": "Whether new campaigns, ad sets and ads start PAUSED or ACTIVE. Ask the user before saving a template. Lanes always use this status; ACTIVE ads can spend.",
               "enum": [
                 "PAUSED",
                 "ACTIVE"

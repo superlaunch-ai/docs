@@ -3161,7 +3161,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_create
 
-Save the confirmed Lane trigger and delivery status.
+Save the confirmed Lane trigger and delivery status. Its ads start PAUSED or ACTIVE as saved in the template. Reuse request_key when retrying the same create so it returns the saved Lane.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3169,6 +3169,7 @@ Save the confirmed Lane trigger and delivery status.
 | --- | --- | --- |
 | `ad_account_id` | uuid | Required |
 | `data` | object | Required |
+| `request_key` | string | Required |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -3794,11 +3795,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "settings"
       ],
       "type": "object"
+    },
+    "request_key": {
+      "maxLength": 160,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [
     "ad_account_id",
-    "data"
+    "data",
+    "request_key"
   ],
   "type": "object"
 }
@@ -3856,7 +3863,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_duplicate
 
-Duplicate a Lane.
+Duplicate a Lane. Reuse request_key when retrying the same copy.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3865,6 +3872,7 @@ Duplicate a Lane.
 | `ad_account_id` | uuid | Required |
 | `lane_id` | uuid | Required |
 | `expected_version` | integer | Required |
+| `request_key` | string | Required |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -3885,12 +3893,18 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "expected_version": {
       "minimum": 1,
       "type": "integer"
+    },
+    "request_key": {
+      "maxLength": 160,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [
     "ad_account_id",
     "lane_id",
-    "expected_version"
+    "expected_version",
+    "request_key"
   ],
   "type": "object"
 }

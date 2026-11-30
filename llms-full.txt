@@ -1664,6 +1664,10 @@ Choose the number of ads per ad set. With ten eligible ads and a cap of three pe
 
 For campaign budgets, review the amount once per campaign. For ad set budgets, review each planned ad set. Keep the currency and period with the amount. A lifetime budget requires an end time. The launch trigger starts work in Superlaunch. Delivery dates control when created ads can run on Meta.
 
+## Choose how campaigns start
+
+Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Active** selected. A Lane always uses the template's setting. A Launch uses it unless you choose another status in **Schedule**. Agents should ask you for this setting before they save a template.
+
 ## Apply settings
 
 Choose the template during [Launch setup](https://docs.superlaunch.pro/launcher/launch) or [Lane setup](https://docs.superlaunch.pro/launcher/schedules). Review the grouping and resulting budget before confirming. When a template changes, inspect the revised settings before you adopt them for a Lane. Each accepted Launch retains its own settings.
@@ -1738,7 +1742,7 @@ Select new work from the library each time a Lane runs.
 
 Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. With media, set a name or tag filter, or confirm that all files qualify.
 
-Set the minimum and maximum batch size. Choose whether a Lane can reuse its own prior work or work used by other Lanes. Review the policy before enabling automatic execution.
+Ads start active or paused as set in the [template](https://docs.superlaunch.pro/launcher/templates). Set the minimum and maximum batch size. Choose whether a Lane can reuse its own prior work or work used by other Lanes. Review the policy before enabling automatic execution.
 
 | Trigger | When the Lane evaluates its source |
 | --- | --- |
@@ -15477,7 +15481,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_create
 
-Save a typed template and its first exact configuration version without a provider effect.
+Save a typed template and its first exact configuration version without a provider effect. Ask the user whether its campaigns start PAUSED or ACTIVE and set config.requested_status. Lanes use this status. For a launch, pass the template's status unless the user chooses another.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -16631,7 +16635,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "object"
             },
             "requested_status": {
-              "description": "Requested provider status, distinct from actual delivery.",
+              "description": "Whether new campaigns, ad sets and ads start PAUSED or ACTIVE. Ask the user before saving a template. Lanes always use this status; ACTIVE ads can spend.",
               "enum": [
                 "PAUSED",
                 "ACTIVE"
@@ -17830,7 +17834,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "object"
             },
             "requested_status": {
-              "description": "Requested provider status, distinct from actual delivery.",
+              "description": "Whether new campaigns, ad sets and ads start PAUSED or ACTIVE. Ask the user before saving a template. Lanes always use this status; ACTIVE ads can spend.",
               "enum": [
                 "PAUSED",
                 "ACTIVE"
@@ -22206,7 +22210,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "object"
             },
             "requested_status": {
-              "description": "Requested provider status, distinct from actual delivery.",
+              "description": "Whether new campaigns, ad sets and ads start PAUSED or ACTIVE. Ask the user before saving a template. Lanes always use this status; ACTIVE ads can spend.",
               "enum": [
                 "PAUSED",
                 "ACTIVE"
@@ -30208,7 +30212,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_create
 
-Save the confirmed Lane trigger and delivery status.
+Save the confirmed Lane trigger and delivery status. Its ads start PAUSED or ACTIVE as saved in the template. Reuse request_key when retrying the same create so it returns the saved Lane.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -30216,6 +30220,7 @@ Save the confirmed Lane trigger and delivery status.
 | --- | --- | --- |
 | `ad_account_id` | uuid | Required |
 | `data` | object | Required |
+| `request_key` | string | Required |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -30841,11 +30846,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "settings"
       ],
       "type": "object"
+    },
+    "request_key": {
+      "maxLength": 160,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [
     "ad_account_id",
-    "data"
+    "data",
+    "request_key"
   ],
   "type": "object"
 }
@@ -30903,7 +30914,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_duplicate
 
-Duplicate a Lane.
+Duplicate a Lane. Reuse request_key when retrying the same copy.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -30912,6 +30923,7 @@ Duplicate a Lane.
 | `ad_account_id` | uuid | Required |
 | `lane_id` | uuid | Required |
 | `expected_version` | integer | Required |
+| `request_key` | string | Required |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -30932,12 +30944,18 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "expected_version": {
       "minimum": 1,
       "type": "integer"
+    },
+    "request_key": {
+      "maxLength": 160,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [
     "ad_account_id",
     "lane_id",
-    "expected_version"
+    "expected_version",
+    "request_key"
   ],
   "type": "object"
 }
