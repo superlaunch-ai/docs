@@ -1666,7 +1666,7 @@ For campaign budgets, review the amount once per campaign. For ad set budgets, r
 
 ## Choose how campaigns start
 
-Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Active** selected. A Lane always uses the template's setting. A Launch uses it unless you choose another status in **Schedule**. Agents should ask you for this setting before they save a template.
+Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Paused** selected. A Lane always uses the template's setting. A Launch uses it unless you choose another status in **Schedule**. Agents should ask you for this setting before they save a template.
 
 ## Apply settings
 
@@ -1742,7 +1742,7 @@ Select new work from the library each time a Lane runs.
 
 Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. With media, set a name or tag filter, or confirm that all files qualify.
 
-Ads start active or paused as set in the [template](https://docs.superlaunch.pro/launcher/templates). Set the minimum and maximum batch size. Choose whether a Lane can reuse its own prior work or work used by other Lanes. Review the policy before enabling automatic execution.
+Ads start active or paused as set in the [template](https://docs.superlaunch.pro/launcher/templates). Set the minimum and maximum batch size. Choose whether a Lane can reuse its own prior work or work used by other Lanes. A Lane with media as its source skips a file it already launched in the same language, even after you edit its copy or upload the file again. Review the policy before enabling automatic execution.
 
 | Trigger | When the Lane evaluates its source |
 | --- | --- |
