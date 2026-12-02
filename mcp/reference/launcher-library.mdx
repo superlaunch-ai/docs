@@ -7406,8 +7406,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "filename_pattern": {
               "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
-              "maxLength": 240,
+              "maxLength": 500,
               "minLength": 1,
+              "type": "string"
+            },
+            "filename_syntax": {
+              "default": "parts",
+              "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
+              "enum": [
+                "parts",
+                "regex"
+              ],
               "type": "string"
             },
             "mappings": {
@@ -7498,7 +7507,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_naming_get
 
-Read workspace naming rules.
+Read workspace naming rules and the pattern grammar. `grammar` lists the placeholders allowed for campaign, ad set, ad, creative and media names, the modifiers and the syntax rules for writing a pattern.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -7571,8 +7580,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 },
                 "filename_pattern": {
                   "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
-                  "maxLength": 240,
+                  "maxLength": 500,
                   "minLength": 1,
+                  "type": "string"
+                },
+                "filename_syntax": {
+                  "default": "parts",
+                  "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
+                  "enum": [
+                    "parts",
+                    "regex"
+                  ],
                   "type": "string"
                 },
                 "mappings": {
@@ -7713,8 +7731,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         "filename_pattern": {
           "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
-          "maxLength": 240,
+          "maxLength": 500,
           "minLength": 1,
+          "type": "string"
+        },
+        "filename_syntax": {
+          "default": "parts",
+          "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
+          "enum": [
+            "parts",
+            "regex"
+          ],
           "type": "string"
         },
         "mappings": {

@@ -3,6 +3,8 @@ title: "Configure naming"
 description: "Parse filenames and preview names for planned Meta objects."
 ---
 
-Set a filename pattern that matches how your team names its media. Map the fields you want to workspace tag groups. Preview a real filename and check the values. Select filename tags during intake to apply the proposed assignments to new files.
+Set a pattern that reads the names of your media files. Type one of your filenames, or choose one from the library, and check how it is read. Split the name into parts, say what each part means, and choose which parts become tags. Select filename tags during intake to add those tags to new files. Files that do not fit the pattern are still uploaded. If parts with fixed text between them cannot describe your names, switch to a regular expression. It must match the whole name, and each named group, such as `(?P<concept>[^_]+)`, becomes a part. Look-around and back-references are not supported.
 
 Configure campaign, ad set and ad name patterns. Use the preview to inspect an actual selection. For optional sections, check an input with the field present and one with it missing. Review the resulting names in the Launch hierarchy.
+
+Campaign and ad set names can also use values of the ads inside: creative, concept, format, size, language, variation, call to action, parts read from filenames, and tags. Campaign names can use the audience type, event and placement of their ad sets. One shared value is written as it is, and two or three are joined with a plus sign. With four or more, the name shows the first two and how many more there are. To give each concept its own campaign, group campaigns by concept in the template.

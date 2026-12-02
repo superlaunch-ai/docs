@@ -1704,9 +1704,11 @@ Source: https://docs.superlaunch.pro/launcher/naming
 
 Parse filenames and preview names for planned Meta objects.
 
-Set a filename pattern that matches how your team names its media. Map the fields you want to workspace tag groups. Preview a real filename and check the values. Select filename tags during intake to apply the proposed assignments to new files.
+Set a pattern that reads the names of your media files. Type one of your filenames, or choose one from the library, and check how it is read. Split the name into parts, say what each part means, and choose which parts become tags. Select filename tags during intake to add those tags to new files. Files that do not fit the pattern are still uploaded. If parts with fixed text between them cannot describe your names, switch to a regular expression. It must match the whole name, and each named group, such as `(?P<concept>[^_]+)`, becomes a part. Look-around and back-references are not supported.
 
 Configure campaign, ad set and ad name patterns. Use the preview to inspect an actual selection. For optional sections, check an input with the field present and one with it missing. Review the resulting names in the Launch hierarchy.
+
+Campaign and ad set names can also use values of the ads inside: creative, concept, format, size, language, variation, call to action, parts read from filenames, and tags. Campaign names can use the audience type, event and placement of their ad sets. One shared value is written as it is, and two or three are joined with a plus sign. With four or more, the name shows the first two and how many more there are. To give each concept its own campaign, group campaigns by concept in the template.
 
 # Organize workspace tags
 
@@ -2214,7 +2216,7 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 | [`launcher_media_archive`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-media-archive) | Write | Archive the selected files under a stable request key. |
 | [`launcher_media_filename_preview`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-media-filename-preview) | Read | Parse filenames without saving any files or tags. |
 | [`launcher_media_restore`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-media-restore) | Write | Restore the selected files under a stable request key. |
-| [`launcher_naming_get`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-naming-get) | Read | Read workspace naming rules. |
+| [`launcher_naming_get`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-naming-get) | Read | Read workspace naming rules and the pattern grammar. |
 | [`launcher_naming_preview`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-naming-preview) | Read | Preview names without saving changes. |
 | [`launcher_naming_update`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-naming-update) | Write | Save a reviewed naming scheme. |
 | [`launcher_tags_assign`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-tags-assign) | Write | Apply tag changes to all reviewed records atomically. |
@@ -20368,8 +20370,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "filename_pattern": {
               "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
-              "maxLength": 240,
+              "maxLength": 500,
               "minLength": 1,
+              "type": "string"
+            },
+            "filename_syntax": {
+              "default": "parts",
+              "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
+              "enum": [
+                "parts",
+                "regex"
+              ],
               "type": "string"
             },
             "mappings": {
@@ -20460,7 +20471,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_naming_get
 
-Read workspace naming rules.
+Read workspace naming rules and the pattern grammar. `grammar` lists the placeholders allowed for campaign, ad set, ad, creative and media names, the modifiers and the syntax rules for writing a pattern.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -20533,8 +20544,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 },
                 "filename_pattern": {
                   "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
-                  "maxLength": 240,
+                  "maxLength": 500,
                   "minLength": 1,
+                  "type": "string"
+                },
+                "filename_syntax": {
+                  "default": "parts",
+                  "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
+                  "enum": [
+                    "parts",
+                    "regex"
+                  ],
                   "type": "string"
                 },
                 "mappings": {
@@ -20675,8 +20695,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         "filename_pattern": {
           "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
-          "maxLength": 240,
+          "maxLength": 500,
           "minLength": 1,
+          "type": "string"
+        },
+        "filename_syntax": {
+          "default": "parts",
+          "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
+          "enum": [
+            "parts",
+            "regex"
+          ],
           "type": "string"
         },
         "mappings": {
