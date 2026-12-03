@@ -3,11 +3,23 @@ title: "Prepare creatives"
 description: "Organize variations, language-specific copy and media sizes."
 ---
 
-A Creative groups the content you want to launch together. A variation is one cut or treatment. Each variation can contain several languages. Under each language, save the headline, primary text, description and files for that language.
+A Creative is one ad idea. It holds the copy for each language and one or more variations. A variation is one cut or treatment of the idea.
 
-For example, put the French square image and French vertical image in the same French language entry. They can share their French headline. Add a separate English entry for the English copy. A neutral file can serve several languages. Check the destination and placement preview before launch.
+Each variation has these parts:
 
-Open **Creatives**, select the Creative, and review each variation and language. Check the actual media dimensions. Resolve a missing file or a duplicate assignment before submitting the batch.
+- A label, such as `V1` or `hook1`. Each label is unique in the Creative, ignoring case.
+- A type, either image or video. All files of a variation have its type. One Creative can hold image variations and video variations. Its type then reads **Image and video**.
+- Its own tags, such as a hook. These tags belong to this variation only.
+- Its files. Each file has a language, or **Every language**. A file for every language serves each language that has no file of its own for that aspect ratio.
+- Optional copy that differs from the Creative's copy, for one or more languages.
+
+The Creative holds the copy for each language. A variation uses that copy unless you turn on **Different copy for this variation**. Fields you leave empty in the variation use the Creative's copy. Copy written in a Launch or Lane wins over both. See [copy defaults](/launcher/copy) for the full order.
+
+For example, give one Creative English and French copy. Add variation `V1` with a vertical image for every language. Add variation `V2` with an English video and a French video. Give `V2` its own English headline. All other English and French fields of `V2` come from the Creative.
+
+A variation has the tags of the Creative plus its own tags. If both have a tag from the same tag group, the variation's tag replaces the Creative's tag. Lane filters and a template structure that splits by tag use these combined tags. A Creative matches a tag filter when its own tags or the tags of any of its variations match. A Lane then launches only the variations whose combined tags match.
+
+Open **Creatives**, select the Creative, and review each variation and language. Check the type of each variation. Check the actual media dimensions. Resolve a missing file or a duplicate assignment before submitting the batch.
 
 You can use the same file with different copy in another Creative. A submitted Launch keeps the content it used. Use the Launch results to trace an ad back to that content. Archive a Creative to remove it from future active selections. To bring an archived Creative back, open it and choose **Restore** from the **⋯** menu. If another Creative has taken its Custom ID since, the restored Creative keeps its number but loses that ID. Changing a headline saves a new version of the same Creative.
 
@@ -16,3 +28,71 @@ You can use the same file with different copy in another Creative. A submitted L
 Every Creative has a number such as `#1042`. The number counts up in your workspace, never changes and is not reused after you archive a Creative. You can also give a Creative a Custom ID such as `CR101`, either from the filename or by typing it in the editor. A Custom ID is unique among your active Creatives, ignoring case. Archiving a Creative frees its Custom ID.
 
 Search **Creatives** by number, with or without the `#`, or by the start of a Custom ID. Search also matches names, concepts and tags. Uploaded files with a known Custom ID [join that Creative](/launcher/media) instead of making a duplicate.
+
+## Read and write Creatives through MCP
+
+`launcher_creatives_get` returns the content of a Creative as content schema 4. `launcher_creatives_create` and `launcher_creatives_update` accept schema 4. They also accept the older variation tree, with `variations[].languages` and `neutral_files`, and convert it. Creatives saved in the oldest provider shape, with `variants` and `media`, still return that shape.
+
+Schema 4 has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `layout` | The ad shape: `single`, `carousel`, `collection`, `flexible`, `existing_post` or `catalog`. |
+| `default_locale` | One stored language code, such as `en`. |
+| `copy` | Copy for each language on the Creative. Each entry has `headline`, `primary_text`, `description` and `cta`. |
+| `variations[].variation_id` | A stable key. Keep it when you edit. |
+| `variations[].label` | The label people see. Unique in the Creative, ignoring case. |
+| `variations[].kind` | `image` or `video`. Required for layout `single`. |
+| `variations[].files` | A flat list. Each file has `media_file_id`, `locale`, `dimensions` and `card_order`. A `locale` of `null` serves every language. |
+| `variations[].tag_ids` | Tag value IDs of this variation. |
+| `variations[].copy_overrides` | Copy for one or more languages that differs from `copy`. |
+
+The response still has a read-only `format` field for older clients. The server ignores `format` in a schema 4 write, so you can send back what you read. To show **Image and video**, read `kind` of each variation. Do not read it from `format`.
+
+This example creates a Creative with an image variation that has a tag and a video variation with its own English headline:
+
+```json
+{
+  "family": {"name": "Coffee pour", "custom_id": "CR101"},
+  "content": {
+    "layout": "single",
+    "default_locale": "en",
+    "copy": {"en": {"headline": "Coffee", "primary_text": "Fresh every day"}},
+    "variations": [
+      {
+        "variation_id": "v1",
+        "label": "V1",
+        "kind": "image",
+        "files": [
+          {"media_file_id": "f3351a1c-8de5-4ceb-95d5-06f3f4675e37", "locale": null, "dimensions": {"width": 1080, "height": 1920}}
+        ],
+        "tag_ids": ["040a9ae1-e9c1-47f1-a02b-b3dc7a29749b"]
+      },
+      {
+        "variation_id": "v2",
+        "label": "V2",
+        "kind": "video",
+        "files": [
+          {"media_file_id": "bc81de25-467f-4693-bd74-78b3c4cc3eab", "locale": "en", "dimensions": {"width": 1080, "height": 1920}}
+        ],
+        "copy_overrides": {"en": {"headline": "Watch the pour"}}
+      }
+    ]
+  }
+}
+```
+
+For `V2`, the English headline is `Watch the pour`. Its English primary text is `Fresh every day`, from the Creative.
+
+The server refuses a write in these cases:
+
+- A file does not match the `kind` of its variation.
+- Two variations have the same label, ignoring case.
+- A variation has two files for the same language, aspect ratio and `card_order`.
+- A `tag_ids` entry is not a tag value in your workspace.
+- The Creative has more than 200 files.
+- A file has a `card_order` and the layout is not `carousel`.
+
+An override with every field set to `null` means that the variation inherits all copy for that language. It keeps the position of the language in the variation. Send it back unchanged when you save. If you drop it, the language order changes and the update stores a new version. To turn off a real override, set every field to `null`, or remove its key.
+
+An update that sends back unchanged content stores nothing new. Send the `expected_version` you read.

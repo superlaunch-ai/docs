@@ -12,7 +12,7 @@ Resolve IDs from Superlaunch before creating or changing an object. A name helps
 | Provider campaign, ad-set, or ad ID | Object in Meta | `assets_list`, `launcher_targets_list`, or a creation result |
 | Launcher creative ID | Saved Creative in the workspace library | `launcher_creatives_list` |
 | Creative number and Custom ID | The `#1042` number Superlaunch gives a Creative, and the optional Custom ID such as `CR101`. Neither replaces the Creative ID in tool calls | `launcher_creatives_list` with a search, or `launcher_creatives_get` |
-| Variation ID | One cut within a Creative | `launcher_creatives_get` |
+| Variation ID | One variation within a Creative; keep it when you edit | `launcher_creatives_get` |
 | Destination ID and revision | Click target and tracking settings | `launcher_destinations_get` |
 | Lane ID | Repeated selection and launch policy | `launcher_lanes_list` |
 | Template version ID | Exact saved launch settings | `launcher_templates_get` |

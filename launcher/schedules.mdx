@@ -5,9 +5,9 @@ description: "Select new work from the library each time a Lane runs."
 
 Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. A new Lane starts with **Creatives**, which picks up new matching Creatives on each run. Choose **Media files** to launch files straight from Media, grouped by the Lane. Existing Lanes keep their saved source.
 
-For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, ignoring case, and the same rule applies when the Lane runs. Each variation becomes one ad, with its languages and aspect ratios inside the ad.
+For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, ignoring case, and the same rule applies when the Lane runs. Each variation becomes one ad, with its languages and aspect ratios inside the ad. A tag filter matches a Creative when its own tags or the tags of any of its variations match. The Lane then launches only the variations whose combined tags match. The combined tags of a variation are the Creative's tags plus its own, and a variation tag replaces a Creative tag of the same tag group.
 
-The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each launching ad shows where its copy comes from, such as own copy, Lane copy or a Copy rule. See [copy defaults](/launcher/copy) for the order.
+The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each launching ad shows where its copy comes from, such as the variation's own copy, the Creative's copy, Lane copy or a Copy rule. See [copy defaults](/launcher/copy) for the order.
 
 For media, set a name or tag filter, or confirm that all files qualify.
 

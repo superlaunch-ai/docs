@@ -5,10 +5,17 @@ description: "Fill missing copy for a variation and language."
 
 Create a rule for one language. Add the tags that must match and enter the copy fields the rule supplies. A rule can provide a headline while another supplies the primary text.
 
-During launch review, inspect each language. The resolver uses the variation's own field first, then a shared field, then a matching rule for that language. A rule with more matching tag conditions takes precedence. Fix missing text before you submit. A saved Launch retains each resolved field and its source.
+During launch review, inspect each language. Superlaunch fills each field on its own, in this order:
 
-If the copy and matched rules supply no call to action, the Destination supplies its default. For example, a website uses **Learn more**. Review the resolved button and click URL for each language.
+1. The copy written in the Launch or Lane.
+2. The variation's own copy for that language.
+3. The Creative's copy for that language.
+4. A Copy rule for that language whose tags match the variation's tags.
+
+The first source that has text for a field supplies it. Among Copy rules, a rule with more matching tag conditions takes precedence. A rule matches against the variation's combined tags: the Creative's tags plus the variation's own tags. A variation tag replaces a Creative tag of the same tag group. Fix missing text before you submit. A saved Launch retains each resolved field and its source.
+
+The call to action follows the same order: the Launch or Lane, then the variation, then the Creative, then a Copy rule. If none of them supplies one, the Destination supplies its default. For example, a website uses **Learn more**. Review the resolved button and click URL for each language.
 
 ## Copy for a Lane that launches creatives
 
-A Lane that launches saved Creatives fills each language in this order: the Creative's own copy, then the Lane's copy, then Copy rules. In the Lane's copy step, choose **Each creative's own copy, then Copy rules**, or choose **Write copy for this Lane** to set text and a call to action for Creatives that have none of their own. A Creative's own copy always wins. Copy is not part of a Creative's identity, so the same files with different copy are one Creative.
+A Lane that launches saved Creatives fills each language in this order: the Lane's copy, the variation's own copy, the Creative's copy, then Copy rules. In the Lane's copy step, choose **Each creative's own copy, then Copy rules**, or choose **Write copy for this Lane** to set text and a call to action for every Creative. Each field that you write for the Lane wins over the copy of the variation and the Creative. A field that you leave empty uses their copy. Copy is not part of a Creative's identity, so the same files with different copy are one Creative.

@@ -61,7 +61,7 @@ Set maximum budgets, single or cumulative increase limits, and minimum intervals
 ## Prepare and run Launcher batches
 
 - Upload images and videos to the shared workspace library, or import files selected through Google Drive.
-- Save Creatives with variations, per-language copy and files for several sizes. Review the chosen content before accepting a Launch.
+- Save Creatives with image or video variations, variation tags, per-language copy and files for several sizes. Review the chosen content before accepting a Launch.
 - Organize fixed or smart collections. Save templates for campaign structure, budgets and delivery. Select a Destination and a publishing identity in Launch or Lane setup.
 - Test new creatives, promote successful tests, or refresh an existing ad set. Choose immediate, supported one-time, or recurring execution and the intended provider delivery status.
 - Preview counts and budget exposure before submission. Inspect launch and operation results, retry eligible failures, or submit corrected replacement content with a new request key.
@@ -184,7 +184,7 @@ Resolve IDs from Superlaunch before creating or changing an object. A name helps
 | Provider campaign, ad-set, or ad ID | Object in Meta | `assets_list`, `launcher_targets_list`, or a creation result |
 | Launcher creative ID | Saved Creative in the workspace library | `launcher_creatives_list` |
 | Creative number and Custom ID | The `#1042` number Superlaunch gives a Creative, and the optional Custom ID such as `CR101`. Neither replaces the Creative ID in tool calls | `launcher_creatives_list` with a search, or `launcher_creatives_get` |
-| Variation ID | One cut within a Creative | `launcher_creatives_get` |
+| Variation ID | One variation within a Creative; keep it when you edit | `launcher_creatives_get` |
 | Destination ID and revision | Click target and tracking settings | `launcher_destinations_get` |
 | Lane ID | Repeated selection and launch policy | `launcher_lanes_list` |
 | Template version ID | Exact saved launch settings | `launcher_templates_get` |
@@ -1555,7 +1555,7 @@ Use a Launch for a single batch. Use a Lane when you want Superlaunch to select 
 | Object | What you save |
 | --- | --- |
 | Media file | An uploaded or imported image or video |
-| Creative | One or more variations with files and copy for each language |
+| Creative | One ad idea with copy for each language and one or more image or video variations, each with its own files, tags and optional copy |
 | Destination | A website, store listing or deep link, with tracking settings |
 | Template | Campaign, ad set, budget and delivery settings |
 | Lane | A source filter, trigger and policy for future batches |
@@ -1593,11 +1593,15 @@ To fix what was read, select files and use **Set for selected files** to enter a
 With **Make creatives from these files** selected, the **Add** button, which shows the number of files, uploads the files and then makes the Creatives:
 
 - Files with the same Custom ID become one Creative. Files with the same variation label inside it become one variation.
+- One Creative can hold image variations and video variations. The group line then reads, for example, **2 variations (1 image, 1 video)**.
+- Tag values from the filenames go to the level where they apply. A value that every file of the Creative has becomes a Creative tag. A value that differs between variations becomes a tag of the variations that have it. A value that differs between files of one variation stays on those files only. The review shows a note for it, and the note does not block saving.
 - If a Creative with that Custom ID already exists, the group shows **Joins** and its number. The files are added to that Creative as new variations, languages or files. Its name, tags, copy and call to action stay as they are. Running the same upload again changes nothing.
 - Select **Keep separate** on a joining group to make a new Creative without the Custom ID instead.
 - A file already in Media is skipped and does not count toward the group.
 
-When a group cannot join, the result says why and leaves the files in Media. An image and a video cannot share one Creative, a place that already holds a different file is not overwritten, and a Creative saved in an older shape cannot take new files. Clear **Make creatives from these files** to upload only, then make Creatives later from **Creatives**.
+One variation cannot hold both images and videos. The review then shows the conflict **V1 has images and videos** (code `variation_mixed_kind`). Superlaunch saves nothing for that group until you move the files into separate variations.
+
+When a group cannot join, the result says why and leaves the files in Media. A variation can join a Creative only with files of its own type. If a variation of an existing Creative holds images and the new files are videos, those files are left out and the rest of the group saves. A place that already holds a different file is not overwritten, and a Creative saved in an older shape cannot take new files. Clear **Make creatives from these files** to upload only, then make Creatives later from **Creatives**.
 
 
 ## Import from Google Drive
@@ -1624,11 +1628,23 @@ Source: https://docs.superlaunch.pro/launcher/creatives
 
 Organize variations, language-specific copy and media sizes.
 
-A Creative groups the content you want to launch together. A variation is one cut or treatment. Each variation can contain several languages. Under each language, save the headline, primary text, description and files for that language.
+A Creative is one ad idea. It holds the copy for each language and one or more variations. A variation is one cut or treatment of the idea.
 
-For example, put the French square image and French vertical image in the same French language entry. They can share their French headline. Add a separate English entry for the English copy. A neutral file can serve several languages. Check the destination and placement preview before launch.
+Each variation has these parts:
 
-Open **Creatives**, select the Creative, and review each variation and language. Check the actual media dimensions. Resolve a missing file or a duplicate assignment before submitting the batch.
+- A label, such as `V1` or `hook1`. Each label is unique in the Creative, ignoring case.
+- A type, either image or video. All files of a variation have its type. One Creative can hold image variations and video variations. Its type then reads **Image and video**.
+- Its own tags, such as a hook. These tags belong to this variation only.
+- Its files. Each file has a language, or **Every language**. A file for every language serves each language that has no file of its own for that aspect ratio.
+- Optional copy that differs from the Creative's copy, for one or more languages.
+
+The Creative holds the copy for each language. A variation uses that copy unless you turn on **Different copy for this variation**. Fields you leave empty in the variation use the Creative's copy. Copy written in a Launch or Lane wins over both. See [copy defaults](https://docs.superlaunch.pro/launcher/copy) for the full order.
+
+For example, give one Creative English and French copy. Add variation `V1` with a vertical image for every language. Add variation `V2` with an English video and a French video. Give `V2` its own English headline. All other English and French fields of `V2` come from the Creative.
+
+A variation has the tags of the Creative plus its own tags. If both have a tag from the same tag group, the variation's tag replaces the Creative's tag. Lane filters and a template structure that splits by tag use these combined tags. A Creative matches a tag filter when its own tags or the tags of any of its variations match. A Lane then launches only the variations whose combined tags match.
+
+Open **Creatives**, select the Creative, and review each variation and language. Check the type of each variation. Check the actual media dimensions. Resolve a missing file or a duplicate assignment before submitting the batch.
 
 You can use the same file with different copy in another Creative. A submitted Launch keeps the content it used. Use the Launch results to trace an ad back to that content. Archive a Creative to remove it from future active selections. To bring an archived Creative back, open it and choose **Restore** from the **⋯** menu. If another Creative has taken its Custom ID since, the restored Creative keeps its number but loses that ID. Changing a headline saves a new version of the same Creative.
 
@@ -1637,6 +1653,74 @@ You can use the same file with different copy in another Creative. A submitted L
 Every Creative has a number such as `#1042`. The number counts up in your workspace, never changes and is not reused after you archive a Creative. You can also give a Creative a Custom ID such as `CR101`, either from the filename or by typing it in the editor. A Custom ID is unique among your active Creatives, ignoring case. Archiving a Creative frees its Custom ID.
 
 Search **Creatives** by number, with or without the `#`, or by the start of a Custom ID. Search also matches names, concepts and tags. Uploaded files with a known Custom ID [join that Creative](https://docs.superlaunch.pro/launcher/media) instead of making a duplicate.
+
+## Read and write Creatives through MCP
+
+`launcher_creatives_get` returns the content of a Creative as content schema 4. `launcher_creatives_create` and `launcher_creatives_update` accept schema 4. They also accept the older variation tree, with `variations[].languages` and `neutral_files`, and convert it. Creatives saved in the oldest provider shape, with `variants` and `media`, still return that shape.
+
+Schema 4 has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `layout` | The ad shape: `single`, `carousel`, `collection`, `flexible`, `existing_post` or `catalog`. |
+| `default_locale` | One stored language code, such as `en`. |
+| `copy` | Copy for each language on the Creative. Each entry has `headline`, `primary_text`, `description` and `cta`. |
+| `variations[].variation_id` | A stable key. Keep it when you edit. |
+| `variations[].label` | The label people see. Unique in the Creative, ignoring case. |
+| `variations[].kind` | `image` or `video`. Required for layout `single`. |
+| `variations[].files` | A flat list. Each file has `media_file_id`, `locale`, `dimensions` and `card_order`. A `locale` of `null` serves every language. |
+| `variations[].tag_ids` | Tag value IDs of this variation. |
+| `variations[].copy_overrides` | Copy for one or more languages that differs from `copy`. |
+
+The response still has a read-only `format` field for older clients. The server ignores `format` in a schema 4 write, so you can send back what you read. To show **Image and video**, read `kind` of each variation. Do not read it from `format`.
+
+This example creates a Creative with an image variation that has a tag and a video variation with its own English headline:
+
+```json
+{
+  "family": {"name": "Coffee pour", "custom_id": "CR101"},
+  "content": {
+    "layout": "single",
+    "default_locale": "en",
+    "copy": {"en": {"headline": "Coffee", "primary_text": "Fresh every day"}},
+    "variations": [
+      {
+        "variation_id": "v1",
+        "label": "V1",
+        "kind": "image",
+        "files": [
+          {"media_file_id": "f3351a1c-8de5-4ceb-95d5-06f3f4675e37", "locale": null, "dimensions": {"width": 1080, "height": 1920}}
+        ],
+        "tag_ids": ["040a9ae1-e9c1-47f1-a02b-b3dc7a29749b"]
+      },
+      {
+        "variation_id": "v2",
+        "label": "V2",
+        "kind": "video",
+        "files": [
+          {"media_file_id": "bc81de25-467f-4693-bd74-78b3c4cc3eab", "locale": "en", "dimensions": {"width": 1080, "height": 1920}}
+        ],
+        "copy_overrides": {"en": {"headline": "Watch the pour"}}
+      }
+    ]
+  }
+}
+```
+
+For `V2`, the English headline is `Watch the pour`. Its English primary text is `Fresh every day`, from the Creative.
+
+The server refuses a write in these cases:
+
+- A file does not match the `kind` of its variation.
+- Two variations have the same label, ignoring case.
+- A variation has two files for the same language, aspect ratio and `card_order`.
+- A `tag_ids` entry is not a tag value in your workspace.
+- The Creative has more than 200 files.
+- A file has a `card_order` and the layout is not `carousel`.
+
+An override with every field set to `null` means that the variation inherits all copy for that language. It keeps the position of the language in the variation. Send it back unchanged when you save. If you drop it, the language order changes and the update stores a new version. To turn off a real override, set every field to `null`, or remove its key.
+
+An update that sends back unchanged content stores nothing new. Send the `expected_version` you read.
 
 # Organize collections
 
@@ -1717,13 +1801,20 @@ Fill missing copy for a variation and language.
 
 Create a rule for one language. Add the tags that must match and enter the copy fields the rule supplies. A rule can provide a headline while another supplies the primary text.
 
-During launch review, inspect each language. The resolver uses the variation's own field first, then a shared field, then a matching rule for that language. A rule with more matching tag conditions takes precedence. Fix missing text before you submit. A saved Launch retains each resolved field and its source.
+During launch review, inspect each language. Superlaunch fills each field on its own, in this order:
 
-If the copy and matched rules supply no call to action, the Destination supplies its default. For example, a website uses **Learn more**. Review the resolved button and click URL for each language.
+1. The copy written in the Launch or Lane.
+2. The variation's own copy for that language.
+3. The Creative's copy for that language.
+4. A Copy rule for that language whose tags match the variation's tags.
+
+The first source that has text for a field supplies it. Among Copy rules, a rule with more matching tag conditions takes precedence. A rule matches against the variation's combined tags: the Creative's tags plus the variation's own tags. A variation tag replaces a Creative tag of the same tag group. Fix missing text before you submit. A saved Launch retains each resolved field and its source.
+
+The call to action follows the same order: the Launch or Lane, then the variation, then the Creative, then a Copy rule. If none of them supplies one, the Destination supplies its default. For example, a website uses **Learn more**. Review the resolved button and click URL for each language.
 
 ## Copy for a Lane that launches creatives
 
-A Lane that launches saved Creatives fills each language in this order: the Creative's own copy, then the Lane's copy, then Copy rules. In the Lane's copy step, choose **Each creative's own copy, then Copy rules**, or choose **Write copy for this Lane** to set text and a call to action for Creatives that have none of their own. A Creative's own copy always wins. Copy is not part of a Creative's identity, so the same files with different copy are one Creative.
+A Lane that launches saved Creatives fills each language in this order: the Lane's copy, the variation's own copy, the Creative's copy, then Copy rules. In the Lane's copy step, choose **Each creative's own copy, then Copy rules**, or choose **Write copy for this Lane** to set text and a call to action for every Creative. Each field that you write for the Lane wins over the copy of the variation and the Creative. A field that you leave empty uses their copy. Copy is not part of a Creative's identity, so the same files with different copy are one Creative.
 
 # Configure naming
 
@@ -1768,7 +1859,7 @@ Use shared tag values for selection and copy rules.
 
 Create a group such as **Concept** and add the values your team uses. Apply values to selected media or Creatives. A group can contain several values.
 
-Use tags in Lane filters and copy rules. Check the selected records before making a bulk edit. Removing a tag assignment changes how future selections match. A workspace value that is still in use must be detached from its references before you delete it.
+Apply tags to a whole Creative or to one variation of it. A variation has the tags of its Creative plus its own, and a variation tag replaces a Creative tag of the same group. Use tags in Lane filters, copy rules and a template structure that splits by tag. Check the selected records before making a bulk edit. Removing a tag assignment changes how future selections match. A workspace value that is still in use must be detached from its references before you delete it.
 
 # Prepare a Launch
 
@@ -1794,9 +1885,9 @@ Select new work from the library each time a Lane runs.
 
 Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. A new Lane starts with **Creatives**, which picks up new matching Creatives on each run. Choose **Media files** to launch files straight from Media, grouped by the Lane. Existing Lanes keep their saved source.
 
-For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, ignoring case, and the same rule applies when the Lane runs. Each variation becomes one ad, with its languages and aspect ratios inside the ad.
+For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, ignoring case, and the same rule applies when the Lane runs. Each variation becomes one ad, with its languages and aspect ratios inside the ad. A tag filter matches a Creative when its own tags or the tags of any of its variations match. The Lane then launches only the variations whose combined tags match. The combined tags of a variation are the Creative's tags plus its own, and a variation tag replaces a Creative tag of the same tag group.
 
-The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each launching ad shows where its copy comes from, such as own copy, Lane copy or a Copy rule. See [copy defaults](https://docs.superlaunch.pro/launcher/copy) for the order.
+The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each launching ad shows where its copy comes from, such as the variation's own copy, the Creative's copy, Lane copy or a Copy rule. See [copy defaults](https://docs.superlaunch.pro/launcher/copy) for the order.
 
 For media, set a name or tag filter, or confirm that all files qualify.
 
@@ -13297,7 +13388,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_get
 
-Read saved version summaries newest first; content never changes in place. The content field contains the first returned revision. For more content, repeat the call with next_detail_cursor as detail_cursor.
+Read saved version summaries newest first; content never changes in place. The content field contains the first returned revision, as content schema 4: layout, copy per language, and variations with label, kind (image or video), a flat files list (locale null serves every language), tag_ids and copy_overrides. format repeats the older ad format and is read-only. A copy override with every field null only keeps a language's order: send it back as it is. Creatives saved in the oldest variants shape return that shape. For more content, repeat the call with next_detail_cursor as detail_cursor.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -13388,7 +13479,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_create
 
-Create a creative family with saved immutable content ready for launch. family.custom_id must be unique among active creatives, ignoring case.
+Create a creative family with saved immutable content ready for launch. family.custom_id must be unique among active creatives, ignoring case. content is schema 4: layout (single for one image or video per ad), default_locale, copy per language, and variations with a unique label, kind (image or video; every file of a variation has that kind), files (media_file_id, locale or null for every language, dimensions), tag_ids and copy_overrides per language. Image and video variations may share one single creative. The older variation tree (format and variations[].languages) is still accepted and converted.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -13481,341 +13572,54 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "type": "object"
     },
     "content": {
-      "additionalProperties": false,
-      "description": "Content edits always create a draft and never accept approval inputs.",
-      "properties": {
-        "schema_version": {
-          "const": 1,
-          "default": 1,
-          "type": "integer"
-        },
-        "format": {
-          "enum": [
-            "single_image",
-            "single_video",
-            "carousel",
-            "collection",
-            "flexible",
-            "existing_post",
-            "catalog"
-          ],
-          "type": "string"
-        },
-        "language_mode": {
-          "default": "single",
-          "enum": [
-            "single",
-            "multilingual"
-          ],
-          "type": "string"
-        },
-        "default_locale": {
-          "type": "string"
-        },
-        "cta": {
-          "anyOf": [
-            {
-              "maxLength": 64,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null
-        },
-        "source_spec": {
+      "oneOf": [
+        {
           "additionalProperties": false,
-          "description": "Content origin references; credentials and ad codes are excluded.",
+          "description": "Schema 4 content as writes accept it; a ``format`` copied from a read is ignored.",
           "properties": {
             "schema_version": {
-              "const": 1,
-              "default": 1,
+              "const": 4,
+              "default": 4,
               "type": "integer"
             },
-            "kind": {
-              "default": "new_story",
+            "layout": {
               "enum": [
-                "new_story",
+                "single",
+                "carousel",
+                "collection",
+                "flexible",
                 "existing_post",
-                "catalog",
-                "flexible"
+                "catalog"
               ],
               "type": "string"
             },
-            "identity": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Nonsecret provider identity requirements.",
-                  "properties": {
-                    "schema_version": {
-                      "const": 1,
-                      "default": 1,
-                      "type": "integer"
-                    },
-                    "page_id": {
-                      "anyOf": [
-                        {
-                          "maxLength": 300,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "instagram_actor_id": {
-                      "anyOf": [
-                        {
-                          "maxLength": 300,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    }
-                  },
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
+            "default_locale": {
+              "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+              "type": "string"
             },
-            "post_id": {
+            "cta": {
               "anyOf": [
                 {
-                  "maxLength": 300,
+                  "maxLength": 64,
                   "type": "string"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "default": null
+              "default": null,
+              "description": "The CTA of every language whose copy names none."
             },
-            "catalog_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "product_set_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "instant_experience_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "partnership_identity_id": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "partnership_permission_ref": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "url_tags": {
-              "anyOf": [
-                {
-                  "maxLength": 2048,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "tracking_pixel_ids": {
-              "default": [],
-              "items": {
-                "pattern": "^[0-9]{1,32}$",
-                "type": "string"
-              },
-              "maxItems": 25,
-              "type": "array"
-            }
-          },
-          "type": "object"
-        },
-        "variants": {
-          "default": [],
-          "items": {
-            "additionalProperties": false,
-            "description": "A locale member identified independently of list order.",
-            "properties": {
-              "schema_version": {
-                "const": 1,
-                "default": 1,
-                "type": "integer"
-              },
-              "variant_key": {
-                "maxLength": 100,
-                "minLength": 1,
-                "type": "string"
-              },
-              "locale": {
-                "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
-                "type": "string"
-              },
-              "headline": {
-                "maxLength": 1000,
-                "type": "string"
-              },
-              "primary_text": {
-                "maxLength": 10000,
-                "type": "string"
-              },
-              "description": {
-                "default": "",
-                "maxLength": 1000,
-                "type": "string"
-              },
-              "destination_url": {
-                "anyOf": [
-                  {
-                    "maxLength": 2048,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "deep_link": {
-                "anyOf": [
-                  {
-                    "maxLength": 2048,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              }
-            },
-            "required": [
-              "variant_key",
-              "locale",
-              "headline",
-              "primary_text"
-            ],
-            "type": "object"
-          },
-          "maxItems": 50,
-          "type": "array"
-        },
-        "media": {
-          "default": [],
-          "items": {
-            "additionalProperties": false,
-            "description": "Exact immutable media assignment within one content version.",
-            "properties": {
-              "schema_version": {
-                "const": 1,
-                "default": 1,
-                "type": "integer"
-              },
-              "media_asset_id": {
-                "format": "uuid",
-                "type": "string"
-              },
-              "slot_key": {
-                "maxLength": 160,
-                "minLength": 1,
-                "type": "string"
-              },
-              "placement_key": {
-                "anyOf": [
-                  {
-                    "maxLength": 100,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "position": {
-                "default": 0,
-                "minimum": 0,
-                "type": "integer"
-              },
-              "variant_key": {
-                "anyOf": [
-                  {
-                    "maxLength": 100,
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "asset_metadata": {
+            "copy": {
+              "additionalProperties": {
                 "additionalProperties": false,
-                "description": "Bounded nonsecret placement hints, not raw provider payloads.",
+                "description": "Copy for one language; an empty field inherits from the next source.",
                 "properties": {
-                  "schema_version": {
-                    "const": 1,
-                    "default": 1,
-                    "type": "integer"
-                  },
-                  "width_px": {
+                  "headline": {
                     "anyOf": [
                       {
-                        "exclusiveMinimum": 0,
-                        "type": "integer"
+                        "maxLength": 1000,
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -13823,11 +13627,11 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     ],
                     "default": null
                   },
-                  "height_px": {
+                  "primary_text": {
                     "anyOf": [
                       {
-                        "exclusiveMinimum": 0,
-                        "type": "integer"
+                        "maxLength": 10000,
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -13835,11 +13639,11 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     ],
                     "default": null
                   },
-                  "duration_ms": {
+                  "description": {
                     "anyOf": [
                       {
-                        "minimum": 0,
-                        "type": "integer"
+                        "maxLength": 1000,
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -13847,10 +13651,11 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     ],
                     "default": null
                   },
-                  "aspect_ratio": {
+                  "cta": {
                     "anyOf": [
                       {
-                        "maxLength": 32,
+                        "maxLength": 64,
+                        "minLength": 1,
                         "type": "string"
                       },
                       {
@@ -13861,46 +13666,279 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   }
                 },
                 "type": "object"
-              }
+              },
+              "maxProperties": 50,
+              "propertyNames": {
+                "type": "string"
+              },
+              "type": "object"
             },
-            "required": [
-              "media_asset_id",
-              "slot_key"
-            ],
-            "type": "object"
-          },
-          "maxItems": 100,
-          "type": "array"
-        },
-        "variations": {
-          "default": [],
-          "items": {
-            "additionalProperties": false,
-            "description": "An independently addressable cut and its neutral file assignments.",
-            "properties": {
-              "variation_id": {
-                "maxLength": 100,
-                "minLength": 1,
-                "type": "string"
-              },
-              "name": {
-                "maxLength": 300,
-                "minLength": 1,
-                "type": "string"
-              },
-              "languages": {
-                "default": [],
-                "items": {
-                  "additionalProperties": false,
-                  "description": "One normalized locale and its own copy and files.",
-                  "properties": {
-                    "locale": {
-                      "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+            "source_spec": {
+              "additionalProperties": false,
+              "description": "Content origin references; credentials and ad codes are excluded.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "kind": {
+                  "default": "new_story",
+                  "enum": [
+                    "new_story",
+                    "existing_post",
+                    "catalog",
+                    "flexible"
+                  ],
+                  "type": "string"
+                },
+                "identity": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Nonsecret provider identity requirements.",
+                      "properties": {
+                        "schema_version": {
+                          "const": 1,
+                          "default": 1,
+                          "type": "integer"
+                        },
+                        "page_id": {
+                          "anyOf": [
+                            {
+                              "maxLength": 300,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "instagram_actor_id": {
+                          "anyOf": [
+                            {
+                              "maxLength": 300,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "post_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
                       "type": "string"
                     },
-                    "copy": {
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "catalog_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "product_set_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "instant_experience_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "partnership_identity_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 300,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "partnership_permission_ref": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "url_tags": {
+                  "anyOf": [
+                    {
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "tracking_pixel_ids": {
+                  "default": [],
+                  "items": {
+                    "pattern": "^[0-9]{1,32}$",
+                    "type": "string"
+                  },
+                  "maxItems": 25,
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "variations": {
+              "items": {
+                "additionalProperties": false,
+                "description": "One variation: its label, media kind, flat file list, tags and copy overrides.",
+                "properties": {
+                  "variation_id": {
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "label": {
+                    "maxLength": 300,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "kind": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "image",
+                          "video"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "files": {
+                    "default": [],
+                    "items": {
                       "additionalProperties": false,
-                      "description": "Draft copy for one language of one visual cut.",
+                      "description": "One library file of a variation; ``locale`` None serves every language.",
+                      "properties": {
+                        "media_file_id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "locale": {
+                          "anyOf": [
+                            {
+                              "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
+                        "dimensions": {
+                          "additionalProperties": false,
+                          "description": "Measured pixel dimensions for one file assignment.",
+                          "properties": {
+                            "width": {
+                              "exclusiveMinimum": 0,
+                              "type": "integer"
+                            },
+                            "height": {
+                              "exclusiveMinimum": 0,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "width",
+                            "height"
+                          ],
+                          "type": "object"
+                        },
+                        "card_order": {
+                          "anyOf": [
+                            {
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        }
+                      },
+                      "required": [
+                        "media_file_id",
+                        "dimensions"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 200,
+                    "type": "array"
+                  },
+                  "tag_ids": {
+                    "default": [],
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
+                  },
+                  "copy_overrides": {
+                    "additionalProperties": {
+                      "additionalProperties": false,
+                      "description": "Copy for one language; an empty field inherits from the next source.",
                       "properties": {
                         "headline": {
                           "anyOf": [
@@ -13937,282 +13975,48 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null
+                        },
+                        "cta": {
+                          "anyOf": [
+                            {
+                              "maxLength": 64,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
                         }
                       },
                       "type": "object"
                     },
-                    "cta": {
-                      "anyOf": [
-                        {
-                          "maxLength": 64,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "files": {
-                      "default": [],
-                      "items": {
-                        "additionalProperties": false,
-                        "description": "A reference to one immutable library file.",
-                        "properties": {
-                          "media_file_id": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "dimensions": {
-                            "additionalProperties": false,
-                            "description": "Measured pixel dimensions for one file assignment.",
-                            "properties": {
-                              "width": {
-                                "exclusiveMinimum": 0,
-                                "type": "integer"
-                              },
-                              "height": {
-                                "exclusiveMinimum": 0,
-                                "type": "integer"
-                              }
-                            },
-                            "required": [
-                              "width",
-                              "height"
-                            ],
-                            "type": "object"
-                          },
-                          "card_order": {
-                            "anyOf": [
-                              {
-                                "minimum": 0,
-                                "type": "integer"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          }
-                        },
-                        "required": [
-                          "media_file_id",
-                          "dimensions"
-                        ],
-                        "type": "object"
-                      },
-                      "maxItems": 100,
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "locale"
-                  ],
-                  "type": "object"
-                },
-                "maxItems": 50,
-                "type": "array"
-              },
-              "neutral_files": {
-                "default": [],
-                "items": {
-                  "additionalProperties": false,
-                  "description": "A reference to one immutable library file.",
-                  "properties": {
-                    "media_file_id": {
-                      "format": "uuid",
+                    "maxProperties": 50,
+                    "propertyNames": {
                       "type": "string"
                     },
-                    "dimensions": {
-                      "additionalProperties": false,
-                      "description": "Measured pixel dimensions for one file assignment.",
-                      "properties": {
-                        "width": {
-                          "exclusiveMinimum": 0,
-                          "type": "integer"
-                        },
-                        "height": {
-                          "exclusiveMinimum": 0,
-                          "type": "integer"
-                        }
-                      },
-                      "required": [
-                        "width",
-                        "height"
-                      ],
-                      "type": "object"
-                    },
-                    "card_order": {
-                      "anyOf": [
-                        {
-                          "minimum": 0,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    }
-                  },
-                  "required": [
-                    "media_file_id",
-                    "dimensions"
-                  ],
-                  "type": "object"
+                    "type": "object"
+                  }
                 },
-                "maxItems": 100,
-                "type": "array"
-              }
-            },
-            "required": [
-              "variation_id",
-              "name"
-            ],
-            "type": "object"
-          },
-          "maxItems": 100,
-          "type": "array"
-        }
-      },
-      "required": [
-        "format",
-        "default_locale"
-      ],
-      "type": "object"
-    }
-  },
-  "required": [
-    "family",
-    "content"
-  ],
-  "type": "object"
-}
-```
-
-
-
-
-
-## launcher_creatives_update
-
-Edit metadata or content and return the resulting Creative ID. family.custom_id null clears the Custom ID; leaving it out keeps it. Copy edits, headline included, keep the same creative; unchanged content stores nothing new. Only a creative saved in the older variants shape becomes a new creative when edited as variations, and the Custom ID stays on the original.
-
-**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `creative_id` | uuid | Required |
-| `expected_version` | integer | Required |
-| `family` | object or null | `null` |
-| `content` | object or null | `null` |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "creative_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "expected_version": {
-      "minimum": 1,
-      "type": "integer"
-    },
-    "family": {
-      "anyOf": [
-        {
-          "additionalProperties": false,
-          "description": "Editable family metadata separate from immutable content.",
-          "properties": {
-            "schema_version": {
-              "const": 1,
-              "default": 1,
-              "type": "integer"
-            },
-            "name": {
-              "maxLength": 300,
-              "minLength": 1,
-              "type": "string"
-            },
-            "concept": {
-              "anyOf": [
-                {
-                  "maxLength": 200,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "tags": {
-              "default": [],
-              "items": {
-                "type": "string"
+                "required": [
+                  "variation_id",
+                  "label"
+                ],
+                "type": "object"
               },
               "maxItems": 100,
+              "minItems": 1,
               "type": "array"
-            },
-            "tag_ids": {
-              "default": [],
-              "items": {
-                "format": "uuid",
-                "type": "string"
-              },
-              "maxItems": 100,
-              "type": "array"
-            },
-            "source_group": {
-              "anyOf": [
-                {
-                  "maxLength": 300,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "custom_id": {
-              "anyOf": [
-                {
-                  "maxLength": 100,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "The operator's own ID, such as CR101. Unique among active Creatives regardless of case. On update, null clears it and an absent key keeps it."
             }
           },
           "required": [
-            "name"
+            "layout",
+            "default_locale",
+            "variations"
           ],
           "type": "object"
         },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "type": [
-        "object",
-        "null"
-      ]
-    },
-    "content": {
-      "anyOf": [
         {
           "additionalProperties": false,
           "description": "Content edits always create a draft and never accept approval inputs.",
@@ -14797,6 +14601,30 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     },
                     "maxItems": 100,
                     "type": "array"
+                  },
+                  "kind": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "image",
+                          "video"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "tag_ids": {
+                    "default": [],
+                    "items": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "maxItems": 100,
+                    "type": "array"
                   }
                 },
                 "required": [
@@ -14814,6 +14642,1214 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "default_locale"
           ],
           "type": "object"
+        }
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "family",
+    "content"
+  ],
+  "type": "object"
+}
+```
+
+
+
+
+
+## launcher_creatives_update
+
+Edit metadata or content and return the resulting Creative ID. content takes the schema 4 shape that launcher_creatives_get returns (format is ignored) or the older variation tree. family.custom_id null clears the Custom ID; leaving it out keeps it. Copy edits, headline included, keep the same creative; unchanged content stores nothing new. Only a creative saved in the older variants shape becomes a new creative when edited as variations, and the Custom ID stays on the original.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `creative_id` | uuid | Required |
+| `expected_version` | integer | Required |
+| `family` | object or null | `null` |
+| `content` | object or null | `null` |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "creative_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "family": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "Editable family metadata separate from immutable content.",
+          "properties": {
+            "schema_version": {
+              "const": 1,
+              "default": 1,
+              "type": "integer"
+            },
+            "name": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "concept": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "tags": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            "tag_ids": {
+              "default": [],
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            "source_group": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "custom_id": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The operator's own ID, such as CR101. Unique among active Creatives regardless of case. On update, null clears it and an absent key keeps it."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "content": {
+      "anyOf": [
+        {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "description": "Schema 4 content as writes accept it; a ``format`` copied from a read is ignored.",
+              "properties": {
+                "schema_version": {
+                  "const": 4,
+                  "default": 4,
+                  "type": "integer"
+                },
+                "layout": {
+                  "enum": [
+                    "single",
+                    "carousel",
+                    "collection",
+                    "flexible",
+                    "existing_post",
+                    "catalog"
+                  ],
+                  "type": "string"
+                },
+                "default_locale": {
+                  "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+                  "type": "string"
+                },
+                "cta": {
+                  "anyOf": [
+                    {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "The CTA of every language whose copy names none."
+                },
+                "copy": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "description": "Copy for one language; an empty field inherits from the next source.",
+                    "properties": {
+                      "headline": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "primary_text": {
+                        "anyOf": [
+                          {
+                            "maxLength": 10000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "cta": {
+                        "anyOf": [
+                          {
+                            "maxLength": 64,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "maxProperties": 50,
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "source_spec": {
+                  "additionalProperties": false,
+                  "description": "Content origin references; credentials and ad codes are excluded.",
+                  "properties": {
+                    "schema_version": {
+                      "const": 1,
+                      "default": 1,
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "default": "new_story",
+                      "enum": [
+                        "new_story",
+                        "existing_post",
+                        "catalog",
+                        "flexible"
+                      ],
+                      "type": "string"
+                    },
+                    "identity": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Nonsecret provider identity requirements.",
+                          "properties": {
+                            "schema_version": {
+                              "const": 1,
+                              "default": 1,
+                              "type": "integer"
+                            },
+                            "page_id": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 300,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "instagram_actor_id": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 300,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
+                          },
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "post_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "catalog_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "product_set_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "instant_experience_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "partnership_identity_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "partnership_permission_ref": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "url_tags": {
+                      "anyOf": [
+                        {
+                          "maxLength": 2048,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "tracking_pixel_ids": {
+                      "default": [],
+                      "items": {
+                        "pattern": "^[0-9]{1,32}$",
+                        "type": "string"
+                      },
+                      "maxItems": 25,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "variations": {
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One variation: its label, media kind, flat file list, tags and copy overrides.",
+                    "properties": {
+                      "variation_id": {
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "label": {
+                        "maxLength": 300,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "kind": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "image",
+                              "video"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "files": {
+                        "default": [],
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "One library file of a variation; ``locale`` None serves every language.",
+                          "properties": {
+                            "media_file_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "locale": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "dimensions": {
+                              "additionalProperties": false,
+                              "description": "Measured pixel dimensions for one file assignment.",
+                              "properties": {
+                                "width": {
+                                  "exclusiveMinimum": 0,
+                                  "type": "integer"
+                                },
+                                "height": {
+                                  "exclusiveMinimum": 0,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "width",
+                                "height"
+                              ],
+                              "type": "object"
+                            },
+                            "card_order": {
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
+                          },
+                          "required": [
+                            "media_file_id",
+                            "dimensions"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 200,
+                        "type": "array"
+                      },
+                      "tag_ids": {
+                        "default": [],
+                        "items": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "copy_overrides": {
+                        "additionalProperties": {
+                          "additionalProperties": false,
+                          "description": "Copy for one language; an empty field inherits from the next source.",
+                          "properties": {
+                            "headline": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1000,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "primary_text": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 10000,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "description": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 1000,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "cta": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 64,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
+                          },
+                          "type": "object"
+                        },
+                        "maxProperties": 50,
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "variation_id",
+                      "label"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "layout",
+                "default_locale",
+                "variations"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "description": "Content edits always create a draft and never accept approval inputs.",
+              "properties": {
+                "schema_version": {
+                  "const": 1,
+                  "default": 1,
+                  "type": "integer"
+                },
+                "format": {
+                  "enum": [
+                    "single_image",
+                    "single_video",
+                    "carousel",
+                    "collection",
+                    "flexible",
+                    "existing_post",
+                    "catalog"
+                  ],
+                  "type": "string"
+                },
+                "language_mode": {
+                  "default": "single",
+                  "enum": [
+                    "single",
+                    "multilingual"
+                  ],
+                  "type": "string"
+                },
+                "default_locale": {
+                  "type": "string"
+                },
+                "cta": {
+                  "anyOf": [
+                    {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "source_spec": {
+                  "additionalProperties": false,
+                  "description": "Content origin references; credentials and ad codes are excluded.",
+                  "properties": {
+                    "schema_version": {
+                      "const": 1,
+                      "default": 1,
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "default": "new_story",
+                      "enum": [
+                        "new_story",
+                        "existing_post",
+                        "catalog",
+                        "flexible"
+                      ],
+                      "type": "string"
+                    },
+                    "identity": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Nonsecret provider identity requirements.",
+                          "properties": {
+                            "schema_version": {
+                              "const": 1,
+                              "default": 1,
+                              "type": "integer"
+                            },
+                            "page_id": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 300,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "instagram_actor_id": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 300,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
+                          },
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "post_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "catalog_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "product_set_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "instant_experience_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "partnership_identity_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 300,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "partnership_permission_ref": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "url_tags": {
+                      "anyOf": [
+                        {
+                          "maxLength": 2048,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
+                    "tracking_pixel_ids": {
+                      "default": [],
+                      "items": {
+                        "pattern": "^[0-9]{1,32}$",
+                        "type": "string"
+                      },
+                      "maxItems": 25,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "variants": {
+                  "default": [],
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "A locale member identified independently of list order.",
+                    "properties": {
+                      "schema_version": {
+                        "const": 1,
+                        "default": 1,
+                        "type": "integer"
+                      },
+                      "variant_key": {
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "locale": {
+                        "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+                        "type": "string"
+                      },
+                      "headline": {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "primary_text": {
+                        "maxLength": 10000,
+                        "type": "string"
+                      },
+                      "description": {
+                        "default": "",
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      "destination_url": {
+                        "anyOf": [
+                          {
+                            "maxLength": 2048,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "deep_link": {
+                        "anyOf": [
+                          {
+                            "maxLength": 2048,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "required": [
+                      "variant_key",
+                      "locale",
+                      "headline",
+                      "primary_text"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 50,
+                  "type": "array"
+                },
+                "media": {
+                  "default": [],
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "Exact immutable media assignment within one content version.",
+                    "properties": {
+                      "schema_version": {
+                        "const": 1,
+                        "default": 1,
+                        "type": "integer"
+                      },
+                      "media_asset_id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "slot_key": {
+                        "maxLength": 160,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "placement_key": {
+                        "anyOf": [
+                          {
+                            "maxLength": 100,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "position": {
+                        "default": 0,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "variant_key": {
+                        "anyOf": [
+                          {
+                            "maxLength": 100,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "asset_metadata": {
+                        "additionalProperties": false,
+                        "description": "Bounded nonsecret placement hints, not raw provider payloads.",
+                        "properties": {
+                          "schema_version": {
+                            "const": 1,
+                            "default": 1,
+                            "type": "integer"
+                          },
+                          "width_px": {
+                            "anyOf": [
+                              {
+                                "exclusiveMinimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "height_px": {
+                            "anyOf": [
+                              {
+                                "exclusiveMinimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "duration_ms": {
+                            "anyOf": [
+                              {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "aspect_ratio": {
+                            "anyOf": [
+                              {
+                                "maxLength": 32,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "media_asset_id",
+                      "slot_key"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                },
+                "variations": {
+                  "default": [],
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "An independently addressable cut and its neutral file assignments.",
+                    "properties": {
+                      "variation_id": {
+                        "maxLength": 100,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "maxLength": 300,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "languages": {
+                        "default": [],
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "One normalized locale and its own copy and files.",
+                          "properties": {
+                            "locale": {
+                              "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
+                              "type": "string"
+                            },
+                            "copy": {
+                              "additionalProperties": false,
+                              "description": "Draft copy for one language of one visual cut.",
+                              "properties": {
+                                "headline": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 1000,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "default": null
+                                },
+                                "primary_text": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 10000,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "default": null
+                                },
+                                "description": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 1000,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "default": null
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "cta": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 64,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            },
+                            "files": {
+                              "default": [],
+                              "items": {
+                                "additionalProperties": false,
+                                "description": "A reference to one immutable library file.",
+                                "properties": {
+                                  "media_file_id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "dimensions": {
+                                    "additionalProperties": false,
+                                    "description": "Measured pixel dimensions for one file assignment.",
+                                    "properties": {
+                                      "width": {
+                                        "exclusiveMinimum": 0,
+                                        "type": "integer"
+                                      },
+                                      "height": {
+                                        "exclusiveMinimum": 0,
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "width",
+                                      "height"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "card_order": {
+                                    "anyOf": [
+                                      {
+                                        "minimum": 0,
+                                        "type": "integer"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  }
+                                },
+                                "required": [
+                                  "media_file_id",
+                                  "dimensions"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 100,
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "locale"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 50,
+                        "type": "array"
+                      },
+                      "neutral_files": {
+                        "default": [],
+                        "items": {
+                          "additionalProperties": false,
+                          "description": "A reference to one immutable library file.",
+                          "properties": {
+                            "media_file_id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "dimensions": {
+                              "additionalProperties": false,
+                              "description": "Measured pixel dimensions for one file assignment.",
+                              "properties": {
+                                "width": {
+                                  "exclusiveMinimum": 0,
+                                  "type": "integer"
+                                },
+                                "height": {
+                                  "exclusiveMinimum": 0,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "width",
+                                "height"
+                              ],
+                              "type": "object"
+                            },
+                            "card_order": {
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null
+                            }
+                          },
+                          "required": [
+                            "media_file_id",
+                            "dimensions"
+                          ],
+                          "type": "object"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      },
+                      "kind": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "image",
+                              "video"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "tag_ids": {
+                        "default": [],
+                        "items": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "maxItems": 100,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "variation_id",
+                      "name"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 100,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "format",
+                "default_locale"
+              ],
+              "type": "object"
+            }
+          ]
         },
         {
           "type": "null"
@@ -18614,7 +19650,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
   "properties": {
     "data": {
       "additionalProperties": false,
-      "description": "Explicit variation copy and shared overrides for one locale.",
+      "description": "Copy for one locale: Launch or Lane copy (shared) wins over the creative's copy.",
       "properties": {
         "locale": {
           "pattern": "^(?:[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*|meta:[1-9][0-9]{0,4})$",
@@ -24423,7 +25459,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "additionalProperties": false,
-                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                       "properties": {
                         "cta": {
                           "anyOf": [
@@ -24436,12 +25472,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null,
-                          "description": "Used only when neither a creative nor its language sets one."
+                          "description": "Wins over the CTA of a creative and of its languages."
                         },
                         "by_locale": {
                           "additionalProperties": {
                             "additionalProperties": false,
-                            "description": "Copy for one language that creatives without their own copy use.",
+                            "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                             "properties": {
                               "headline": {
                                 "anyOf": [
@@ -24493,7 +25529,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
                 }
               },
               "required": [
@@ -25942,7 +26978,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "additionalProperties": false,
-                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                       "properties": {
                         "cta": {
                           "anyOf": [
@@ -25955,12 +26991,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null,
-                          "description": "Used only when neither a creative nor its language sets one."
+                          "description": "Wins over the CTA of a creative and of its languages."
                         },
                         "by_locale": {
                           "additionalProperties": {
                             "additionalProperties": false,
-                            "description": "Copy for one language that creatives without their own copy use.",
+                            "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                             "properties": {
                               "headline": {
                                 "anyOf": [
@@ -26012,7 +27048,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
                 }
               },
               "required": [
@@ -29130,7 +30166,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       "anyOf": [
                         {
                           "additionalProperties": false,
-                          "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                          "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                           "properties": {
                             "cta": {
                               "anyOf": [
@@ -29143,12 +30179,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                                 }
                               ],
                               "default": null,
-                              "description": "Used only when neither a creative nor its language sets one."
+                              "description": "Wins over the CTA of a creative and of its languages."
                             },
                             "by_locale": {
                               "additionalProperties": {
                                 "additionalProperties": false,
-                                "description": "Copy for one language that creatives without their own copy use.",
+                                "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                                 "properties": {
                                   "headline": {
                                     "anyOf": [
@@ -29200,7 +30236,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         }
                       ],
                       "default": null,
-                      "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+                      "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
                     }
                   },
                   "required": [
@@ -30784,7 +31820,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       "anyOf": [
                         {
                           "additionalProperties": false,
-                          "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                          "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                           "properties": {
                             "cta": {
                               "anyOf": [
@@ -30797,12 +31833,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                                 }
                               ],
                               "default": null,
-                              "description": "Used only when neither a creative nor its language sets one."
+                              "description": "Wins over the CTA of a creative and of its languages."
                             },
                             "by_locale": {
                               "additionalProperties": {
                                 "additionalProperties": false,
-                                "description": "Copy for one language that creatives without their own copy use.",
+                                "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                                 "properties": {
                                   "headline": {
                                     "anyOf": [
@@ -30854,7 +31890,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         }
                       ],
                       "default": null,
-                      "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+                      "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
                     }
                   },
                   "required": [
@@ -31727,7 +32763,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "anyOf": [
                 {
                   "additionalProperties": false,
-                  "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                  "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                   "properties": {
                     "cta": {
                       "anyOf": [
@@ -31740,12 +32776,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         }
                       ],
                       "default": null,
-                      "description": "Used only when neither a creative nor its language sets one."
+                      "description": "Wins over the CTA of a creative and of its languages."
                     },
                     "by_locale": {
                       "additionalProperties": {
                         "additionalProperties": false,
-                        "description": "Copy for one language that creatives without their own copy use.",
+                        "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                         "properties": {
                           "headline": {
                             "anyOf": [
@@ -31797,7 +32833,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null,
-              "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+              "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
             }
           },
           "required": [
@@ -32743,7 +33779,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "additionalProperties": false,
-                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                       "properties": {
                         "cta": {
                           "anyOf": [
@@ -32756,12 +33792,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null,
-                          "description": "Used only when neither a creative nor its language sets one."
+                          "description": "Wins over the CTA of a creative and of its languages."
                         },
                         "by_locale": {
                           "additionalProperties": {
                             "additionalProperties": false,
-                            "description": "Copy for one language that creatives without their own copy use.",
+                            "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                             "properties": {
                               "headline": {
                                 "anyOf": [
@@ -32813,7 +33849,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
                 }
               },
               "required": [
@@ -33740,7 +34776,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "anyOf": [
                 {
                   "additionalProperties": false,
-                  "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                  "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                   "properties": {
                     "cta": {
                       "anyOf": [
@@ -33753,12 +34789,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         }
                       ],
                       "default": null,
-                      "description": "Used only when neither a creative nor its language sets one."
+                      "description": "Wins over the CTA of a creative and of its languages."
                     },
                     "by_locale": {
                       "additionalProperties": {
                         "additionalProperties": false,
-                        "description": "Copy for one language that creatives without their own copy use.",
+                        "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                         "properties": {
                           "headline": {
                             "anyOf": [
@@ -33810,7 +34846,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null,
-              "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+              "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
             }
           },
           "required": [

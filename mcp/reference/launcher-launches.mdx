@@ -1547,7 +1547,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "additionalProperties": false,
-                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                       "properties": {
                         "cta": {
                           "anyOf": [
@@ -1560,12 +1560,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null,
-                          "description": "Used only when neither a creative nor its language sets one."
+                          "description": "Wins over the CTA of a creative and of its languages."
                         },
                         "by_locale": {
                           "additionalProperties": {
                             "additionalProperties": false,
-                            "description": "Copy for one language that creatives without their own copy use.",
+                            "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                             "properties": {
                               "headline": {
                                 "anyOf": [
@@ -1617,7 +1617,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
                 }
               },
               "required": [
@@ -3066,7 +3066,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "additionalProperties": false,
-                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
                       "properties": {
                         "cta": {
                           "anyOf": [
@@ -3079,12 +3079,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null,
-                          "description": "Used only when neither a creative nor its language sets one."
+                          "description": "Wins over the CTA of a creative and of its languages."
                         },
                         "by_locale": {
                           "additionalProperties": {
                             "additionalProperties": false,
-                            "description": "Copy for one language that creatives without their own copy use.",
+                            "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
                             "properties": {
                               "headline": {
                                 "anyOf": [
@@ -3136,7 +3136,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
+                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
                 }
               },
               "required": [

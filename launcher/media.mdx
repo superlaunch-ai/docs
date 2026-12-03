@@ -23,11 +23,15 @@ To fix what was read, select files and use **Set for selected files** to enter a
 With **Make creatives from these files** selected, the **Add** button, which shows the number of files, uploads the files and then makes the Creatives:
 
 - Files with the same Custom ID become one Creative. Files with the same variation label inside it become one variation.
+- One Creative can hold image variations and video variations. The group line then reads, for example, **2 variations (1 image, 1 video)**.
+- Tag values from the filenames go to the level where they apply. A value that every file of the Creative has becomes a Creative tag. A value that differs between variations becomes a tag of the variations that have it. A value that differs between files of one variation stays on those files only. The review shows a note for it, and the note does not block saving.
 - If a Creative with that Custom ID already exists, the group shows **Joins** and its number. The files are added to that Creative as new variations, languages or files. Its name, tags, copy and call to action stay as they are. Running the same upload again changes nothing.
 - Select **Keep separate** on a joining group to make a new Creative without the Custom ID instead.
 - A file already in Media is skipped and does not count toward the group.
 
-When a group cannot join, the result says why and leaves the files in Media. An image and a video cannot share one Creative, a place that already holds a different file is not overwritten, and a Creative saved in an older shape cannot take new files. Clear **Make creatives from these files** to upload only, then make Creatives later from **Creatives**.
+One variation cannot hold both images and videos. The review then shows the conflict **V1 has images and videos** (code `variation_mixed_kind`). Superlaunch saves nothing for that group until you move the files into separate variations.
+
+When a group cannot join, the result says why and leaves the files in Media. A variation can join a Creative only with files of its own type. If a variation of an existing Creative holds images and the new files are videos, those files are left out and the rest of the group saves. A place that already holds a different file is not overwritten, and a Creative saved in an older shape cannot take new files. Clear **Make creatives from these files** to upload only, then make Creatives later from **Creatives**.
 
 
 ## Import from Google Drive
