@@ -1,10 +1,10 @@
 {
-  "checked_on": "2026-11-29",
+  "checked_on": "2026-12-03",
   "repository": "superlaunch-ai/mcp",
   "branch": "feature/launcher-refactoring",
-  "commit": "6d68a0463dd2babb1f782e016592cba6c2a4cd00",
+  "commit": "ef9c6a1711d948fb5b4218402c9b5da232bbcf2a",
   "core_repository": "superlaunch-ai/core",
-  "core_commit": "23224025a3cd5e52c47fa020f1acc590afbdeb02",
+  "core_commit": "3ed3cbfafff289f69f7d5b187e08401d07ce625f",
   "source": "local tool registration",
-  "tool_count": 159
+  "tool_count": 162
 }

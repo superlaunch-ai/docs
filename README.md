@@ -2,7 +2,7 @@
 
 Live site: https://docs.superlaunch.pro/
 
-This repository contains 55 customer documentation pages and reference entries for 159 MCP tools. Mintlify deploys main; content edits use the connected Admin MCP.
+This repository contains 55 customer documentation pages and reference entries for 161 MCP tools. Mintlify deploys main; content edits use the connected Admin MCP.
 
 ## Content and execution plan
 

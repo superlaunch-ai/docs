@@ -183,6 +183,7 @@ Resolve IDs from Superlaunch before creating or changing an object. A name helps
 | `brand_id` | Superlaunch brand UUID | `brands_list` |
 | Provider campaign, ad-set, or ad ID | Object in Meta | `assets_list`, `launcher_targets_list`, or a creation result |
 | Launcher creative ID | Saved Creative in the workspace library | `launcher_creatives_list` |
+| Creative number and Custom ID | The `#1042` number Superlaunch gives a Creative, and the optional Custom ID such as `CR101`. Neither replaces the Creative ID in tool calls | `launcher_creatives_list` with a search, or `launcher_creatives_get` |
 | Variation ID | One cut within a Creative | `launcher_creatives_get` |
 | Destination ID and revision | Click target and tracking settings | `launcher_destinations_get` |
 | Lane ID | Repeated selection and launch policy | `launcher_lanes_list` |
@@ -1583,6 +1584,22 @@ Open **Media** to upload images and videos or import selected Drive files. Use t
 
 The upload control shows the file types and size limits. If a thumbnail fails, check the media status and retry the thumbnail before uploading the file again.
 
+### Group files into creatives
+
+The upload screen shows what was read from each name, grouped into the Creatives the files will make. Each group shows its Custom ID, the number of variations and files, and the pattern that read them. Each file row shows its variation, language and aspect ratio. When the name has no aspect ratio, the row shows **Measured on upload**. A file that fits no pattern becomes its own Creative and can launch as it is. Select **Filename rules** to change the patterns.
+
+To fix what was read, select files and use **Set for selected files** to enter a Custom ID, a variation or a language. The list regroups at once.
+
+With **Make creatives from these files** selected, the **Add** button, which shows the number of files, uploads the files and then makes the Creatives:
+
+- Files with the same Custom ID become one Creative. Files with the same variation label inside it become one variation.
+- If a Creative with that Custom ID already exists, the group shows **Joins** and its number. The files are added to that Creative as new variations, languages or files. Its name, tags, copy and call to action stay as they are. Running the same upload again changes nothing.
+- Select **Keep separate** on a joining group to make a new Creative without the Custom ID instead.
+- A file already in Media is skipped and does not count toward the group.
+
+When a group cannot join, the result says why and leaves the files in Media. An image and a video cannot share one Creative, a place that already holds a different file is not overwritten, and a Creative saved in an older shape cannot take new files. Clear **Make creatives from these files** to upload only, then make Creatives later from **Creatives**.
+
+
 ## Import from Google Drive
 
 1. Select **Import from Google Drive**.
@@ -1613,7 +1630,13 @@ For example, put the French square image and French vertical image in the same F
 
 Open **Creatives**, select the Creative, and review each variation and language. Check the actual media dimensions. Resolve a missing file or a duplicate assignment before submitting the batch.
 
-You can use the same file with different copy in another Creative. A submitted Launch keeps the content it used. Use the Launch results to trace an ad back to that content. Archive a Creative to remove it from future active selections.
+You can use the same file with different copy in another Creative. A submitted Launch keeps the content it used. Use the Launch results to trace an ad back to that content. Archive a Creative to remove it from future active selections. To bring an archived Creative back, open it and choose **Restore** from the **⋯** menu. If another Creative has taken its Custom ID since, the restored Creative keeps its number but loses that ID. Changing a headline saves a new version of the same Creative.
+
+## Find a Creative by number or Custom ID
+
+Every Creative has a number such as `#1042`. The number counts up in your workspace, never changes and is not reused after you archive a Creative. You can also give a Creative a Custom ID such as `CR101`, either from the filename or by typing it in the editor. A Custom ID is unique among your active Creatives, ignoring case. Archiving a Creative frees its Custom ID.
+
+Search **Creatives** by number, with or without the `#`, or by the start of a Custom ID. Search also matches names, concepts and tags. Uploaded files with a known Custom ID [join that Creative](https://docs.superlaunch.pro/launcher/media) instead of making a duplicate.
 
 # Organize collections
 
@@ -1698,6 +1721,10 @@ During launch review, inspect each language. The resolver uses the variation's o
 
 If the copy and matched rules supply no call to action, the Destination supplies its default. For example, a website uses **Learn more**. Review the resolved button and click URL for each language.
 
+## Copy for a Lane that launches creatives
+
+A Lane that launches saved Creatives fills each language in this order: the Creative's own copy, then the Lane's copy, then Copy rules. In the Lane's copy step, choose **Each creative's own copy, then Copy rules**, or choose **Write copy for this Lane** to set text and a call to action for Creatives that have none of their own. A Creative's own copy always wins. Copy is not part of a Creative's identity, so the same files with different copy are one Creative.
+
 # Configure naming
 
 Source: https://docs.superlaunch.pro/launcher/naming
@@ -1709,6 +1736,29 @@ Set a pattern that reads the names of your media files. Type one of your filenam
 Configure campaign, ad set and ad name patterns. Use the preview to inspect an actual selection. For optional sections, check an input with the field present and one with it missing. Review the resulting names in the Launch hierarchy.
 
 Campaign and ad set names can also use values of the ads inside: creative, concept, format, size, language, variation, call to action, parts read from filenames, and tags. Campaign names can use the audience type, event and placement of their ad sets. One shared value is written as it is, and two or three are joined with a plus sign. With four or more, the name shows the first two and how many more there are. To give each concept its own campaign, group campaigns by concept in the template.
+
+## Use several filename patterns
+
+Keep one pattern for each way your files are named. Open **Filename rules** and select **Add pattern** to add another. A workspace can hold up to ten patterns, and at least one must be turned on.
+
+Superlaunch tries the patterns in the order shown, and the first pattern a name fits reads it. Put your current naming first and older naming below it. The result shows which pattern read each name. A name that fits no pattern is still uploaded and becomes its own Creative.
+
+Parts of a name can have these meanings:
+
+| Part | What it reads |
+| --- | --- |
+| Custom ID | Your own ID for a Creative, such as `CR101`. Files with the same Custom ID belong to one Creative. |
+| Variation | A label for one variation of that Creative, such as `V2` or `hook1`. |
+
+Older digit-only parts for the Creative number and variation number still work, and the app marks them as older.
+
+### Let the last parts be missing
+
+Select **The last parts can be missing** on a pattern that names some parts only sometimes. For example, `{creative-id}_{variation}_{concept}_{language}.{ext}` reads `CR101_hook1_TTYA.mp4` and leaves the language empty.
+
+A shorter name still needs at least two parts besides the file extension, so `CR101_hook1.mp4` fits and `CR101.mp4` does not. Keep a pattern with this option last in the list, because it fits many names and would read files meant for the patterns below it.
+
+Use the same fields through the `launcher_naming_get`, `launcher_naming_update`, `launcher_naming_preview` and `launcher_media_filename_preview` tools. The [account naming code](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-account-naming-code-get) has its own pair of tools.
 
 # Organize workspace tags
 
@@ -1742,7 +1792,13 @@ Source: https://docs.superlaunch.pro/launcher/schedules
 
 Select new work from the library each time a Lane runs.
 
-Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. With media, set a name or tag filter, or confirm that all files qualify.
+Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. A new Lane starts with **Creatives**, which picks up new matching Creatives on each run. Choose **Media files** to launch files straight from Media, grouped by the Lane. Existing Lanes keep their saved source.
+
+For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, ignoring case, and the same rule applies when the Lane runs. Each variation becomes one ad, with its languages and aspect ratios inside the ad.
+
+The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each launching ad shows where its copy comes from, such as own copy, Lane copy or a Copy rule. See [copy defaults](https://docs.superlaunch.pro/launcher/copy) for the order.
+
+For media, set a name or tag filter, or confirm that all files qualify.
 
 Ads start active or paused as set in the [template](https://docs.superlaunch.pro/launcher/templates). Set the minimum and maximum batch size. Choose whether a Lane can reuse its own prior work or work used by other Lanes. A Lane with media as its source skips a file it already launched in the same language, even after you edit its copy or upload the file again. Review the policy before enabling automatic execution.
 
@@ -2083,9 +2139,9 @@ Include the client, approximate time, tool name, activity or run ID, and error c
 
 Source: https://docs.superlaunch.pro/mcp/tools
 
-Find all 159 documented MCP tools by task, access requirement, and exact input schema.
+Find all 162 documented MCP tools by task, access requirement, and exact input schema.
 
-This reference covers 159 tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](https://docs.superlaunch.pro/reference/capabilities) for product workflows.
+This reference covers 162 tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](https://docs.superlaunch.pro/reference/capabilities) for product workflows.
 
 Use an MCP client with [OAuth authorization](https://docs.superlaunch.pro/mcp/authentication). Read tools require `mcp:read`. Write tools also require `mcp:write` and the relevant workspace and target permissions. Preserve argument nesting such as `payload`, `request`, `data`, `family`, and `content`.
 
@@ -2182,6 +2238,7 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 | [`launcher_creatives_create`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-creatives-create) | Write | Create a creative family with saved immutable content ready for launch. |
 | [`launcher_creatives_update`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-creatives-update) | Write | Edit metadata or content and return the resulting Creative ID. |
 | [`launcher_creatives_archive`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-creatives-archive) | Write | Archive a family while preserving immutable content and existing launch history. |
+| [`launcher_creatives_restore`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-creatives-restore) | Write | Restore an archived creative under the reviewed revision. |
 | [`launcher_collections_list`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-collections-list) | Read | List bounded fixed and smart collection definitions in the authorized workspace. |
 | [`launcher_collections_preview`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-collections-preview) | Read | Preview unsaved smart filters across the workspace without creating anything. |
 | [`launcher_collections_get`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-collections-get) | Read | Read a collection definition and its revision before pinning a selection. |
@@ -2219,6 +2276,8 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 | [`launcher_naming_get`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-naming-get) | Read | Read workspace naming rules and the pattern grammar. |
 | [`launcher_naming_preview`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-naming-preview) | Read | Preview names without saving changes. |
 | [`launcher_naming_update`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-naming-update) | Write | Save a reviewed naming scheme. |
+| [`launcher_account_naming_code_get`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-account-naming-code-get) | Read | Read the selected account's naming code. |
+| [`launcher_account_naming_code_update`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-account-naming-code-update) | Write | Set or clear the naming code against its reviewed value. |
 | [`launcher_tags_assign`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-tags-assign) | Write | Apply tag changes to all reviewed records atomically. |
 | [`launcher_tags_create`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-tags-create) | Write | Create a tag group or a value. |
 | [`launcher_tags_delete`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-tags-delete) | Write | Delete an unused group or value. |
@@ -12995,7 +13054,7 @@ Discover the Launcher journey, exact IDs, limits, access and browser intake hand
 
 ## launcher_creatives_list
 
-List a bounded active creative-family page inside the currently authorized workspace.
+List a bounded active creative-family page inside the currently authorized workspace. query also matches #1042 or 1042 (the creative's number) and the start of a Custom ID. filters.name_contains keeps creatives whose name or Custom ID contains the text, ignoring case, the same rule a Lane's name_contains uses; it combines with query.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -13003,6 +13062,7 @@ List a bounded active creative-family page inside the currently authorized works
 | --- | --- | --- |
 | `limit` | integer | `50` |
 | `filters` | object | `{"tag_ids": [], "archive": "active", "locale": null, "format": null, "copy_ready": null}` |
+| `ad_account_id` | uuid or null | `null` |
 | `after_id` | uuid or null | `null` |
 | `query` | string or null | `null` |
 
@@ -13075,6 +13135,10 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           ],
           "default": null
         },
+        "match_all_tags": {
+          "default": false,
+          "type": "boolean"
+        },
         "copy_ready": {
           "anyOf": [
             {
@@ -13085,6 +13149,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             }
           ],
           "default": null
+        },
+        "name_contains": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name or Custom ID contains this text, ignoring case: the same rule a Lane's name filter uses. Independent of the free search."
         }
       },
       "type": "object",
@@ -13095,6 +13173,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "format": null,
         "copy_ready": null
       }
+    },
+    "ad_account_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "after_id": {
       "anyOf": [
@@ -13210,6 +13304,7 @@ Read saved version summaries newest first; content never changes in place. The c
 | Parameter | Type | Required / default |
 | --- | --- | --- |
 | `creative_id` | uuid | Required |
+| `ad_account_id` | uuid or null | `null` |
 | `before_version` | integer or null | `null` |
 | `limit` | integer | `100` |
 | `detail_cursor` | string or null | `null` |
@@ -13225,6 +13320,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "creative_id": {
       "format": "uuid",
       "type": "string"
+    },
+    "ad_account_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "before_version": {
       "anyOf": [
@@ -13277,7 +13388,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_create
 
-Create a creative family with saved immutable content ready for launch.
+Create a creative family with saved immutable content ready for launch. family.custom_id must be unique among active creatives, ignoring case.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -13348,6 +13459,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             }
           ],
           "default": null
+        },
+        "custom_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The operator's own ID, such as CR101. Unique among active Creatives regardless of case. On update, null clears it and an absent key keeps it."
         }
       },
       "required": [
@@ -13972,7 +14097,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_update
 
-Edit metadata or content and return the resulting Creative ID.
+Edit metadata or content and return the resulting Creative ID. family.custom_id null clears the Custom ID; leaving it out keeps it. Copy edits, headline included, keep the same creative; unchanged content stores nothing new. Only a creative saved in the older variants shape becomes a new creative when edited as variations, and the Custom ID stays on the original.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -14055,6 +14180,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null
+            },
+            "custom_id": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The operator's own ID, such as CR101. Unique among active Creatives regardless of case. On update, null clears it and an absent key keeps it."
             }
           },
           "required": [
@@ -14702,6 +14841,46 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 ## launcher_creatives_archive
 
 Archive a family while preserving immutable content and existing launch history.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `creative_id` | uuid | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "creative_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "creative_id",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+
+
+
+
+## launcher_creatives_restore
+
+Restore an archived creative under the reviewed revision. When another active creative now uses its Custom ID, the restored one loses it and cleared_custom_id names that ID; otherwise cleared_custom_id is null.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -15485,7 +15664,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_create
 
-Save a typed template and its first exact configuration version without a provider effect. Ask the user whether its campaigns start PAUSED or ACTIVE and set config.requested_status. Lanes use this status. For a launch, pass the template's status unless the user chooses another.
+Save a typed template and its first exact configuration version without a provider effect. Ask the user whether its campaigns start PAUSED or ACTIVE and set config.requested_status. Lanes use this status. For a launch, pass the template's status unless the user chooses another. config.structure.campaigns_by and group_by also accept "tag:<group>" to split campaigns or ad sets by a tag group's value, for example "tag:hook".
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -16561,25 +16740,49 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "string"
                 },
                 "campaigns_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "group_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "variation",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "variation",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "min_ads_per_adset": {
                   "default": 1,
@@ -16678,7 +16881,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_template_versions_create
 
-Save a new immutable template configuration version; scheduled references keep their exact version.
+Save a new immutable template configuration version; scheduled references keep their exact version. config.structure.campaigns_by and group_by accept "tag:<group>" to split by a tag group's value.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -17760,25 +17963,49 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "string"
                 },
                 "campaigns_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "group_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "variation",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "variation",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "min_ads_per_adset": {
                   "default": 1,
@@ -18949,7 +19176,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_create_bulk
 
-Preview groups or save them with their reviewed digest and request key. For a large preview, pass next_detail_cursor with the same arguments. Large receipts return saved IDs. Use launcher_creatives_get to read each one.
+Preview groups or save them with their reviewed digest and request key. For a large preview, pass next_detail_cursor with the same arguments. Large receipts return saved IDs. Use launcher_creatives_get to read each one. settings.group_by "custom-id" makes one creative per Custom ID; a candidate with joins adds its files to the active creative that has that Custom ID. join_* conflicts skip only that group or file; other conflicts block saving.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -19334,11 +19561,33 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "properties": {
             "group_by": {
               "default": "number",
+              "description": "custom-id makes one Creative per Custom ID and adds files to the active Creative that already has it; a file without one is its own Creative.",
               "enum": [
                 "number",
-                "file"
+                "file",
+                "custom-id"
               ],
               "type": "string"
+            },
+            "group_parts": {
+              "default": [
+                "creative-number",
+                "app",
+                "branch"
+              ],
+              "description": "Filename parts whose values make one creative. A file without the first part becomes its own creative.",
+              "items": {
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "type": "string"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
+            "variations": {
+              "default": true,
+              "description": "Split a creative into variations by the variation number in the filename.",
+              "type": "boolean"
             },
             "default_locale": {
               "default": "en",
@@ -19463,6 +19712,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       }
                     ],
                     "default": null
+                  },
+                  "custom_id": {
+                    "anyOf": [
+                      {
+                        "maxLength": 100,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Custom ID for this file when grouping by Custom ID. An empty string means no Custom ID, even when the filename has one."
                   }
                 },
                 "required": [
@@ -19601,6 +19863,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "type": "string"
               },
               "maxItems": 100,
+              "type": "array"
+            },
+            "keep_separate": {
+              "default": [],
+              "description": "Custom IDs whose files make new Creatives without a Custom ID instead of joining or claiming one.",
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 5000,
               "type": "array"
             }
           },
@@ -19787,6 +20060,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "deep_link"
           ],
           "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "url": {
           "maxLength": 2048,
@@ -20124,6 +20410,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "additionalProperties": false,
       "description": "Only supplied fields change. Null clears an optional field.",
       "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "name": {
           "anyOf": [
             {
@@ -20314,7 +20613,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_media_filename_preview
 
-Parse filenames without saving any files or tags.
+Parse filenames without saving any files or tags. Each item names the pattern that read it: `pattern_index` (position in `filename_patterns`, counting disabled patterns) and `pattern_name`, both null when none fits. `fits` has one boolean per pattern of the scheme.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -20368,25 +20667,80 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               },
               "type": "object"
             },
+            "filename_patterns": {
+              "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+              "items": {
+                "additionalProperties": false,
+                "description": "One named way to read uploaded filenames.",
+                "properties": {
+                  "name": {
+                    "description": "Unique in the list, ignoring case.",
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "pattern": {
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "syntax": {
+                    "enum": [
+                      "parts",
+                      "regex"
+                    ],
+                    "type": "string",
+                    "default": "parts",
+                    "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+                  },
+                  "mappings": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Filename field to tag group; each field must occur in this pattern.",
+                    "type": "object"
+                  },
+                  "optional_tail": {
+                    "default": false,
+                    "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "pattern"
+                ],
+                "type": "object"
+              },
+              "maxItems": 10,
+              "minItems": 1,
+              "type": "array"
+            },
             "filename_pattern": {
-              "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+              "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+              "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
               "maxLength": 500,
               "minLength": 1,
               "type": "string"
             },
             "filename_syntax": {
-              "default": "parts",
-              "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
               "enum": [
                 "parts",
                 "regex"
               ],
-              "type": "string"
+              "type": "string",
+              "default": "parts",
+              "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
             },
             "mappings": {
               "additionalProperties": {
                 "type": "string"
               },
+              "description": "Older single-pattern form of the first enabled pattern's mappings.",
               "type": "object"
             },
             "dictionaries": {
@@ -20471,7 +20825,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_naming_get
 
-Read workspace naming rules and the pattern grammar. `grammar` lists the placeholders allowed for campaign, ad set, ad, creative and media names, the modifiers and the syntax rules for writing a pattern.
+Read workspace naming rules and the pattern grammar. `grammar` lists the placeholders allowed for campaign, ad set, ad, creative and media names, the modifiers and the syntax rules for writing a pattern. `scheme.filename_patterns` lists the filename patterns in order; a filename is read by the first enabled pattern it fits. `filename_pattern`, `filename_syntax` and `mappings` repeat the first enabled pattern.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -20542,25 +20896,80 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   },
                   "type": "object"
                 },
+                "filename_patterns": {
+                  "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One named way to read uploaded filenames.",
+                    "properties": {
+                      "name": {
+                        "description": "Unique in the list, ignoring case.",
+                        "maxLength": 60,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "pattern": {
+                        "maxLength": 500,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "syntax": {
+                        "enum": [
+                          "parts",
+                          "regex"
+                        ],
+                        "type": "string",
+                        "default": "parts",
+                        "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+                      },
+                      "mappings": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "Filename field to tag group; each field must occur in this pattern.",
+                        "type": "object"
+                      },
+                      "optional_tail": {
+                        "default": false,
+                        "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                        "type": "boolean"
+                      },
+                      "enabled": {
+                        "default": true,
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "pattern"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
                 "filename_pattern": {
-                  "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+                  "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+                  "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
                   "maxLength": 500,
                   "minLength": 1,
                   "type": "string"
                 },
                 "filename_syntax": {
-                  "default": "parts",
-                  "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
                   "enum": [
                     "parts",
                     "regex"
                   ],
-                  "type": "string"
+                  "type": "string",
+                  "default": "parts",
+                  "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
                 },
                 "mappings": {
                   "additionalProperties": {
                     "type": "string"
                   },
+                  "description": "Older single-pattern form of the first enabled pattern's mappings.",
                   "type": "object"
                 },
                 "dictionaries": {
@@ -20649,7 +21058,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_naming_update
 
-Save a reviewed naming scheme.
+Save a reviewed naming scheme. Send `filename_patterns`: 1 to 10 uniquely named patterns, at least one enabled, first fit wins. The older `filename_pattern`, `filename_syntax` and `mappings` are used only when `filename_patterns` is absent.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -20693,25 +21102,80 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           },
           "type": "object"
         },
+        "filename_patterns": {
+          "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+          "items": {
+            "additionalProperties": false,
+            "description": "One named way to read uploaded filenames.",
+            "properties": {
+              "name": {
+                "description": "Unique in the list, ignoring case.",
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              "pattern": {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "syntax": {
+                "enum": [
+                  "parts",
+                  "regex"
+                ],
+                "type": "string",
+                "default": "parts",
+                "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+              },
+              "mappings": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Filename field to tag group; each field must occur in this pattern.",
+                "type": "object"
+              },
+              "optional_tail": {
+                "default": false,
+                "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                "type": "boolean"
+              },
+              "enabled": {
+                "default": true,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "pattern"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        },
         "filename_pattern": {
-          "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+          "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+          "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
           "maxLength": 500,
           "minLength": 1,
           "type": "string"
         },
         "filename_syntax": {
-          "default": "parts",
-          "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
           "enum": [
             "parts",
             "regex"
           ],
-          "type": "string"
+          "type": "string",
+          "default": "parts",
+          "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
         },
         "mappings": {
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Older single-pattern form of the first enabled pattern's mappings.",
           "type": "object"
         },
         "dictionaries": {
@@ -20734,6 +21198,111 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
   "required": [
     "data",
     "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+
+
+
+
+## launcher_account_naming_code_get
+
+Read the selected account's naming code.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `ad_account_id` | uuid | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ad_account_id"
+  ],
+  "type": "object"
+}
+```
+
+
+
+
+
+## launcher_account_naming_code_update
+
+Set or clear the naming code against its reviewed value.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `ad_account_id` | uuid | Required |
+| `data` | object | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "Check the value the editor saw before replacing or clearing it.",
+      "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "expected_code"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "ad_account_id",
+    "data"
   ],
   "type": "object"
 }
@@ -22163,25 +22732,49 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "string"
                 },
                 "campaigns_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "group_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "variation",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "variation",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "min_ads_per_adset": {
                   "default": 1,
@@ -23347,6 +23940,23 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   ],
                   "type": "string"
                 },
+                "source_ids": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "maxItems": 1000,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
                 "template_version_id": {
                   "format": "uuid",
                   "type": "string"
@@ -23808,6 +24418,82 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null
+                },
+                "shared_copy": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "properties": {
+                        "cta": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Used only when neither a creative nor its language sets one."
+                        },
+                        "by_locale": {
+                          "additionalProperties": {
+                            "additionalProperties": false,
+                            "description": "Copy for one language that creatives without their own copy use.",
+                            "properties": {
+                              "headline": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "primary_text": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 10000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "maxProperties": 100,
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                 }
               },
               "required": [
@@ -24773,6 +25459,23 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   ],
                   "type": "string"
                 },
+                "source_ids": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "maxItems": 1000,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
                 "template_version_id": {
                   "format": "uuid",
                   "type": "string"
@@ -25234,6 +25937,82 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null
+                },
+                "shared_copy": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "properties": {
+                        "cta": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Used only when neither a creative nor its language sets one."
+                        },
+                        "by_locale": {
+                          "additionalProperties": {
+                            "additionalProperties": false,
+                            "description": "Copy for one language that creatives without their own copy use.",
+                            "properties": {
+                              "headline": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "primary_text": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 10000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "maxProperties": 100,
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                 }
               },
               "required": [
@@ -26588,6 +27367,10 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           ],
           "default": null
         },
+        "include_delivery": {
+          "default": false,
+          "type": "boolean"
+        },
         "source_limit": {
           "default": 10,
           "maximum": 100,
@@ -26981,6 +27764,10 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             }
           ],
           "default": null
+        },
+        "include_delivery": {
+          "default": false,
+          "type": "boolean"
         },
         "source_limit": {
           "default": 10,
@@ -27860,6 +28647,23 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       ],
                       "type": "string"
                     },
+                    "source_ids": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 1000,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
                     "template_version_id": {
                       "format": "uuid",
                       "type": "string"
@@ -28321,6 +29125,82 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         }
                       ],
                       "default": null
+                    },
+                    "shared_copy": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                          "properties": {
+                            "cta": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Used only when neither a creative nor its language sets one."
+                            },
+                            "by_locale": {
+                              "additionalProperties": {
+                                "additionalProperties": false,
+                                "description": "Copy for one language that creatives without their own copy use.",
+                                "properties": {
+                                  "headline": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "primary_text": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 10000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "description": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "maxProperties": 100,
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                     }
                   },
                   "required": [
@@ -29421,6 +30301,23 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       ],
                       "type": "string"
                     },
+                    "source_ids": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 1000,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
                     "template_version_id": {
                       "format": "uuid",
                       "type": "string"
@@ -29882,6 +30779,82 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         }
                       ],
                       "default": null
+                    },
+                    "shared_copy": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                          "properties": {
+                            "cta": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Used only when neither a creative nor its language sets one."
+                            },
+                            "by_locale": {
+                              "additionalProperties": {
+                                "additionalProperties": false,
+                                "description": "Copy for one language that creatives without their own copy use.",
+                                "properties": {
+                                  "headline": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "primary_text": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 10000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "description": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "maxProperties": 100,
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                     }
                   },
                   "required": [
@@ -30270,6 +31243,23 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "media"
               ],
               "type": "string"
+            },
+            "source_ids": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 1000,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
             },
             "template_version_id": {
               "format": "uuid",
@@ -30732,6 +31722,82 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null
+            },
+            "shared_copy": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                  "properties": {
+                    "cta": {
+                      "anyOf": [
+                        {
+                          "maxLength": 100,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Used only when neither a creative nor its language sets one."
+                    },
+                    "by_locale": {
+                      "additionalProperties": {
+                        "additionalProperties": false,
+                        "description": "Copy for one language that creatives without their own copy use.",
+                        "properties": {
+                          "headline": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "primary_text": {
+                            "anyOf": [
+                              {
+                                "maxLength": 10000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "maxProperties": 100,
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
             }
           },
           "required": [
@@ -31024,7 +32090,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_list
 
-List account Lanes.
+List account Lanes. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -31035,6 +32101,7 @@ List account Lanes.
 | `search` | string or null | `null` |
 | `limit` | integer | `50` |
 | `cursor` | string or null | `null` |
+| `archived` | boolean or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -31096,6 +32163,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "default": null,
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "archived": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "boolean",
         "null"
       ]
     }
@@ -31177,6 +32259,23 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     "media"
                   ],
                   "type": "string"
+                },
+                "source_ids": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "maxItems": 1000,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
                 },
                 "template_version_id": {
                   "format": "uuid",
@@ -31639,6 +32738,82 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null
+                },
+                "shared_copy": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "properties": {
+                        "cta": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Used only when neither a creative nor its language sets one."
+                        },
+                        "by_locale": {
+                          "additionalProperties": {
+                            "additionalProperties": false,
+                            "description": "Copy for one language that creatives without their own copy use.",
+                            "properties": {
+                              "headline": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "primary_text": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 10000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "maxProperties": 100,
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                 }
               },
               "required": [
@@ -32081,6 +33256,23 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "media"
               ],
               "type": "string"
+            },
+            "source_ids": {
+              "anyOf": [
+                {
+                  "items": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "maxItems": 1000,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
             },
             "template_version_id": {
               "format": "uuid",
@@ -32543,6 +33735,82 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null
+            },
+            "shared_copy": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                  "properties": {
+                    "cta": {
+                      "anyOf": [
+                        {
+                          "maxLength": 100,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Used only when neither a creative nor its language sets one."
+                    },
+                    "by_locale": {
+                      "additionalProperties": {
+                        "additionalProperties": false,
+                        "description": "Copy for one language that creatives without their own copy use.",
+                        "properties": {
+                          "headline": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "primary_text": {
+                            "anyOf": [
+                              {
+                                "maxLength": 10000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "maxProperties": 100,
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
             }
           },
           "required": [

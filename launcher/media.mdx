@@ -14,6 +14,22 @@ Open **Media** to upload images and videos or import selected Drive files. Use t
 
 The upload control shows the file types and size limits. If a thumbnail fails, check the media status and retry the thumbnail before uploading the file again.
 
+### Group files into creatives
+
+The upload screen shows what was read from each name, grouped into the Creatives the files will make. Each group shows its Custom ID, the number of variations and files, and the pattern that read them. Each file row shows its variation, language and aspect ratio. When the name has no aspect ratio, the row shows **Measured on upload**. A file that fits no pattern becomes its own Creative and can launch as it is. Select **Filename rules** to change the patterns.
+
+To fix what was read, select files and use **Set for selected files** to enter a Custom ID, a variation or a language. The list regroups at once.
+
+With **Make creatives from these files** selected, the **Add** button, which shows the number of files, uploads the files and then makes the Creatives:
+
+- Files with the same Custom ID become one Creative. Files with the same variation label inside it become one variation.
+- If a Creative with that Custom ID already exists, the group shows **Joins** and its number. The files are added to that Creative as new variations, languages or files. Its name, tags, copy and call to action stay as they are. Running the same upload again changes nothing.
+- Select **Keep separate** on a joining group to make a new Creative without the Custom ID instead.
+- A file already in Media is skipped and does not count toward the group.
+
+When a group cannot join, the result says why and leaves the files in Media. An image and a video cannot share one Creative, a place that already holds a different file is not overwritten, and a Creative saved in an older shape cannot take new files. Clear **Make creatives from these files** to upload only, then make Creatives later from **Creatives**.
+
+
 ## Import from Google Drive
 
 1. Select **Import from Google Drive**.

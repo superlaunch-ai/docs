@@ -1,9 +1,9 @@
 ---
 title: "MCP tool index"
-description: "Find all 159 documented MCP tools by task, access requirement, and exact input schema."
+description: "Find all 162 documented MCP tools by task, access requirement, and exact input schema."
 ---
 
-This reference covers 159 tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](/reference/capabilities) for product workflows.
+This reference covers 162 tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](/reference/capabilities) for product workflows.
 
 Use an MCP client with [OAuth authorization](/mcp/authentication). Read tools require `mcp:read`. Write tools also require `mcp:write` and the relevant workspace and target permissions. Preserve argument nesting such as `payload`, `request`, `data`, `family`, and `content`.
 
@@ -100,6 +100,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_creatives_create`](/mcp/reference/launcher-library#launcher-creatives-create) | Write | Create a creative family with saved immutable content ready for launch. |
 | [`launcher_creatives_update`](/mcp/reference/launcher-library#launcher-creatives-update) | Write | Edit metadata or content and return the resulting Creative ID. |
 | [`launcher_creatives_archive`](/mcp/reference/launcher-library#launcher-creatives-archive) | Write | Archive a family while preserving immutable content and existing launch history. |
+| [`launcher_creatives_restore`](/mcp/reference/launcher-library#launcher-creatives-restore) | Write | Restore an archived creative under the reviewed revision. |
 | [`launcher_collections_list`](/mcp/reference/launcher-library#launcher-collections-list) | Read | List bounded fixed and smart collection definitions in the authorized workspace. |
 | [`launcher_collections_preview`](/mcp/reference/launcher-library#launcher-collections-preview) | Read | Preview unsaved smart filters across the workspace without creating anything. |
 | [`launcher_collections_get`](/mcp/reference/launcher-library#launcher-collections-get) | Read | Read a collection definition and its revision before pinning a selection. |
@@ -137,6 +138,8 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_naming_get`](/mcp/reference/launcher-library#launcher-naming-get) | Read | Read workspace naming rules and the pattern grammar. |
 | [`launcher_naming_preview`](/mcp/reference/launcher-library#launcher-naming-preview) | Read | Preview names without saving changes. |
 | [`launcher_naming_update`](/mcp/reference/launcher-library#launcher-naming-update) | Write | Save a reviewed naming scheme. |
+| [`launcher_account_naming_code_get`](/mcp/reference/launcher-library#launcher-account-naming-code-get) | Read | Read the selected account's naming code. |
+| [`launcher_account_naming_code_update`](/mcp/reference/launcher-library#launcher-account-naming-code-update) | Write | Set or clear the naming code against its reviewed value. |
 | [`launcher_tags_assign`](/mcp/reference/launcher-library#launcher-tags-assign) | Write | Apply tag changes to all reviewed records atomically. |
 | [`launcher_tags_create`](/mcp/reference/launcher-library#launcher-tags-create) | Write | Create a tag group or a value. |
 | [`launcher_tags_delete`](/mcp/reference/launcher-library#launcher-tags-delete) | Write | Delete an unused group or value. |

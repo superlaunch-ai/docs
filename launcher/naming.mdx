@@ -8,3 +8,26 @@ Set a pattern that reads the names of your media files. Type one of your filenam
 Configure campaign, ad set and ad name patterns. Use the preview to inspect an actual selection. For optional sections, check an input with the field present and one with it missing. Review the resulting names in the Launch hierarchy.
 
 Campaign and ad set names can also use values of the ads inside: creative, concept, format, size, language, variation, call to action, parts read from filenames, and tags. Campaign names can use the audience type, event and placement of their ad sets. One shared value is written as it is, and two or three are joined with a plus sign. With four or more, the name shows the first two and how many more there are. To give each concept its own campaign, group campaigns by concept in the template.
+
+## Use several filename patterns
+
+Keep one pattern for each way your files are named. Open **Filename rules** and select **Add pattern** to add another. A workspace can hold up to ten patterns, and at least one must be turned on.
+
+Superlaunch tries the patterns in the order shown, and the first pattern a name fits reads it. Put your current naming first and older naming below it. The result shows which pattern read each name. A name that fits no pattern is still uploaded and becomes its own Creative.
+
+Parts of a name can have these meanings:
+
+| Part | What it reads |
+| --- | --- |
+| Custom ID | Your own ID for a Creative, such as `CR101`. Files with the same Custom ID belong to one Creative. |
+| Variation | A label for one variation of that Creative, such as `V2` or `hook1`. |
+
+Older digit-only parts for the Creative number and variation number still work, and the app marks them as older.
+
+### Let the last parts be missing
+
+Select **The last parts can be missing** on a pattern that names some parts only sometimes. For example, `{creative-id}_{variation}_{concept}_{language}.{ext}` reads `CR101_hook1_TTYA.mp4` and leaves the language empty.
+
+A shorter name still needs at least two parts besides the file extension, so `CR101_hook1.mp4` fits and `CR101.mp4` does not. Keep a pattern with this option last in the list, because it fits many names and would read files meant for the patterns below it.
+
+Use the same fields through the `launcher_naming_get`, `launcher_naming_update`, `launcher_naming_preview` and `launcher_media_filename_preview` tools. The [account naming code](/mcp/reference/launcher-library#launcher-account-naming-code-get) has its own pair of tools.

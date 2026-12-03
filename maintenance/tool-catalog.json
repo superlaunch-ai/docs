@@ -1,5 +1,109 @@
 [
   {
+    "name": "launcher_account_naming_code_get",
+    "title": "Get the account naming code",
+    "description": "Read the selected account's naming code.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "ad_account_id": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ad_account_id"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "annotations": {
+      "title": "Get the account naming code",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    }
+  },
+  {
+    "name": "launcher_account_naming_code_update",
+    "title": "Update the account naming code",
+    "description": "Set or clear the naming code against its reviewed value.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "ad_account_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "description": "Check the value the editor saw before replacing or clearing it.",
+          "properties": {
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "expected_code": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "code",
+            "expected_code"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "ad_account_id",
+        "data"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "annotations": {
+      "title": "Update the account naming code",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    }
+  },
+  {
     "name": "launcher_tags_list",
     "title": "List canonical workspace tag groups and values",
     "description": "List canonical workspace tag groups and values.",
@@ -417,6 +521,19 @@
               ],
               "type": "string"
             },
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
             "url": {
               "maxLength": 2048,
               "minLength": 1,
@@ -552,6 +669,19 @@
           "additionalProperties": false,
           "description": "Only supplied fields change. Null clears an optional field.",
           "properties": {
+            "code": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
             "name": {
               "anyOf": [
                 {
@@ -1363,7 +1493,7 @@
   {
     "name": "launcher_naming_get",
     "title": "Read workspace naming rules",
-    "description": "Read workspace naming rules and the pattern grammar.\n\n`grammar` lists the placeholders allowed for campaign, ad set, ad, creative\nand media names, the modifiers and the syntax rules for writing a pattern.",
+    "description": "Read workspace naming rules and the pattern grammar.\n\n`grammar` lists the placeholders allowed for campaign, ad set, ad, creative\nand media names, the modifiers and the syntax rules for writing a pattern.\n`scheme.filename_patterns` lists the filename patterns in order; a filename\nis read by the first enabled pattern it fits. `filename_pattern`,\n`filename_syntax` and `mappings` repeat the first enabled pattern.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {},
@@ -1389,7 +1519,7 @@
   {
     "name": "launcher_naming_update",
     "title": "Save a reviewed naming scheme",
-    "description": "Save a reviewed naming scheme.",
+    "description": "Save a reviewed naming scheme.\n\nSend `filename_patterns`: 1 to 10 uniquely named patterns, at least one\nenabled, first fit wins. The older `filename_pattern`, `filename_syntax`\nand `mappings` are used only when `filename_patterns` is absent.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1420,25 +1550,80 @@
               },
               "type": "object"
             },
+            "filename_patterns": {
+              "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+              "items": {
+                "additionalProperties": false,
+                "description": "One named way to read uploaded filenames.",
+                "properties": {
+                  "name": {
+                    "description": "Unique in the list, ignoring case.",
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "pattern": {
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "syntax": {
+                    "enum": [
+                      "parts",
+                      "regex"
+                    ],
+                    "type": "string",
+                    "default": "parts",
+                    "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+                  },
+                  "mappings": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Filename field to tag group; each field must occur in this pattern.",
+                    "type": "object"
+                  },
+                  "optional_tail": {
+                    "default": false,
+                    "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "pattern"
+                ],
+                "type": "object"
+              },
+              "maxItems": 10,
+              "minItems": 1,
+              "type": "array"
+            },
             "filename_pattern": {
-              "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+              "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+              "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
               "maxLength": 500,
               "minLength": 1,
               "type": "string"
             },
             "filename_syntax": {
-              "default": "parts",
-              "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
               "enum": [
                 "parts",
                 "regex"
               ],
-              "type": "string"
+              "type": "string",
+              "default": "parts",
+              "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
             },
             "mappings": {
               "additionalProperties": {
                 "type": "string"
               },
+              "description": "Older single-pattern form of the first enabled pattern's mappings.",
               "type": "object"
             },
             "dictionaries": {
@@ -1521,25 +1706,80 @@
                       },
                       "type": "object"
                     },
+                    "filename_patterns": {
+                      "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+                      "items": {
+                        "additionalProperties": false,
+                        "description": "One named way to read uploaded filenames.",
+                        "properties": {
+                          "name": {
+                            "description": "Unique in the list, ignoring case.",
+                            "maxLength": 60,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "pattern": {
+                            "maxLength": 500,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "syntax": {
+                            "enum": [
+                              "parts",
+                              "regex"
+                            ],
+                            "type": "string",
+                            "default": "parts",
+                            "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+                          },
+                          "mappings": {
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "description": "Filename field to tag group; each field must occur in this pattern.",
+                            "type": "object"
+                          },
+                          "optional_tail": {
+                            "default": false,
+                            "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                            "type": "boolean"
+                          },
+                          "enabled": {
+                            "default": true,
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "pattern"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 10,
+                      "minItems": 1,
+                      "type": "array"
+                    },
                     "filename_pattern": {
-                      "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+                      "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+                      "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
                       "maxLength": 500,
                       "minLength": 1,
                       "type": "string"
                     },
                     "filename_syntax": {
-                      "default": "parts",
-                      "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
                       "enum": [
                         "parts",
                         "regex"
                       ],
-                      "type": "string"
+                      "type": "string",
+                      "default": "parts",
+                      "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
                     },
                     "mappings": {
                       "additionalProperties": {
                         "type": "string"
                       },
+                      "description": "Older single-pattern form of the first enabled pattern's mappings.",
                       "type": "object"
                     },
                     "dictionaries": {
@@ -1640,7 +1880,7 @@
   {
     "name": "launcher_media_filename_preview",
     "title": "Parse filenames without saving any files or tags",
-    "description": "Parse filenames without saving any files or tags.",
+    "description": "Parse filenames without saving any files or tags.\n\nEach item names the pattern that read it: `pattern_index` (position in\n`filename_patterns`, counting disabled patterns) and `pattern_name`, both\nnull when none fits. `fits` has one boolean per pattern of the scheme.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1681,25 +1921,80 @@
                   },
                   "type": "object"
                 },
+                "filename_patterns": {
+                  "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One named way to read uploaded filenames.",
+                    "properties": {
+                      "name": {
+                        "description": "Unique in the list, ignoring case.",
+                        "maxLength": 60,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "pattern": {
+                        "maxLength": 500,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "syntax": {
+                        "enum": [
+                          "parts",
+                          "regex"
+                        ],
+                        "type": "string",
+                        "default": "parts",
+                        "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+                      },
+                      "mappings": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "Filename field to tag group; each field must occur in this pattern.",
+                        "type": "object"
+                      },
+                      "optional_tail": {
+                        "default": false,
+                        "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                        "type": "boolean"
+                      },
+                      "enabled": {
+                        "default": true,
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "pattern"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
                 "filename_pattern": {
-                  "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+                  "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+                  "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
                   "maxLength": 500,
                   "minLength": 1,
                   "type": "string"
                 },
                 "filename_syntax": {
-                  "default": "parts",
-                  "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
                   "enum": [
                     "parts",
                     "regex"
                   ],
-                  "type": "string"
+                  "type": "string",
+                  "default": "parts",
+                  "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
                 },
                 "mappings": {
                   "additionalProperties": {
                     "type": "string"
                   },
+                  "description": "Older single-pattern form of the first enabled pattern's mappings.",
                   "type": "object"
                 },
                 "dictionaries": {
@@ -1804,7 +2099,7 @@
   {
     "name": "launcher_creatives_create_bulk",
     "title": "Create reviewed creative groups",
-    "description": "Preview groups or save them with their reviewed digest and request key.\nFor a large preview, pass next_detail_cursor with the same arguments.\nLarge receipts return saved IDs. Use launcher_creatives_get to read each one.",
+    "description": "Preview groups or save them with their reviewed digest and request key.\nFor a large preview, pass next_detail_cursor with the same arguments.\nLarge receipts return saved IDs. Use launcher_creatives_get to read each one.\nsettings.group_by \"custom-id\" makes one creative per Custom ID; a candidate\nwith joins adds its files to the active creative that has that Custom ID.\njoin_* conflicts skip only that group or file; other conflicts block saving.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -2172,11 +2467,33 @@
               "properties": {
                 "group_by": {
                   "default": "number",
+                  "description": "custom-id makes one Creative per Custom ID and adds files to the active Creative that already has it; a file without one is its own Creative.",
                   "enum": [
                     "number",
-                    "file"
+                    "file",
+                    "custom-id"
                   ],
                   "type": "string"
+                },
+                "group_parts": {
+                  "default": [
+                    "creative-number",
+                    "app",
+                    "branch"
+                  ],
+                  "description": "Filename parts whose values make one creative. A file without the first part becomes its own creative.",
+                  "items": {
+                    "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "variations": {
+                  "default": true,
+                  "description": "Split a creative into variations by the variation number in the filename.",
+                  "type": "boolean"
                 },
                 "default_locale": {
                   "default": "en",
@@ -2301,6 +2618,19 @@
                           }
                         ],
                         "default": null
+                      },
+                      "custom_id": {
+                        "anyOf": [
+                          {
+                            "maxLength": 100,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "Custom ID for this file when grouping by Custom ID. An empty string means no Custom ID, even when the filename has one."
                       }
                     },
                     "required": [
@@ -2439,6 +2769,17 @@
                     "type": "string"
                   },
                   "maxItems": 100,
+                  "type": "array"
+                },
+                "keep_separate": {
+                  "default": [],
+                  "description": "Custom IDs whose files make new Creatives without a Custom ID instead of joining or claiming one.",
+                  "items": {
+                    "maxLength": 100,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 5000,
                   "type": "array"
                 }
               },
@@ -3218,6 +3559,10 @@
               ],
               "default": null
             },
+            "include_delivery": {
+              "default": false,
+              "type": "boolean"
+            },
             "source_limit": {
               "default": 10,
               "maximum": 100,
@@ -3612,6 +3957,10 @@
               ],
               "default": null
             },
+            "include_delivery": {
+              "default": false,
+              "type": "boolean"
+            },
             "source_limit": {
               "default": 10,
               "maximum": 100,
@@ -3650,7 +3999,7 @@
   {
     "name": "launcher_lanes_list",
     "title": "List account Lanes",
-    "description": "List account Lanes.",
+    "description": "List account Lanes. archived false leaves archived Lanes out, true lists\nonly them; leaving it out lists every status.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3706,6 +4055,21 @@
           "default": null,
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "archived": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "type": [
+            "boolean",
             "null"
           ]
         }
@@ -3801,6 +4165,23 @@
                     "media"
                   ],
                   "type": "string"
+                },
+                "source_ids": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "maxItems": 1000,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
                 },
                 "template_version_id": {
                   "format": "uuid",
@@ -4263,6 +4644,82 @@
                     }
                   ],
                   "default": null
+                },
+                "shared_copy": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "properties": {
+                        "cta": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Used only when neither a creative nor its language sets one."
+                        },
+                        "by_locale": {
+                          "additionalProperties": {
+                            "additionalProperties": false,
+                            "description": "Copy for one language that creatives without their own copy use.",
+                            "properties": {
+                              "headline": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "primary_text": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 10000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "maxProperties": 100,
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                 }
               },
               "required": [
@@ -4464,6 +4921,23 @@
                   ],
                   "type": "string"
                 },
+                "source_ids": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "maxItems": 1000,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
                 "template_version_id": {
                   "format": "uuid",
                   "type": "string"
@@ -4925,6 +5399,82 @@
                     }
                   ],
                   "default": null
+                },
+                "shared_copy": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                      "properties": {
+                        "cta": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Used only when neither a creative nor its language sets one."
+                        },
+                        "by_locale": {
+                          "additionalProperties": {
+                            "additionalProperties": false,
+                            "description": "Copy for one language that creatives without their own copy use.",
+                            "properties": {
+                              "headline": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "primary_text": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 10000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              },
+                              "description": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "maxProperties": 100,
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                 }
               },
               "required": [
@@ -5385,6 +5935,23 @@
                         "media"
                       ],
                       "type": "string"
+                    },
+                    "source_ids": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 1000,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
                     },
                     "template_version_id": {
                       "format": "uuid",
@@ -5847,6 +6414,82 @@
                         }
                       ],
                       "default": null
+                    },
+                    "shared_copy": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                          "properties": {
+                            "cta": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Used only when neither a creative nor its language sets one."
+                            },
+                            "by_locale": {
+                              "additionalProperties": {
+                                "additionalProperties": false,
+                                "description": "Copy for one language that creatives without their own copy use.",
+                                "properties": {
+                                  "headline": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "primary_text": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 10000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "description": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "maxProperties": 100,
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                     }
                   },
                   "required": [
@@ -6220,7 +6863,7 @@
   {
     "name": "launcher_creatives_list",
     "title": "List Launcher creatives",
-    "description": "List a bounded active creative-family page inside the currently\nauthorized workspace.",
+    "description": "List a bounded active creative-family page inside the currently\nauthorized workspace. query also matches #1042 or 1042 (the creative's\nnumber) and the start of a Custom ID. filters.name_contains keeps creatives\nwhose name or Custom ID contains the text, ignoring case, the same rule a\nLane's name_contains uses; it combines with query.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6285,6 +6928,10 @@
               ],
               "default": null
             },
+            "match_all_tags": {
+              "default": false,
+              "type": "boolean"
+            },
             "copy_ready": {
               "anyOf": [
                 {
@@ -6295,6 +6942,20 @@
                 }
               ],
               "default": null
+            },
+            "name_contains": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name or Custom ID contains this text, ignoring case: the same rule a Lane's name filter uses. Independent of the free search."
             }
           },
           "type": "object",
@@ -6305,6 +6966,22 @@
             "format": null,
             "copy_ready": null
           }
+        },
+        "ad_account_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "after_id": {
           "anyOf": [
@@ -6430,6 +7107,22 @@
           "format": "uuid",
           "type": "string"
         },
+        "ad_account_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "before_version": {
           "anyOf": [
             {
@@ -6493,7 +7186,7 @@
   {
     "name": "launcher_creatives_create",
     "title": "Create a Launcher creative",
-    "description": "Create a creative family with saved immutable content ready for launch.",
+    "description": "Create a creative family with saved immutable content ready for launch.\nfamily.custom_id must be unique among active creatives, ignoring case.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6551,6 +7244,20 @@
                 }
               ],
               "default": null
+            },
+            "custom_id": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The operator's own ID, such as CR101. Unique among active Creatives regardless of case. On update, null clears it and an absent key keeps it."
             }
           },
           "required": [
@@ -7187,7 +7894,7 @@
   {
     "name": "launcher_creatives_update",
     "title": "Update a Launcher creative",
-    "description": "Edit metadata or content and return the resulting Creative ID.",
+    "description": "Edit metadata or content and return the resulting Creative ID.\nfamily.custom_id null clears the Custom ID; leaving it out keeps it. Copy\nedits, headline included, keep the same creative; unchanged content stores\nnothing new. Only a creative saved in the older variants shape becomes a new\ncreative when edited as variations, and the Custom ID stays on the original.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7255,6 +7962,20 @@
                     }
                   ],
                   "default": null
+                },
+                "custom_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "The operator's own ID, such as CR101. Unique among active Creatives regardless of case. On update, null clears it and an absent key keeps it."
                 }
               },
               "required": [
@@ -7941,6 +8662,45 @@
       "readOnlyHint": false,
       "destructiveHint": true,
       "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "fastmcp": {
+        "tags": []
+      }
+    }
+  },
+  {
+    "name": "launcher_creatives_restore",
+    "title": "Restore a Launcher creative",
+    "description": "Restore an archived creative under the reviewed revision. When another\nactive creative now uses its Custom ID, the restored one loses it and\ncleared_custom_id names that ID; otherwise cleared_custom_id is null.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "creative_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "expected_version": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "creative_id",
+        "expected_version"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "annotations": {
+      "title": "Restore a Launcher creative",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
       "openWorldHint": false
     },
     "_meta": {
@@ -8721,7 +9481,7 @@
   {
     "name": "launcher_templates_create",
     "title": "Create a Launcher template",
-    "description": "Save a typed template and its first exact configuration version\nwithout a provider effect. Ask the user whether its campaigns start PAUSED\nor ACTIVE and set config.requested_status. Lanes use this status. For a\nlaunch, pass the template's status unless the user chooses another.",
+    "description": "Save a typed template and its first exact configuration version\nwithout a provider effect. Ask the user whether its campaigns start PAUSED\nor ACTIVE and set config.requested_status. Lanes use this status. For a\nlaunch, pass the template's status unless the user chooses another.\nconfig.structure.campaigns_by and group_by also accept \"tag:<group>\" to split\ncampaigns or ad sets by a tag group's value, for example \"tag:hook\".",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -9785,25 +10545,49 @@
                       "type": "string"
                     },
                     "campaigns_by": {
-                      "default": "none",
-                      "enum": [
-                        "none",
-                        "creative",
-                        "concept",
-                        "language"
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "none",
+                            "creative",
+                            "concept",
+                            "language"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "examples": [
+                            "tag:hook"
+                          ],
+                          "pattern": "^tag:[^\\s:,=]{1,64}$",
+                          "type": "string"
+                        }
                       ],
-                      "type": "string"
+                      "default": "none",
+                      "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                     },
                     "group_by": {
-                      "default": "none",
-                      "enum": [
-                        "none",
-                        "creative",
-                        "variation",
-                        "concept",
-                        "language"
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "none",
+                            "creative",
+                            "variation",
+                            "concept",
+                            "language"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "examples": [
+                            "tag:hook"
+                          ],
+                          "pattern": "^tag:[^\\s:,=]{1,64}$",
+                          "type": "string"
+                        }
                       ],
-                      "type": "string"
+                      "default": "none",
+                      "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                     },
                     "min_ads_per_adset": {
                       "default": 1,
@@ -9914,7 +10698,7 @@
   {
     "name": "launcher_template_versions_create",
     "title": "Create a Launcher template version",
-    "description": "Save a new immutable template configuration version; scheduled\nreferences keep their exact version.",
+    "description": "Save a new immutable template configuration version; scheduled\nreferences keep their exact version. config.structure.campaigns_by and\ngroup_by accept \"tag:<group>\" to split by a tag group's value.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -10982,25 +11766,49 @@
                       "type": "string"
                     },
                     "campaigns_by": {
-                      "default": "none",
-                      "enum": [
-                        "none",
-                        "creative",
-                        "concept",
-                        "language"
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "none",
+                            "creative",
+                            "concept",
+                            "language"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "examples": [
+                            "tag:hook"
+                          ],
+                          "pattern": "^tag:[^\\s:,=]{1,64}$",
+                          "type": "string"
+                        }
                       ],
-                      "type": "string"
+                      "default": "none",
+                      "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                     },
                     "group_by": {
-                      "default": "none",
-                      "enum": [
-                        "none",
-                        "creative",
-                        "variation",
-                        "concept",
-                        "language"
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "none",
+                            "creative",
+                            "variation",
+                            "concept",
+                            "language"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "examples": [
+                            "tag:hook"
+                          ],
+                          "pattern": "^tag:[^\\s:,=]{1,64}$",
+                          "type": "string"
+                        }
                       ],
-                      "type": "string"
+                      "default": "none",
+                      "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                     },
                     "min_ads_per_adset": {
                       "default": 1,
@@ -12185,25 +12993,49 @@
                       "type": "string"
                     },
                     "campaigns_by": {
-                      "default": "none",
-                      "enum": [
-                        "none",
-                        "creative",
-                        "concept",
-                        "language"
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "none",
+                            "creative",
+                            "concept",
+                            "language"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "examples": [
+                            "tag:hook"
+                          ],
+                          "pattern": "^tag:[^\\s:,=]{1,64}$",
+                          "type": "string"
+                        }
                       ],
-                      "type": "string"
+                      "default": "none",
+                      "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                     },
                     "group_by": {
-                      "default": "none",
-                      "enum": [
-                        "none",
-                        "creative",
-                        "variation",
-                        "concept",
-                        "language"
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "none",
+                            "creative",
+                            "variation",
+                            "concept",
+                            "language"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "examples": [
+                            "tag:hook"
+                          ],
+                          "pattern": "^tag:[^\\s:,=]{1,64}$",
+                          "type": "string"
+                        }
                       ],
-                      "type": "string"
+                      "default": "none",
+                      "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                     },
                     "min_ads_per_adset": {
                       "default": 1,
@@ -13506,6 +14338,23 @@
                       ],
                       "type": "string"
                     },
+                    "source_ids": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 1000,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
                     "template_version_id": {
                       "format": "uuid",
                       "type": "string"
@@ -13967,6 +14816,82 @@
                         }
                       ],
                       "default": null
+                    },
+                    "shared_copy": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                          "properties": {
+                            "cta": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Used only when neither a creative nor its language sets one."
+                            },
+                            "by_locale": {
+                              "additionalProperties": {
+                                "additionalProperties": false,
+                                "description": "Copy for one language that creatives without their own copy use.",
+                                "properties": {
+                                  "headline": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "primary_text": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 10000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "description": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "maxProperties": 100,
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                     }
                   },
                   "required": [
@@ -14932,6 +15857,23 @@
                       ],
                       "type": "string"
                     },
+                    "source_ids": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "maxItems": 1000,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null
+                    },
                     "template_version_id": {
                       "format": "uuid",
                       "type": "string"
@@ -15393,6 +16335,82 @@
                         }
                       ],
                       "default": null
+                    },
+                    "shared_copy": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                          "properties": {
+                            "cta": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "Used only when neither a creative nor its language sets one."
+                            },
+                            "by_locale": {
+                              "additionalProperties": {
+                                "additionalProperties": false,
+                                "description": "Copy for one language that creatives without their own copy use.",
+                                "properties": {
+                                  "headline": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "primary_text": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 10000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  },
+                                  "description": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 1000,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "default": null
+                                  }
+                                },
+                                "type": "object"
+                              },
+                              "maxProperties": 100,
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                     }
                   },
                   "required": [
@@ -16642,6 +17660,23 @@
                           ],
                           "type": "string"
                         },
+                        "source_ids": {
+                          "anyOf": [
+                            {
+                              "items": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "maxItems": 1000,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
                         "template_version_id": {
                           "format": "uuid",
                           "type": "string"
@@ -17103,6 +18138,82 @@
                             }
                           ],
                           "default": null
+                        },
+                        "shared_copy": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                              "properties": {
+                                "cta": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 100,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "default": null,
+                                  "description": "Used only when neither a creative nor its language sets one."
+                                },
+                                "by_locale": {
+                                  "additionalProperties": {
+                                    "additionalProperties": false,
+                                    "description": "Copy for one language that creatives without their own copy use.",
+                                    "properties": {
+                                      "headline": {
+                                        "anyOf": [
+                                          {
+                                            "maxLength": 1000,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "primary_text": {
+                                        "anyOf": [
+                                          {
+                                            "maxLength": 10000,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "description": {
+                                        "anyOf": [
+                                          {
+                                            "maxLength": 1000,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      }
+                                    },
+                                    "type": "object"
+                                  },
+                                  "maxProperties": 100,
+                                  "type": "object"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                         }
                       },
                       "required": [
@@ -18621,6 +19732,23 @@
                           ],
                           "type": "string"
                         },
+                        "source_ids": {
+                          "anyOf": [
+                            {
+                              "items": {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              "maxItems": 1000,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null
+                        },
                         "template_version_id": {
                           "format": "uuid",
                           "type": "string"
@@ -19082,6 +20210,82 @@
                             }
                           ],
                           "default": null
+                        },
+                        "shared_copy": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "description": "Lane copy between each creative's own copy and the workspace Copy rules.",
+                              "properties": {
+                                "cta": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 100,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "default": null,
+                                  "description": "Used only when neither a creative nor its language sets one."
+                                },
+                                "by_locale": {
+                                  "additionalProperties": {
+                                    "additionalProperties": false,
+                                    "description": "Copy for one language that creatives without their own copy use.",
+                                    "properties": {
+                                      "headline": {
+                                        "anyOf": [
+                                          {
+                                            "maxLength": 1000,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "primary_text": {
+                                        "anyOf": [
+                                          {
+                                            "maxLength": 10000,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      },
+                                      "description": {
+                                        "anyOf": [
+                                          {
+                                            "maxLength": 1000,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "default": null
+                                      }
+                                    },
+                                    "type": "object"
+                                  },
+                                  "maxProperties": 100,
+                                  "type": "object"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "Copy for creatives that have none of their own; a creative's own copy wins and Copy rules fill what is still empty. Only for the creatives source."
                         }
                       },
                       "required": [
@@ -30967,6 +32171,17 @@
                   "type": "null"
                 }
               ]
+            },
+            "reversed_provider_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
             }
           },
           "required": [
@@ -31427,6 +32642,17 @@
               "format": "uuid",
               "type": "string"
             },
+            "launch_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
             "lane_id": {
               "anyOf": [
                 {
@@ -31528,6 +32754,17 @@
               ],
               "default": null
             },
+            "reversed_provider_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
             "node": {
               "anyOf": [
                 {
@@ -31610,6 +32847,13 @@
                 "type": "string"
               },
               "type": "array"
+            },
+            "previous_attempts": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/PreviousAttempt"
+              },
+              "type": "array"
             }
           },
           "required": [
@@ -31619,6 +32863,78 @@
             "parent_activity_id",
             "trigger_kind",
             "trigger_source",
+            "status"
+          ],
+          "type": "object"
+        },
+        "PreviousAttempt": {
+          "additionalProperties": false,
+          "description": "Describe one retired attempt from its retry audit, without parameters or provider payload.",
+          "properties": {
+            "attempt_number": {
+              "type": "integer"
+            },
+            "status": {
+              "type": "string"
+            },
+            "error_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "error_message": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "started_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "completed_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "removed_provider_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "attempt_number",
             "status"
           ],
           "type": "object"
@@ -31719,6 +33035,17 @@
                   "type": "null"
                 }
               ]
+            },
+            "reversed_provider_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
             }
           },
           "required": [
@@ -31849,6 +33176,17 @@
               "format": "uuid",
               "type": "string"
             },
+            "launch_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
             "lane_id": {
               "anyOf": [
                 {
@@ -31950,6 +33288,17 @@
               ],
               "default": null
             },
+            "reversed_provider_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
             "node": {
               "anyOf": [
                 {
@@ -32032,6 +33381,13 @@
                 "type": "string"
               },
               "type": "array"
+            },
+            "previous_attempts": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/PreviousAttempt"
+              },
+              "type": "array"
             }
           },
           "required": [
@@ -32041,6 +33397,78 @@
             "parent_activity_id",
             "trigger_kind",
             "trigger_source",
+            "status"
+          ],
+          "type": "object"
+        },
+        "PreviousAttempt": {
+          "additionalProperties": false,
+          "description": "Describe one retired attempt from its retry audit, without parameters or provider payload.",
+          "properties": {
+            "attempt_number": {
+              "type": "integer"
+            },
+            "status": {
+              "type": "string"
+            },
+            "error_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "error_message": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "started_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "completed_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "removed_provider_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "attempt_number",
             "status"
           ],
           "type": "object"

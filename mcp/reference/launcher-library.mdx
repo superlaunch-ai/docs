@@ -31,7 +31,7 @@ Discover the Launcher journey, exact IDs, limits, access and browser intake hand
 
 ## launcher_creatives_list
 
-List a bounded active creative-family page inside the currently authorized workspace.
+List a bounded active creative-family page inside the currently authorized workspace. query also matches #1042 or 1042 (the creative's number) and the start of a Custom ID. filters.name_contains keeps creatives whose name or Custom ID contains the text, ignoring case, the same rule a Lane's name_contains uses; it combines with query.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -39,6 +39,7 @@ List a bounded active creative-family page inside the currently authorized works
 | --- | --- | --- |
 | `limit` | integer | `50` |
 | `filters` | object | `{"tag_ids": [], "archive": "active", "locale": null, "format": null, "copy_ready": null}` |
+| `ad_account_id` | uuid or null | `null` |
 | `after_id` | uuid or null | `null` |
 | `query` | string or null | `null` |
 
@@ -111,6 +112,10 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           ],
           "default": null
         },
+        "match_all_tags": {
+          "default": false,
+          "type": "boolean"
+        },
         "copy_ready": {
           "anyOf": [
             {
@@ -121,6 +126,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             }
           ],
           "default": null
+        },
+        "name_contains": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name or Custom ID contains this text, ignoring case: the same rule a Lane's name filter uses. Independent of the free search."
         }
       },
       "type": "object",
@@ -131,6 +150,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "format": null,
         "copy_ready": null
       }
+    },
+    "ad_account_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "after_id": {
       "anyOf": [
@@ -246,6 +281,7 @@ Read saved version summaries newest first; content never changes in place. The c
 | Parameter | Type | Required / default |
 | --- | --- | --- |
 | `creative_id` | uuid | Required |
+| `ad_account_id` | uuid or null | `null` |
 | `before_version` | integer or null | `null` |
 | `limit` | integer | `100` |
 | `detail_cursor` | string or null | `null` |
@@ -261,6 +297,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "creative_id": {
       "format": "uuid",
       "type": "string"
+    },
+    "ad_account_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "before_version": {
       "anyOf": [
@@ -313,7 +365,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_create
 
-Create a creative family with saved immutable content ready for launch.
+Create a creative family with saved immutable content ready for launch. family.custom_id must be unique among active creatives, ignoring case.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -384,6 +436,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             }
           ],
           "default": null
+        },
+        "custom_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The operator's own ID, such as CR101. Unique among active Creatives regardless of case. On update, null clears it and an absent key keeps it."
         }
       },
       "required": [
@@ -1008,7 +1074,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_update
 
-Edit metadata or content and return the resulting Creative ID.
+Edit metadata or content and return the resulting Creative ID. family.custom_id null clears the Custom ID; leaving it out keeps it. Copy edits, headline included, keep the same creative; unchanged content stores nothing new. Only a creative saved in the older variants shape becomes a new creative when edited as variations, and the Custom ID stays on the original.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -1091,6 +1157,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null
+            },
+            "custom_id": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The operator's own ID, such as CR101. Unique among active Creatives regardless of case. On update, null clears it and an absent key keeps it."
             }
           },
           "required": [
@@ -1738,6 +1818,46 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 ## launcher_creatives_archive
 
 Archive a family while preserving immutable content and existing launch history.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `creative_id` | uuid | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "creative_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "creative_id",
+    "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-creatives-restore" />
+
+## launcher_creatives_restore
+
+Restore an archived creative under the reviewed revision. When another active creative now uses its Custom ID, the restored one loses it and cleared_custom_id names that ID; otherwise cleared_custom_id is null.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -2521,7 +2641,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_create
 
-Save a typed template and its first exact configuration version without a provider effect. Ask the user whether its campaigns start PAUSED or ACTIVE and set config.requested_status. Lanes use this status. For a launch, pass the template's status unless the user chooses another.
+Save a typed template and its first exact configuration version without a provider effect. Ask the user whether its campaigns start PAUSED or ACTIVE and set config.requested_status. Lanes use this status. For a launch, pass the template's status unless the user chooses another. config.structure.campaigns_by and group_by also accept "tag:<group>" to split campaigns or ad sets by a tag group's value, for example "tag:hook".
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3597,25 +3717,49 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "string"
                 },
                 "campaigns_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "group_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "variation",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "variation",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "min_ads_per_adset": {
                   "default": 1,
@@ -3714,7 +3858,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_template_versions_create
 
-Save a new immutable template configuration version; scheduled references keep their exact version.
+Save a new immutable template configuration version; scheduled references keep their exact version. config.structure.campaigns_by and group_by accept "tag:<group>" to split by a tag group's value.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -4796,25 +4940,49 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "string"
                 },
                 "campaigns_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "group_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "variation",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "variation",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "min_ads_per_adset": {
                   "default": 1,
@@ -5985,7 +6153,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_creatives_create_bulk
 
-Preview groups or save them with their reviewed digest and request key. For a large preview, pass next_detail_cursor with the same arguments. Large receipts return saved IDs. Use launcher_creatives_get to read each one.
+Preview groups or save them with their reviewed digest and request key. For a large preview, pass next_detail_cursor with the same arguments. Large receipts return saved IDs. Use launcher_creatives_get to read each one. settings.group_by "custom-id" makes one creative per Custom ID; a candidate with joins adds its files to the active creative that has that Custom ID. join_* conflicts skip only that group or file; other conflicts block saving.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -6370,11 +6538,33 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "properties": {
             "group_by": {
               "default": "number",
+              "description": "custom-id makes one Creative per Custom ID and adds files to the active Creative that already has it; a file without one is its own Creative.",
               "enum": [
                 "number",
-                "file"
+                "file",
+                "custom-id"
               ],
               "type": "string"
+            },
+            "group_parts": {
+              "default": [
+                "creative-number",
+                "app",
+                "branch"
+              ],
+              "description": "Filename parts whose values make one creative. A file without the first part becomes its own creative.",
+              "items": {
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "type": "string"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
+            "variations": {
+              "default": true,
+              "description": "Split a creative into variations by the variation number in the filename.",
+              "type": "boolean"
             },
             "default_locale": {
               "default": "en",
@@ -6499,6 +6689,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       }
                     ],
                     "default": null
+                  },
+                  "custom_id": {
+                    "anyOf": [
+                      {
+                        "maxLength": 100,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Custom ID for this file when grouping by Custom ID. An empty string means no Custom ID, even when the filename has one."
                   }
                 },
                 "required": [
@@ -6637,6 +6840,17 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "type": "string"
               },
               "maxItems": 100,
+              "type": "array"
+            },
+            "keep_separate": {
+              "default": [],
+              "description": "Custom IDs whose files make new Creatives without a Custom ID instead of joining or claiming one.",
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 5000,
               "type": "array"
             }
           },
@@ -6823,6 +7037,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "deep_link"
           ],
           "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "url": {
           "maxLength": 2048,
@@ -7160,6 +7387,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "additionalProperties": false,
       "description": "Only supplied fields change. Null clears an optional field.",
       "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "name": {
           "anyOf": [
             {
@@ -7350,7 +7590,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_media_filename_preview
 
-Parse filenames without saving any files or tags.
+Parse filenames without saving any files or tags. Each item names the pattern that read it: `pattern_index` (position in `filename_patterns`, counting disabled patterns) and `pattern_name`, both null when none fits. `fits` has one boolean per pattern of the scheme.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -7404,25 +7644,80 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               },
               "type": "object"
             },
+            "filename_patterns": {
+              "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+              "items": {
+                "additionalProperties": false,
+                "description": "One named way to read uploaded filenames.",
+                "properties": {
+                  "name": {
+                    "description": "Unique in the list, ignoring case.",
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "pattern": {
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "syntax": {
+                    "enum": [
+                      "parts",
+                      "regex"
+                    ],
+                    "type": "string",
+                    "default": "parts",
+                    "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+                  },
+                  "mappings": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Filename field to tag group; each field must occur in this pattern.",
+                    "type": "object"
+                  },
+                  "optional_tail": {
+                    "default": false,
+                    "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "pattern"
+                ],
+                "type": "object"
+              },
+              "maxItems": 10,
+              "minItems": 1,
+              "type": "array"
+            },
             "filename_pattern": {
-              "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+              "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+              "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
               "maxLength": 500,
               "minLength": 1,
               "type": "string"
             },
             "filename_syntax": {
-              "default": "parts",
-              "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
               "enum": [
                 "parts",
                 "regex"
               ],
-              "type": "string"
+              "type": "string",
+              "default": "parts",
+              "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
             },
             "mappings": {
               "additionalProperties": {
                 "type": "string"
               },
+              "description": "Older single-pattern form of the first enabled pattern's mappings.",
               "type": "object"
             },
             "dictionaries": {
@@ -7507,7 +7802,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_naming_get
 
-Read workspace naming rules and the pattern grammar. `grammar` lists the placeholders allowed for campaign, ad set, ad, creative and media names, the modifiers and the syntax rules for writing a pattern.
+Read workspace naming rules and the pattern grammar. `grammar` lists the placeholders allowed for campaign, ad set, ad, creative and media names, the modifiers and the syntax rules for writing a pattern. `scheme.filename_patterns` lists the filename patterns in order; a filename is read by the first enabled pattern it fits. `filename_pattern`, `filename_syntax` and `mappings` repeat the first enabled pattern.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -7578,25 +7873,80 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   },
                   "type": "object"
                 },
+                "filename_patterns": {
+                  "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One named way to read uploaded filenames.",
+                    "properties": {
+                      "name": {
+                        "description": "Unique in the list, ignoring case.",
+                        "maxLength": 60,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "pattern": {
+                        "maxLength": 500,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "syntax": {
+                        "enum": [
+                          "parts",
+                          "regex"
+                        ],
+                        "type": "string",
+                        "default": "parts",
+                        "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+                      },
+                      "mappings": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "Filename field to tag group; each field must occur in this pattern.",
+                        "type": "object"
+                      },
+                      "optional_tail": {
+                        "default": false,
+                        "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                        "type": "boolean"
+                      },
+                      "enabled": {
+                        "default": true,
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "pattern"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
                 "filename_pattern": {
-                  "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+                  "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+                  "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
                   "maxLength": 500,
                   "minLength": 1,
                   "type": "string"
                 },
                 "filename_syntax": {
-                  "default": "parts",
-                  "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
                   "enum": [
                     "parts",
                     "regex"
                   ],
-                  "type": "string"
+                  "type": "string",
+                  "default": "parts",
+                  "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
                 },
                 "mappings": {
                   "additionalProperties": {
                     "type": "string"
                   },
+                  "description": "Older single-pattern form of the first enabled pattern's mappings.",
                   "type": "object"
                 },
                 "dictionaries": {
@@ -7685,7 +8035,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_naming_update
 
-Save a reviewed naming scheme.
+Save a reviewed naming scheme. Send `filename_patterns`: 1 to 10 uniquely named patterns, at least one enabled, first fit wins. The older `filename_pattern`, `filename_syntax` and `mappings` are used only when `filename_patterns` is absent.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -7729,25 +8079,80 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           },
           "type": "object"
         },
+        "filename_patterns": {
+          "description": "Filename patterns in order. A filename is read by the first enabled pattern it fits.",
+          "items": {
+            "additionalProperties": false,
+            "description": "One named way to read uploaded filenames.",
+            "properties": {
+              "name": {
+                "description": "Unique in the list, ignoring case.",
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              "pattern": {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              "syntax": {
+                "enum": [
+                  "parts",
+                  "regex"
+                ],
+                "type": "string",
+                "default": "parts",
+                "description": "How to read pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
+              },
+              "mappings": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Filename field to tag group; each field must occur in this pattern.",
+                "type": "object"
+              },
+              "optional_tail": {
+                "default": false,
+                "description": "Parts syntax only: also read names that leave out trailing fields. The first field and the extension are never left out, and a shorter name still needs two fields besides the extension.",
+                "type": "boolean"
+              },
+              "enabled": {
+                "default": true,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "pattern"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        },
         "filename_pattern": {
-          "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{width}x{height}__{language}.{ext}",
+          "default": "c{creative-number}__v{variation-number}__{app}__{branch}__{concept}__{ratio}__{language}.{ext}",
+          "description": "Older single-pattern form. Output mirrors the first enabled pattern; input is used only when filename_patterns is absent.",
           "maxLength": 500,
           "minLength": 1,
           "type": "string"
         },
         "filename_syntax": {
-          "default": "parts",
-          "description": "How to read filename_pattern: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -.",
           "enum": [
             "parts",
             "regex"
           ],
-          "type": "string"
+          "type": "string",
+          "default": "parts",
+          "description": "Older single-pattern form of the first enabled pattern's syntax: {field} parts, or an RE2 regular expression whose named groups are the fields, with _ in place of -."
         },
         "mappings": {
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Older single-pattern form of the first enabled pattern's mappings.",
           "type": "object"
         },
         "dictionaries": {
@@ -7770,6 +8175,111 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
   "required": [
     "data",
     "expected_version"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-account-naming-code-get" />
+
+## launcher_account_naming_code_get
+
+Read the selected account's naming code.
+
+**Access:** `mcp:read`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `ad_account_id` | uuid | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ad_account_id"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-account-naming-code-update" />
+
+## launcher_account_naming_code_update
+
+Set or clear the naming code against its reviewed value.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `ad_account_id` | uuid | Required |
+| `data` | object | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "Check the value the editor saw before replacing or clearing it.",
+      "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "expected_code"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "ad_account_id",
+    "data"
   ],
   "type": "object"
 }
@@ -9199,25 +9709,49 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "string"
                 },
                 "campaigns_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "One campaign for everything (\"none\"), per creative, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "group_by": {
-                  "default": "none",
-                  "enum": [
-                    "none",
-                    "creative",
-                    "variation",
-                    "concept",
-                    "language"
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "none",
+                        "creative",
+                        "variation",
+                        "concept",
+                        "language"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "examples": [
+                        "tag:hook"
+                      ],
+                      "pattern": "^tag:[^\\s:,=]{1,64}$",
+                      "type": "string"
+                    }
                   ],
-                  "type": "string"
+                  "default": "none",
+                  "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation, per concept or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\"); \"tag:concept\" is the tag-based equivalent of \"concept\". Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                 },
                 "min_ads_per_adset": {
                   "default": 1,
