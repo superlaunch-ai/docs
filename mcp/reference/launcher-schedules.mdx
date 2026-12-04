@@ -1256,7 +1256,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                           "type": "null"
                         }
                       ],
-                      "default": null
+                      "default": null,
+                      "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                    },
+                    "default_language": {
+                      "anyOf": [
+                        {
+                          "maxLength": 35,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                     },
                     "max_ads_per_set": {
                       "anyOf": [
@@ -2910,7 +2925,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                           "type": "null"
                         }
                       ],
-                      "default": null
+                      "default": null,
+                      "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                    },
+                    "default_language": {
+                      "anyOf": [
+                        {
+                          "maxLength": 35,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                     },
                     "max_ads_per_set": {
                       "anyOf": [
@@ -3853,7 +3883,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "null"
                 }
               ],
-              "default": null
+              "default": null,
+              "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+            },
+            "default_language": {
+              "anyOf": [
+                {
+                  "maxLength": 35,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
             },
             "max_ads_per_set": {
               "anyOf": [
@@ -4051,18 +4096,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         "repeat_policy": {
           "additionalProperties": false,
-          "description": "Control which prior uses a Lane can admit.",
+          "description": "Control which prior uses a Lane can admit.\n\nA Lane skips only the combinations it already sent (creative + variation + language +\nDestination); sends of other Launches and Lanes never block it.",
           "properties": {
             "allow_own": {
               "default": false,
+              "description": "\"Allow repeats\": send again what this Lane already sent.",
               "type": "boolean"
             },
             "allow_other": {
               "default": false,
+              "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
               "type": "boolean"
             },
             "exclude_used_files": {
               "default": false,
+              "description": "Skip a file that any earlier Launch used, in that language.",
               "type": "boolean"
             }
           },
@@ -4340,7 +4388,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_preview
 
-Preview an unsaved or saved Lane.
+Preview an unsaved or saved Lane. The result also has structure (campaigns[{name, adsets[{name, ads}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No <tag> bucket last) and eligible_languages (distinct languages; eligible_locales counts ad and language pairs). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) so no separate creative read is needed. Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy), variation, creative, rule:<id>:<revision> (its tags in copy_rules) or destination_default (CTA only). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent by this Lane", "blocked: multilingual video" (null when only reason applies).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -4869,7 +4917,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       "type": "null"
                     }
                   ],
-                  "default": null
+                  "default": null,
+                  "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                },
+                "default_language": {
+                  "anyOf": [
+                    {
+                      "maxLength": 35,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                 },
                 "max_ads_per_set": {
                   "anyOf": [
@@ -5067,18 +5130,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "repeat_policy": {
               "additionalProperties": false,
-              "description": "Control which prior uses a Lane can admit.",
+              "description": "Control which prior uses a Lane can admit.\n\nA Lane skips only the combinations it already sent (creative + variation + language +\nDestination); sends of other Launches and Lanes never block it.",
               "properties": {
                 "allow_own": {
                   "default": false,
+                  "description": "\"Allow repeats\": send again what this Lane already sent.",
                   "type": "boolean"
                 },
                 "allow_other": {
                   "default": false,
+                  "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
                   "type": "boolean"
                 },
                 "exclude_used_files": {
                   "default": false,
+                  "description": "Skip a file that any earlier Launch used, in that language.",
                   "type": "boolean"
                 }
               },
@@ -5184,7 +5250,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_queue
 
-Read the current Lane queue.
+Read the current Lane queue. The result also has structure (campaigns[{name, adsets[{name, ads}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No <tag> bucket last) and eligible_languages (distinct languages; eligible_locales counts ad and language pairs). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) so no separate creative read is needed. Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy), variation, creative, rule:<id>:<revision> (its tags in copy_rules) or destination_default (CTA only). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent by this Lane", "blocked: multilingual video" (null when only reason applies).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -5866,7 +5932,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "null"
                 }
               ],
-              "default": null
+              "default": null,
+              "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+            },
+            "default_language": {
+              "anyOf": [
+                {
+                  "maxLength": 35,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
             },
             "max_ads_per_set": {
               "anyOf": [
@@ -6064,18 +6145,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         "repeat_policy": {
           "additionalProperties": false,
-          "description": "Control which prior uses a Lane can admit.",
+          "description": "Control which prior uses a Lane can admit.\n\nA Lane skips only the combinations it already sent (creative + variation + language +\nDestination); sends of other Launches and Lanes never block it.",
           "properties": {
             "allow_own": {
               "default": false,
+              "description": "\"Allow repeats\": send again what this Lane already sent.",
               "type": "boolean"
             },
             "allow_other": {
               "default": false,
+              "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
               "type": "boolean"
             },
             "exclude_used_files": {
               "default": false,
+              "description": "Skip a file that any earlier Launch used, in that language.",
               "type": "boolean"
             }
           },

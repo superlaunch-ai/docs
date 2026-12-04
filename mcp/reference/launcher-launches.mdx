@@ -290,7 +290,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_preview
 
-Resolve exact saved inputs and operation counts; preview reserves nothing. Pin selection.creative_versions with creative_id/creative_version_id pairs. Distinct versions of one creative can be selected together.
+Resolve exact saved inputs and operation counts; preview reserves nothing. Pin selection.creative_versions with creative_id/creative_version_id pairs. Distinct versions of one creative can be selected together. language_delivery is the mode used (separate, or multilingual = one ad per variation with all languages, DLO) and default_language the chosen DLO default (null: each creative's own); in multilingual mode a video or carousel variation with several languages is blocked and submit is refused until the settings change. In ads, source.copy_sources names per language and field where the copy came from: shared (Launch copy), variation, creative, rule:<id>:<revision> (its tags in source.copy_rules) or destination_default (CTA only). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent", "blocked: multilingual video" (null when only reason applies).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -1528,7 +1528,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       "type": "null"
                     }
                   ],
-                  "default": null
+                  "default": null,
+                  "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                },
+                "default_language": {
+                  "anyOf": [
+                    {
+                      "maxLength": 35,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                 },
                 "max_ads_per_set": {
                   "anyOf": [
@@ -3047,7 +3062,22 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       "type": "null"
                     }
                   ],
-                  "default": null
+                  "default": null,
+                  "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                },
+                "default_language": {
+                  "anyOf": [
+                    {
+                      "maxLength": 35,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                 },
                 "max_ads_per_set": {
                   "anyOf": [
@@ -3267,7 +3297,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_list
 
-List newest launches first within the current workspace and account grants. Pass next_cursor as after_id for the next page. Keep the account.
+List newest launches first within the current workspace and account grants. Pass next_cursor as after_id for the next page. Keep the account. With lane_id each run also has lane_run, the Lane history row: triggered_at and timezone, candidates, result (sent, partly_sent, failed, pending, skipped, no_new_combinations), candidates_text ("EN ready; FR has no primary text"), result_text, objects_text (Meta campaign / set / ad IDs or the provider reason) and items (per ad or skipped combination: state, reason_text, campaign_id, adset_id, ad_id, error).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 

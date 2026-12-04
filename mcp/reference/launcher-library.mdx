@@ -4604,6 +4604,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "partnership_required": {
                   "default": false,
                   "type": "boolean"
+                },
+                "default_language": {
+                  "anyOf": [
+                    {
+                      "maxLength": 35,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad. Used when the ad has it; a Launch or Lane can choose another; else each creative's default language."
                 }
               },
               "required": [
@@ -5827,6 +5841,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "partnership_required": {
                   "default": false,
                   "type": "boolean"
+                },
+                "default_language": {
+                  "anyOf": [
+                    {
+                      "maxLength": 35,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad. Used when the ad has it; a Launch or Lane can choose another; else each creative's default language."
                 }
               },
               "required": [
@@ -6032,7 +6060,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_archive
 
-Archive a template identity while retaining previously pinned configuration versions.
+Archive a template identity while retaining previously pinned configuration versions. dry_run lists the affected_lanes that keep their settings; archived Lanes are left out.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -6518,7 +6546,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_copy_resolve
 
-Resolve copy and return the source of each field.
+Resolve copy and return the source of each field. Each field's source is shared (the copy passed as shared: Launch or Lane copy), variation (the variation's own copy, with variation_id), creative or rule (with rule_id, revision and rule_tags, the rule's tags sorted A-Z, such as ["concept:latte", "hook:question"]). Copy passed as creative counts as the creative's copy.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -6845,7 +6873,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_copy_rules_delete
 
-Preview or delete a copy rule.
+Preview or delete a copy rule; dry_run leaves archived Lanes out.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -7903,7 +7931,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_destinations_archive
 
-Preview or archive a destination.
+Preview or archive a destination; dry_run leaves archived Lanes out.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -8535,7 +8563,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_media_filename_preview
 
-Parse filenames without saving any files or tags. Each item names the pattern that read it: `pattern_index` (position in `filename_patterns`, counting disabled patterns) and `pattern_name`, both null when none fits. `fits` has one boolean per pattern of the scheme.
+Parse filenames without saving any files or tags. Each item names the pattern that read it: `pattern_index` (position in `filename_patterns`, counting disabled patterns) and `pattern_name`, both null when none fits. `fits` has one boolean per pattern of the scheme. `existing_name` says a Media file has this name; `existing_sha256` lists the SHA-256 of each such file, so a file with other bytes is a new file.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -10596,6 +10624,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "partnership_required": {
                   "default": false,
                   "type": "boolean"
+                },
+                "default_language": {
+                  "anyOf": [
+                    {
+                      "maxLength": 35,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad. Used when the ad has it; a Launch or Lane can choose another; else each creative's default language."
                 }
               },
               "required": [

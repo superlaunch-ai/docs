@@ -20,14 +20,19 @@ Parts of a name can have these meanings:
 | Part | What it reads |
 | --- | --- |
 | Custom ID | Your own ID for a Creative, such as `CR101`. Files with the same Custom ID belong to one Creative. |
-| Variation | A label for one variation of that Creative, such as `V2` or `hook1`. |
+| Variation | A label for one variation of that Creative, such as `V2` or `hook1`. The label is kept as written: `v01` stays `v01`. |
+| Carousel card | The card number, digits only. Write the letter in the pattern: `C{card}` reads `C01` as card 1. Files with a card number make a carousel. |
 
 Older digit-only parts for the Creative number and variation number still work, and the app marks them as older.
+
+### Make a part optional
+
+Put square brackets around a part and its separator to make it optional. For example, `{creative-id}__{variation}__[{language}__]C{card}__{ratio}.{ext}` reads `CR520__B__EN__C01__1x1.jpg` with the language EN, and `CR520__B__C02__1x1.jpg` without a language. A file without a language serves every language. A pattern can have up to four optional sections, and each section needs at least one part.
 
 ### Let the last parts be missing
 
 Select **The last parts can be missing** on a pattern that names some parts only sometimes. For example, `{creative-id}_{variation}_{concept}_{language}.{ext}` reads `CR101_hook1_TTYA.mp4` and leaves the language empty.
 
-A shorter name still needs at least two parts besides the file extension, so `CR101_hook1.mp4` fits and `CR101.mp4` does not. Keep a pattern with this option last in the list, because it fits many names and would read files meant for the patterns below it.
+A shorter name still needs at least two parts besides the file extension, so `CR101_hook1.mp4` fits and `CR101.mp4` does not. Keep a pattern with this option last in the list, because it fits many names and would read files meant for the patterns below it. This option can also misread a name: `{creative-id}-{variation}-{concept}-{ratio}-{language}.{ext}` with it reads `window-light-final.jpg` as Custom ID `window`. The upload review warns for each file read without its last parts. To make only one part optional, use square brackets instead.
 
 Use the same fields through the `launcher_naming_get`, `launcher_naming_update`, `launcher_naming_preview` and `launcher_media_filename_preview` tools. The [account naming code](/mcp/reference/launcher-library#launcher-account-naming-code-get) has its own pair of tools.

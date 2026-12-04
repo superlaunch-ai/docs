@@ -122,11 +122,11 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_template_versions_get`](/mcp/reference/launcher-library#launcher-template-versions-get) | Read | Read retained immutable configuration, including older pinned versions. |
 | [`launcher_copy_resolve`](/mcp/reference/launcher-library#launcher-copy-resolve) | Read | Resolve copy and return the source of each field. |
 | [`launcher_copy_rules_create`](/mcp/reference/launcher-library#launcher-copy-rules-create) | Write | Save a workspace copy rule. |
-| [`launcher_copy_rules_delete`](/mcp/reference/launcher-library#launcher-copy-rules-delete) | Write | Preview or delete a copy rule. |
+| [`launcher_copy_rules_delete`](/mcp/reference/launcher-library#launcher-copy-rules-delete) | Write | Preview or delete a copy rule; dry_run leaves archived Lanes out. |
 | [`launcher_copy_rules_list`](/mcp/reference/launcher-library#launcher-copy-rules-list) | Read | List matching copy rules. |
 | [`launcher_copy_rules_update`](/mcp/reference/launcher-library#launcher-copy-rules-update) | Write | Save edits to a copy rule. |
 | [`launcher_creatives_create_bulk`](/mcp/reference/launcher-library#launcher-creatives-create-bulk) | Write | Preview groups or save them with their reviewed digest and request key. |
-| [`launcher_destinations_archive`](/mcp/reference/launcher-library#launcher-destinations-archive) | Write | Preview or archive a destination. |
+| [`launcher_destinations_archive`](/mcp/reference/launcher-library#launcher-destinations-archive) | Write | Preview or archive a destination; dry_run leaves archived Lanes out. |
 | [`launcher_destinations_create`](/mcp/reference/launcher-library#launcher-destinations-create) | Write | Save the first destination revision. |
 | [`launcher_destinations_get`](/mcp/reference/launcher-library#launcher-destinations-get) | Read | Read the selected destination revision. |
 | [`launcher_destinations_list`](/mcp/reference/launcher-library#launcher-destinations-list) | Read | List matching destinations with a workspace-bound cursor. |

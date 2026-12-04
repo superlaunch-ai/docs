@@ -838,7 +838,7 @@
   {
     "name": "launcher_destinations_archive",
     "title": "Preview or archive a destination",
-    "description": "Preview or archive a destination.",
+    "description": "Preview or archive a destination; dry_run leaves archived Lanes out.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1227,7 +1227,7 @@
   {
     "name": "launcher_copy_rules_delete",
     "title": "Preview or delete a copy rule",
-    "description": "Preview or delete a copy rule.",
+    "description": "Preview or delete a copy rule; dry_run leaves archived Lanes out.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1270,7 +1270,7 @@
   {
     "name": "launcher_copy_resolve",
     "title": "Resolve copy and return the source of each field",
-    "description": "Resolve copy and return the source of each field.",
+    "description": "Resolve copy and return the source of each field.\n\nEach field's source is shared (the copy passed as shared: Launch or Lane\ncopy), variation (the variation's own copy, with variation_id), creative\nor rule (with rule_id, revision and rule_tags, the rule's tags sorted A-Z,\nsuch as [\"concept:latte\", \"hook:question\"]). Copy passed as creative counts\nas the creative's copy.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1880,7 +1880,7 @@
   {
     "name": "launcher_media_filename_preview",
     "title": "Parse filenames without saving any files or tags",
-    "description": "Parse filenames without saving any files or tags.\n\nEach item names the pattern that read it: `pattern_index` (position in\n`filename_patterns`, counting disabled patterns) and `pattern_name`, both\nnull when none fits. `fits` has one boolean per pattern of the scheme.",
+    "description": "Parse filenames without saving any files or tags.\n\nEach item names the pattern that read it: `pattern_index` (position in\n`filename_patterns`, counting disabled patterns) and `pattern_name`, both\nnull when none fits. `fits` has one boolean per pattern of the scheme.\n`existing_name` says a Media file has this name; `existing_sha256` lists\nthe SHA-256 of each such file, so a file with other bytes is a new file.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4630,7 +4630,22 @@
                       "type": "null"
                     }
                   ],
-                  "default": null
+                  "default": null,
+                  "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                },
+                "default_language": {
+                  "anyOf": [
+                    {
+                      "maxLength": 35,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                 },
                 "max_ads_per_set": {
                   "anyOf": [
@@ -4828,18 +4843,21 @@
             },
             "repeat_policy": {
               "additionalProperties": false,
-              "description": "Control which prior uses a Lane can admit.",
+              "description": "Control which prior uses a Lane can admit.\n\nA Lane skips only the combinations it already sent (creative + variation + language +\nDestination); sends of other Launches and Lanes never block it.",
               "properties": {
                 "allow_own": {
                   "default": false,
+                  "description": "\"Allow repeats\": send again what this Lane already sent.",
                   "type": "boolean"
                 },
                 "allow_other": {
                   "default": false,
+                  "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
                   "type": "boolean"
                 },
                 "exclude_used_files": {
                   "default": false,
+                  "description": "Skip a file that any earlier Launch used, in that language.",
                   "type": "boolean"
                 }
               },
@@ -5385,7 +5403,22 @@
                       "type": "null"
                     }
                   ],
-                  "default": null
+                  "default": null,
+                  "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                },
+                "default_language": {
+                  "anyOf": [
+                    {
+                      "maxLength": 35,
+                      "minLength": 2,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                 },
                 "max_ads_per_set": {
                   "anyOf": [
@@ -5583,18 +5616,21 @@
             },
             "repeat_policy": {
               "additionalProperties": false,
-              "description": "Control which prior uses a Lane can admit.",
+              "description": "Control which prior uses a Lane can admit.\n\nA Lane skips only the combinations it already sent (creative + variation + language +\nDestination); sends of other Launches and Lanes never block it.",
               "properties": {
                 "allow_own": {
                   "default": false,
+                  "description": "\"Allow repeats\": send again what this Lane already sent.",
                   "type": "boolean"
                 },
                 "allow_other": {
                   "default": false,
+                  "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
                   "type": "boolean"
                 },
                 "exclude_used_files": {
                   "default": false,
+                  "description": "Skip a file that any earlier Launch used, in that language.",
                   "type": "boolean"
                 }
               },
@@ -5636,7 +5672,7 @@
   {
     "name": "launcher_lanes_queue",
     "title": "Read the current Lane queue",
-    "description": "Read the current Lane queue.",
+    "description": "Read the current Lane queue.\n\nThe result also has structure (campaigns[{name, adsets[{name, ads}]}] and\ntotals{campaigns, adsets, ads}: how the template splits the selected ads,\nlisted A to Z with the No <tag> bucket last) and eligible_languages\n(distinct languages; eligible_locales counts ad and language pairs).\nEach item also has creative_number and creative_custom_id (null for media\nfiles and for creatives without them) so no separate creative read is needed.\nEach item's copy_sources names, per language and field, where the copy came\nfrom: shared (Lane copy), variation, creative, rule:<id>:<revision> (its tags\nin copy_rules) or destination_default (CTA only). Each exclusion has\nreason_text in plain words: \"no German file\", \"no copy\", \"already sent by\nthis Lane\", \"blocked: multilingual video\" (null when only reason applies).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -5890,7 +5926,7 @@
   {
     "name": "launcher_lanes_preview",
     "title": "Preview an unsaved or saved Lane",
-    "description": "Preview an unsaved or saved Lane.",
+    "description": "Preview an unsaved or saved Lane.\n\nThe result also has structure (campaigns[{name, adsets[{name, ads}]}] and\ntotals{campaigns, adsets, ads}: how the template splits the selected ads,\nlisted A to Z with the No <tag> bucket last) and eligible_languages\n(distinct languages; eligible_locales counts ad and language pairs).\nEach item also has creative_number and creative_custom_id (null for media\nfiles and for creatives without them) so no separate creative read is needed.\nEach item's copy_sources names, per language and field, where the copy came\nfrom: shared (Lane copy), variation, creative, rule:<id>:<revision> (its tags\nin copy_rules) or destination_default (CTA only). Each exclusion has\nreason_text in plain words: \"no German file\", \"no copy\", \"already sent by\nthis Lane\", \"blocked: multilingual video\" (null when only reason applies).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -6400,7 +6436,22 @@
                           "type": "null"
                         }
                       ],
-                      "default": null
+                      "default": null,
+                      "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                    },
+                    "default_language": {
+                      "anyOf": [
+                        {
+                          "maxLength": 35,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                     },
                     "max_ads_per_set": {
                       "anyOf": [
@@ -6598,18 +6649,21 @@
                 },
                 "repeat_policy": {
                   "additionalProperties": false,
-                  "description": "Control which prior uses a Lane can admit.",
+                  "description": "Control which prior uses a Lane can admit.\n\nA Lane skips only the combinations it already sent (creative + variation + language +\nDestination); sends of other Launches and Lanes never block it.",
                   "properties": {
                     "allow_own": {
                       "default": false,
+                      "description": "\"Allow repeats\": send again what this Lane already sent.",
                       "type": "boolean"
                     },
                     "allow_other": {
                       "default": false,
+                      "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
                       "type": "boolean"
                     },
                     "exclude_used_files": {
                       "default": false,
+                      "description": "Skip a file that any earlier Launch used, in that language.",
                       "type": "boolean"
                     }
                   },
@@ -11432,6 +11486,20 @@
                     "partnership_required": {
                       "default": false,
                       "type": "boolean"
+                    },
+                    "default_language": {
+                      "anyOf": [
+                        {
+                          "maxLength": 35,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad. Used when the ad has it; a Launch or Lane can choose another; else each creative's default language."
                     }
                   },
                   "required": [
@@ -12653,6 +12721,20 @@
                     "partnership_required": {
                       "default": false,
                       "type": "boolean"
+                    },
+                    "default_language": {
+                      "anyOf": [
+                        {
+                          "maxLength": 35,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad. Used when the ad has it; a Launch or Lane can choose another; else each creative's default language."
                     }
                   },
                   "required": [
@@ -13880,6 +13962,20 @@
                     "partnership_required": {
                       "default": false,
                       "type": "boolean"
+                    },
+                    "default_language": {
+                      "anyOf": [
+                        {
+                          "maxLength": 35,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad. Used when the ad has it; a Launch or Lane can choose another; else each creative's default language."
                     }
                   },
                   "required": [
@@ -14136,7 +14232,7 @@
   {
     "name": "launcher_templates_archive",
     "title": "Archive a Launcher template",
-    "description": "Archive a template identity while retaining previously pinned\nconfiguration versions.",
+    "description": "Archive a template identity while retaining previously pinned\nconfiguration versions. dry_run lists the affected_lanes that keep their\nsettings; archived Lanes are left out.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -14526,7 +14622,7 @@
   {
     "name": "launcher_launches_preview",
     "title": "Preview a launch",
-    "description": "Resolve exact saved inputs and operation counts; preview reserves nothing.\nPin selection.creative_versions with creative_id/creative_version_id pairs.\nDistinct versions of one creative can be selected together.",
+    "description": "Resolve exact saved inputs and operation counts; preview reserves nothing.\nPin selection.creative_versions with creative_id/creative_version_id pairs.\nDistinct versions of one creative can be selected together.\nlanguage_delivery is the mode used (separate, or multilingual = one ad per\nvariation with all languages, DLO) and default_language the chosen DLO\ndefault (null: each creative's own); in multilingual mode a video or carousel\nvariation with several languages is blocked and submit is refused until the\nsettings change.\nIn ads, source.copy_sources names per language and field where the copy\ncame from: shared (Launch copy), variation, creative, rule:<id>:<revision>\n(its tags in source.copy_rules) or destination_default (CTA only). Each\nexclusion has reason_text in plain words: \"no German file\", \"no copy\",\n\"already sent\", \"blocked: multilingual video\" (null when only reason applies).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -15747,7 +15843,22 @@
                           "type": "null"
                         }
                       ],
-                      "default": null
+                      "default": null,
+                      "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                    },
+                    "default_language": {
+                      "anyOf": [
+                        {
+                          "maxLength": 35,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                     },
                     "max_ads_per_set": {
                       "anyOf": [
@@ -17266,7 +17377,22 @@
                           "type": "null"
                         }
                       ],
-                      "default": null
+                      "default": null,
+                      "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                    },
+                    "default_language": {
+                      "anyOf": [
+                        {
+                          "maxLength": 35,
+                          "minLength": 2,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                     },
                     "max_ads_per_set": {
                       "anyOf": [
@@ -17498,7 +17624,7 @@
   {
     "name": "launcher_launches_list",
     "title": "List launches",
-    "description": "List newest launches first within the current workspace and account grants.\n\nPass next_cursor as after_id for the next page. Keep the account.",
+    "description": "List newest launches first within the current workspace and account grants.\n\nPass next_cursor as after_id for the next page. Keep the account.\nWith lane_id each run also has lane_run, the Lane history row: triggered_at\nand timezone, candidates, result (sent, partly_sent, failed, pending,\nskipped, no_new_combinations), candidates_text (\"EN ready; FR has no\nprimary text\"), result_text, objects_text (Meta campaign / set / ad IDs or\nthe provider reason) and items (per ad or skipped combination: state,\nreason_text, campaign_id, adset_id, ad_id, error).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -19069,7 +19195,22 @@
                               "type": "null"
                             }
                           ],
-                          "default": null
+                          "default": null,
+                          "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                        },
+                        "default_language": {
+                          "anyOf": [
+                            {
+                              "maxLength": 35,
+                              "minLength": 2,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                         },
                         "max_ads_per_set": {
                           "anyOf": [
@@ -21141,7 +21282,22 @@
                               "type": "null"
                             }
                           ],
-                          "default": null
+                          "default": null,
+                          "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                        },
+                        "default_language": {
+                          "anyOf": [
+                            {
+                              "maxLength": 35,
+                              "minLength": 2,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
                         },
                         "max_ads_per_set": {
                           "anyOf": [

@@ -28,6 +28,10 @@ With **Make creatives from these files** selected, the **Add** button, which sho
 - If a Creative with that Custom ID already exists, the group shows **Joins** and its number. The files are added to that Creative as new variations, languages or files. Its name, tags, copy and call to action stay as they are. Running the same upload again changes nothing.
 - Select **Keep separate** on a joining group to make a new Creative without the Custom ID instead.
 - A file already in Media is skipped and does not count toward the group.
+- A file that fits no pattern becomes a Creative with one variation labelled **V1**, named after the file, with no copy.
+- Files with a carousel card number, such as `C01` and `C02`, make a carousel. Card 1 is the first card. The group line reads, for example, **1 variation · 2 cards · 6 files**. A card file without a language serves every language. All files of a carousel need a card number; a group with and without card numbers is not saved (code `card_mixed`).
+- One variation holds one file for each language, aspect ratio and card. 1080 × 1350 and 1440 × 1800 are the same place, because both are 4:5. When two files of one upload are for the same place, the first one is kept and the others stay in Media; the review names both files, and the rest of the Creative still saves (code `slot_taken`).
+- When a pattern reads a name without its last parts (**The last parts can be missing**), the file row warns which parts were missing. Check that the name was read correctly.
 
 One variation cannot hold both images and videos. The review then shows the conflict **V1 has images and videos** (code `variation_mixed_kind`). Superlaunch saves nothing for that group until you move the files into separate variations.
 
