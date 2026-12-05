@@ -1,32 +1,54 @@
 ---
 title: "Create launch templates"
-description: "Set grouping, budgets, targeting and delivery for future Launches."
+description: "Save identity, campaign, budget, ad set and naming values as a preset for launches and Lanes."
 ---
 
-Select a campaign objective, choose who owns the budget, and set delivery and audience settings. Select a Destination when you prepare the Launch. A template's objective and the Destination must fit.
+A template is a preset of launch values. When a launch or Lane uses a template, Superlaunch copies the values into it. You can change any value for that launch or Lane only. A later edit of the template does not change a launch or Lane that already exists.
+
+A template has no versions. Each save changes the template and adds one entry to its **History**.
+
+## Works with
+
+In **Works with**, choose the Destination kinds that the template launches to: website, web funnel, web2app, app store or deep link. A launch or Lane refuses a Destination of another kind.
+
+The [Destination](/launcher/destinations) gives the click URL or the app, the pixel or app event, and the ad set destination type. The template has no fields for them.
+
+## Identity
+
+In **Identity**, choose the Facebook Page and, if you want, the Instagram account. The ads run as this Page and account. Every launch and Lane copies the identity with the other template values.
+
+You cannot restore an archived template that has no Page. Choose a Page first.
 
 ## Group ads and set a budget
 
-Choose the number of ads per ad set. With ten eligible ads and a cap of three per set, the plan needs four sets if the last partial set is allowed. Check the actual plan after exclusions and batch limits.
+Choose the number of ads per ad set. With ten eligible ads and a maximum of three per set, the plan needs four sets if the last set can have fewer ads. Check the actual plan after the left-out items and the batch limits.
 
-For campaign budgets, review the amount once per campaign. For ad set budgets, review each planned ad set. Keep the currency and period with the amount. A lifetime budget requires an end time. The launch trigger starts work in Superlaunch. Delivery dates control when created ads can run on Meta.
+Set the budget **Level** to campaign or ad set. For a campaign budget, check the amount once per campaign. For an ad set budget, check each planned ad set. Keep the currency and period with the amount. A lifetime budget needs an end time. The launch time starts the work in Superlaunch. The delivery dates control when the created ads can run in Meta.
+
+To split campaigns or ad sets by a tag group, choose the tag group, for example the **Concept** group.
 
 ## Choose how campaigns start
 
-Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Paused** selected. A Lane always uses the template's setting. A Launch uses it unless you choose another status in **Schedule**. Agents should ask you for this setting before they save a template.
+Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Paused**. A launch or Lane can change this value in its own copy of the template values. Agents ask you for this value before they save a template.
 
 ## Formats and media types
 
-A template lists the Creative formats it launches (single, carousel or flexible) and the media types (image, video). Templates made in the app allow single Creatives with images and videos. Through MCP, set `creative_policy.allowed_formats` and `creative_policy.allowed_media_types`. The review leaves out a Creative or variation that the template does not allow and says why. A Launch or Lane can narrow the choice further but cannot add a format the template refuses. A ThruPlay goal needs a single video, and flexible Creatives need an objective that supports them.
+A template lists the Creative formats that it launches (single, carousel or flexible) and the media types (image, video). Templates made in the app allow single Creatives with images and videos. Through MCP, set `creative_policy.allowed_formats` and `creative_policy.allowed_media_types`. The review leaves out a Creative or variation that the template does not allow and says why. A launch or Lane can narrow the choice but cannot add a format that the template refuses. A ThruPlay goal needs a single video, and flexible Creatives need an objective that supports them.
 
 ## Languages and tracking
 
-Set how ads send languages: **Separate** makes one ad per language, **DLO** makes one ad with all languages. A Launch or Lane can choose the other way. See [copy and languages](/launcher/copy).
+Set how ads send languages: **Separate** makes one ad per language, **DLO** makes one ad with all languages. A launch or Lane can change this in its own copy of the template values. See [copy and languages](/launcher/copy).
 
-In **Tracking**, the ad set's pixel is shown first. Add up to 25 **Extra pixels**, digits only and each once. Every ad of the template also reports to these pixels.
+The pixel comes from the Destination. In **Tracking**, add up to 25 **Extra pixels**, digits only and each one time. Every ad of the template also reports to these pixels.
 
-## Apply settings
+## Save, history and use
 
-Choose the template during [Launch setup](/launcher/launch) or [Lane setup](/launcher/schedules). Review the grouping and resulting budget before confirming. When a template changes, inspect the revised settings before you adopt them for a Lane. Each accepted Launch retains its own settings.
+When you save, Superlaunch checks that nobody else saved the template after you opened it. If somebody did, it shows: "Someone saved this template. Reload to see their changes." Reload, then do your change again.
+
+**History** shows each save, newest first: who saved it (a person or an agent), when, and what changed. For text, it shows the old value and the new value.
+
+**Used in** shows how many launches and Lanes copied this template. Archive a template that you do not use. Launches and Lanes keep their copies of its values. Before you archive it, Superlaunch lists the Lanes that were made from it.
+
+Through MCP, read the template with `launcher_templates_get`. Send its `lock_version` as `expected_version` to `launcher_templates_update` with the whole template. Read the changes with `launcher_templates_history`.
 
 Use the [Destination guide](/launcher/destinations) for links, app IDs and tracking. Use [Naming](/launcher/naming) for the names of planned campaign objects.

@@ -1,14 +1,84 @@
 ---
-title: "Prepare a Launch"
-description: "Review the selected ads, planned hierarchy, budget and trigger before you submit."
+title: "Start a launch"
+description: "Choose Creatives, settings and a time, then follow the launch to its result in Meta."
 ---
 
-Choose the workspace and ad account. Use Quick for a small selection. Use Bulk to review a larger batch. You can start with saved Creatives or with media files.
+Choose the workspace and the ad account. Use **Quick** for a small selection. Use **Bulk** for a larger batch. A launch makes new campaigns, ad sets and ads. It does not add ads to an existing ad set.
 
-1. Select the source and its files or Creatives. For media, review the proposed variation and language groups. Correct the file assignments and fill missing copy.
-2. Choose a template, the Destination and the publishing identity. Check the Facebook Page and any Instagram identity.
-3. Set the trigger. For a scheduled Launch, check the date, local time and time zone. Use a [Lane](/launcher/schedules) to select fresh inputs on a recurring basis.
-4. Review the campaign, ad set and ad hierarchy. Check excluded items, their reasons, the budget owner, amounts and delivery status. Activation can start spend.
-5. Confirm the plan. If inputs change after preview, refresh it and review the changes before confirming again.
+## Prepare the launch
 
-The accepted Launch records its inputs and settings. Open its [results](/launcher/recovery) to see which objects Meta created. A planned ad can still fail when Meta validates it.
+1. **Creatives**. Choose **Saved creatives** or **Create from media**. For media, check the proposed variation and language groups. Correct the file assignments and fill missing copy. When the launch starts, Superlaunch saves these groups in the library as Creatives.
+2. **Copy**. Choose where the ad copy comes from. See [copy and languages](/launcher/copy).
+3. **Settings**. Choose **Start from template** or **Custom settings**.
+   - With **Start from template**, choose a template and select **Use template**. Its values fill the form. You can change any value for this launch only. The template does not change.
+   - With **Custom settings**, there is no template. You fill in every value.
+4. **Destinations**. In **Settings**, choose one or more saved Destinations. Superlaunch copies their values into the launch, and you can edit the copy. The kind of each Destination must be in the template's **Works with** list.
+5. **Schedule**. Choose **Now**, or **On a date** with the date, time and time zone.
+6. **Review**. Check the campaigns, ad sets, ads and budget. **Left out** lists each item that will not launch, with the reason. If your values are not the same as the template, the review shows **Changed from template** with each change. It does the same for each Destination. The review compares with the template as it is now.
+7. Select **Confirm launch**.
+
+The template values include the Facebook Page, the Instagram account and **Create campaigns as** (**Active** or **Paused**). Check them in **Settings**. Active ads can spend after Meta approves them.
+
+## Save as template
+
+On a launch with custom settings or changed values, select **Save as template** in **Settings** and enter a new name. Superlaunch saves the current values as a new template. The launch then uses the new template, so **Changed from template** is empty.
+
+## When the plan is made
+
+The review is only a preview. Superlaunch does not keep the preview and does not reserve anything.
+
+Superlaunch makes the plan when the launch starts: now, or at the scheduled time. It uses the Creatives, media files and settings as they are at that time. It also checks the account limits and the budget at that time. If the plan has no ad, the launch ends **Failed** with the code `nothing_to_launch`, and the message says what was left out.
+
+A manual launch can use any Creative again, also a Creative that an earlier launch used.
+
+## Launch statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Scheduled** | The launch waits for its time |
+| **Running** | Superlaunch makes the plan and creates the objects in Meta |
+| **Completed** | Meta confirmed every object |
+| **Failed** | A step failed and the clean-up deleted what the launch made, or the clean-up could not delete all of it |
+| **Cancelled** | You cancelled or stopped the launch |
+
+## Change a scheduled launch
+
+Open the scheduled launch. You can:
+
+- Select **Change time** and set a new date, time and time zone in the future.
+- Select **Run now** to start the launch at once.
+- Select **Cancel launch**. The launch does not run, and nothing is made in Meta.
+
+To stop a running launch, select **Stop launch**. The launch makes no more writes. It deletes the campaigns, ad sets and ads that it made so far, and ends **Cancelled**. The finish time shows when the clean-up ends. If the clean-up cannot delete all objects, the launch ends **Failed**. You cannot cancel a completed launch.
+
+## The launch page
+
+The launch page shows:
+
+- The status, and the error message in plain words when the launch failed.
+- The template that the values came from, or **Custom settings**.
+- **Changed from template** and the changes for each Destination. The launch page compares with the template values at the time you confirmed the launch, so a later template edit does not show here.
+- **Created in Meta**: the campaigns, then their ad sets, then their ads. The counts come first. Each object shows its Meta ID and a link to Ads Manager. Names and status come from the last Meta sync.
+- A link to the launch entry in **Activity**.
+
+Select **Copy settings** to open a new launch form with the settings of this launch. Superlaunch does not link the two launches. A failed launch stays failed. See [Failed launches](/launcher/recovery).
+
+## The Activity entry
+
+Each launch has one entry in **Activity**. Superlaunch writes it when you confirm the launch. The entry shows:
+
+- The launch name and who started it: a person, an agent, or a Lane with its name.
+- The status, the start time and the finish time.
+- For a failed launch, the error message. It also says that the clean-up deleted the objects, or it lists the objects that are still in Meta, with links.
+- For a completed launch, the counts first, for example **1 campaign · 2 ad sets · 10 ads**. Expand the list to see each campaign, ad set and ad with its Meta ID and a link to Ads Manager.
+
+Each Meta write is a child entry of the launch entry. The entry links to the launch page, and the launch page links back to the entry.
+
+## Through MCP
+
+1. Preview with `launcher_launches_preview`. Nothing is stored.
+2. Submit with `launcher_launches_submit`. Send a `template_id` with the template values, or `null` and your own values. The same `request_key` with the same request returns the same launch. With another request, the call is refused.
+3. Read the launch with `launcher_launches_get` until it is completed, failed or cancelled.
+4. Read the created objects with `launcher_launches_objects`.
+
+For a scheduled launch, use `launcher_launches_change_status` with a new `scheduled_at` or with `run_now`. Use `launcher_launches_cancel` to cancel or stop a launch.

@@ -9,14 +9,14 @@ Resolve IDs from Superlaunch before creating or changing an object. A name helps
 | --- | --- | --- |
 | `ad_account_id` | Superlaunch account UUID | `ad_accounts_list` |
 | `brand_id` | Superlaunch brand UUID | `brands_list` |
-| Provider campaign, ad-set, or ad ID | Object in Meta | `assets_list`, `launcher_targets_list`, or a creation result |
+| Provider campaign, ad-set, or ad ID | Object in Meta | `assets_list`, `launcher_launches_objects`, or a creation result |
 | Launcher creative ID | Saved Creative in the workspace library | `launcher_creatives_list` |
 | Creative number and Custom ID | The `#1042` number Superlaunch gives a Creative, and the optional Custom ID such as `CR101`. Neither replaces the Creative ID in tool calls | `launcher_creatives_list` with a search, or `launcher_creatives_get` |
 | Variation ID | One variation within a Creative; keep it when you edit | `launcher_creatives_get` |
 | Copy library entry ID | One saved copy in the Copy library | `launcher_copy_library_list` |
-| Destination ID and revision | Click target and tracking settings | `launcher_destinations_get` |
+| Destination ID | Click target and tracking settings | `launcher_destinations_get` |
 | Lane ID | Repeated selection and launch policy | `launcher_lanes_list` |
-| Template version ID | Exact saved launch settings | `launcher_templates_get` |
+| Template ID | Saved launch settings that a launch or Lane copies | `launcher_templates_get` |
 | Run or activity ID | Submitted work or its audit record | Submission result or activity list |
 
 A Launcher creative ID and a Meta creative ID refer to different objects. Keep the names and IDs together while planning a launch.
@@ -25,7 +25,7 @@ A Launcher creative ID and a Meta creative ID refer to different objects. Keep t
 
 Read an object before editing it. Tools that accept `expected_version` or `expected_lock_version` require the current value from a read. If another person edits it first, refresh the object and review the change before trying again.
 
-A Launch saves its settings and the `lock_version` of each Creative it uses. A Creative saved after the review needs a new review. Open a Launch result to inspect the ad and its parent objects; Meta keeps the content of ads that already run.
+Templates, Destinations, Lanes and Creatives have no versions. Each one has a `lock_version` that goes up with each save. A launch keeps its own copy of the settings. It makes its plan when it starts, from the Creatives as they are then. Meta keeps the content of ads that already run.
 
 ## Request IDs and keys
 

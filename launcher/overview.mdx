@@ -1,21 +1,33 @@
 ---
 title: "Launcher overview"
-description: "Prepare ads, choose when to launch them, and trace the result in your workspace."
+description: "Turn Creatives or media files into new Meta campaigns, now, at a set time, or again with a Lane."
 ---
 
-Use a Launch for a single batch. Use a Lane when you want Superlaunch to select new work over time. Both use the same templates, destination settings and creative library.
+The Launcher makes new campaigns. You give it Creatives or media files, template values and Destination values. It makes new campaigns, ad sets and ads in one ad account, now or at a time that you set. It does not add ads to an existing ad set.
 
-| Object | What you save |
+Use a launch for one batch. Use a Lane to launch new content again and again, on a schedule or when you select **Run now**.
+
+| Object | What it holds |
 | --- | --- |
 | Media file | An uploaded or imported image or video |
 | Creative | One ad idea with copy for each language and one or more image or video variations, each with its own files, tags and optional copy |
-| Destination | A website, store listing or deep link, with tracking settings |
-| Template | Campaign, ad set, budget and delivery settings |
-| Lane | A source filter, trigger and policy for future batches |
-| Launch | One account's reviewed settings, selected inputs and execution results |
+| Template | A preset: identity, campaign, budget, ad set, targeting, naming and structure values |
+| Destination | A preset: where the ad sends people, and its tracking IDs |
+| Launch | Its own copy of the template and Destination values, the source, the time, and the result in Meta |
+| Lane | Its own copy of the values, a source, a trigger, a **Content** choice and a batch size |
 
-The library belongs to the workspace. Each Launch targets one ad account. An agent acts with the permissions of the user who authorized it.
+## Presets and copies
 
-For a website campaign, [add media](/launcher/media), [review the Creative](/launcher/creatives), select a [Destination](/launcher/destinations) and [submit a Launch](/launcher/launch). For repeated app campaigns, save a store Destination, check the app ID and platform, then configure a [Lane](/launcher/schedules).
+A template and a Destination are presets. When you choose one, Superlaunch copies its values into the launch or Lane. You can change any value for that launch or Lane only. A later edit of the template or Destination does not change a launch or Lane that already exists. To take the new values into a Lane, use **Update from template** or **Update from Destination**.
 
-Preview shows the planned work and budget. After execution, check the [created objects](/launcher/recovery) and the workspace Activity record. Billing records eligible confirmed provider changes.
+## All or nothing
+
+A launch makes everything or nothing. It makes all objects paused. It sets the status that you chose only after Meta confirms every object. If one step fails, Superlaunch deletes all that the launch made in Meta, and the launch ends **Failed**. See [Failed launches](/launcher/recovery).
+
+## Where to start
+
+For a website campaign, [add media](/launcher/media), [check the Creative](/launcher/creatives), save a [Destination](/launcher/destinations) and a [template](/launcher/templates), then [start a launch](/launcher/launch). To launch new content every week, set up a [Lane](/launcher/schedules).
+
+Each launch and each Lane run has an entry in **Activity**. The launch entry lists the campaigns, ad sets and ads that it made, with a link to each one in Ads Manager.
+
+The library belongs to the workspace. Each launch and each Lane uses one ad account. An agent acts with the permissions of the user who connected it. Billing records each write that Meta confirms.

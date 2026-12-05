@@ -15,8 +15,8 @@ Use the symptom below to choose the next check.
 | Version conflict | Read the current object and review changes before retrying |
 | Changed inputs rejected for a request key | Use a new key for a changed intended operation |
 | Only part of a report returned | Follow `next_cursor` with unchanged filters |
-| Launch accepted but no objects yet | Read launch and operation status; execution is asynchronous |
-| A `launcher_schedules_*` or `launcher_collections_*` tool is missing | These tools were removed. Use a [Lane](/launcher/schedules) (`launcher_lanes_*` tools) for repeated launches, and Creative or Lane filters to select Creatives |
+| Launch accepted but no objects yet | Read the launch status; a launch runs in the background |
+| A Launcher tool that you used before is missing | Some Launcher tools were removed. Call `launcher_discover` and check the [tool reference](/mcp/tools). Use a [Lane](/launcher/schedules) (`launcher_lanes_*` tools) for repeated launches |
 
 ## Authorization loop
 
@@ -30,7 +30,7 @@ Use the tool's current input schema. A tool with a `payload` parameter needs its
 
 For insight queries, check the metric, report specification, grain, conversion event, and attribution window with `insights_capabilities`.
 
-For Launcher, use discovery and fresh reads for exact media, Creative, template, Destination and target references. Follow the returned recovery hints.
+For Launcher, use discovery and fresh reads for exact media, Creative, template and Destination references. Read the error message of a failed launch.
 
 ## Timeout after a write
 

@@ -28,7 +28,7 @@ Read the rule back and run its current version in dry-run mode. Review decisions
 
 Call `launcher_discover`, choose an account, and inspect saved creatives and templates. [Upload or import media](/launcher/media) if you need new files.
 
-Select Creatives or media files and review the resulting ads, Destination and budget. Inspect any existing target. Preview the Launch, then confirm using the reviewed digest and one stable request key. Read the launch results and operation records for partial or uncertain writes.
+Select Creatives or media files, a template and a Destination, and review the resulting ads and budget. Preview the launch with `launcher_launches_preview`, then submit it with one stable request key. Superlaunch makes the plan when the launch starts. Read the launch with `launcher_launches_get` and its Meta objects with `launcher_launches_objects`.
 
 ## Create Meta objects directly
 
@@ -45,8 +45,6 @@ Create a campaign, then an ad set, then an ad with the required parent IDs. Revi
 Use `campaigns_duplicate`, `adsets_duplicate`, or `ads_duplicate` to copy an existing Meta setup. Copies stay in the source account. An ad-set copy can target an existing campaign through `destination_campaign_id`; omit it to keep the source campaign. Ad-set copies stay paused. An ad copy can target an existing ad set when you supply its campaign and ad-set IDs together. Ad copies default to paused; an active copy requires an explicit status choice.
 
 To use a setup in a different account, prepare a new launch with that account's assets and compatible template settings. Check its currency, Pages, pixels, audiences, and permissions before submitting.
-
-For successful Launcher tests, choose **Promote successful tests** and select the source ads. See [Prepare and submit a launch](/launcher/launch).
 
 ## Update existing Meta objects
 

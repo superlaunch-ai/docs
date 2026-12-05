@@ -104,7 +104,7 @@
   {
     "tool": "launcher_launches_get",
     "title": "Poll an accepted launch",
-    "note": "Use the account and launch IDs from the submission. Inspect launcher_run_operations for individual provider outcomes.",
+    "note": "Use the account and launch IDs from the submission. Use launcher_launches_objects to list the Meta objects it made.",
     "args": {
       "ad_account_id": "00000000-0000-4000-8000-000000000001",
       "launch_id": "00000000-0000-4000-8000-000000000004"

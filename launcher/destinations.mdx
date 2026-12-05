@@ -1,10 +1,29 @@
 ---
 title: "Set a Destination"
-description: "Set click targets and tracking for website and app ads."
+description: "Save where an ad sends people and its tracking IDs, as a preset for launches and Lanes."
 ---
 
-For a website, enter the landing URL. Put UTM parameters in the URL tags field. If you select a dataset, also select its conversion event.
+A Destination is a preset. It holds where an ad sends people and its tracking IDs. When a launch or Lane uses a Destination, Superlaunch copies its values into it. A later edit of the Destination does not change a launch or Lane that already exists.
 
-For an app, select iOS or Android, enter the Meta app ID and the correct store listing. For a deep link, also enter the app link. Check the store URL and the app platform together.
+## Kinds
 
-Save the Destination, then select it when you set up a Launch or Lane. Check the selected revision before accepting an edit. A past Launch retains the destination settings it used.
+A Destination is a website, a web funnel, web2app, an app store listing or a deep link. A template launches only to the kinds in its **Works with** list.
+
+- For a website, enter the landing URL. Put UTM parameters in the URL tags field. If you select a dataset, also select its conversion event.
+- For an app, select iOS or Android, and enter the Meta app ID and the correct store listing. For a deep link, also enter the app link. Check the store URL and the app platform together.
+
+Superlaunch makes the ad set promoted object and destination type from the Destination values when the launch starts.
+
+## Use a Destination
+
+Choose one or more Destinations in **Settings** of a launch or Lane. You can edit the copied values for that launch or Lane only. On a Lane, use **Update from Destination** to take the current values of the Destination.
+
+## Save, history and use
+
+When you save, Superlaunch checks that nobody else saved the Destination after you opened it. If somebody did, your save is refused. Reload, then do your change again.
+
+**History** shows each save, newest first: who saved it (a person or an agent), when, and what changed, with the old and the new value.
+
+**Used in** shows how many launches and Lanes copied this Destination. Archive a Destination that you do not use. Launches and Lanes keep their copies of its values. Before you archive it, Superlaunch lists the Lanes that were made with it.
+
+Through MCP, read the Destination with `launcher_destinations_get`. Send its `lock_version` as `expected_version` to `launcher_destinations_update` with the whole Destination. Read the changes with `launcher_destinations_history`.

@@ -23,7 +23,7 @@ Superlaunch is for performance marketers, agencies, in-house user acquisition te
 | Turn a batch of images and videos into ads | [Upload media](https://docs.superlaunch.pro/launcher/media), then [prepare a launch](https://docs.superlaunch.pro/launcher/launch) |
 | Reuse campaign settings and launch new creatives over time | [Templates](https://docs.superlaunch.pro/launcher/templates) and [Lanes](https://docs.superlaunch.pro/launcher/schedules) |
 | Pause ads or adjust budgets when conditions match | [Create and run rules](https://docs.superlaunch.pro/guides/rules) |
-| Promote successful tests or duplicate a setup | [Launch types](https://docs.superlaunch.pro/launcher/launch) and [MCP workflows](https://docs.superlaunch.pro/mcp/workflows) |
+| Duplicate an existing campaign, ad set or ad | [MCP workflows](https://docs.superlaunch.pro/mcp/workflows) |
 | Save brand guidance and account notes | [Brand kits](https://docs.superlaunch.pro/guides/brands) and [Memory](https://docs.superlaunch.pro/guides/memory) |
 | Limit budget changes or protect campaigns | [Set Guardrails](https://docs.superlaunch.pro/guides/guardrails) |
 | Control access and review changes | [Team permissions](https://docs.superlaunch.pro/workspace/permissions) and [Activity](https://docs.superlaunch.pro/guides/activity) |
@@ -62,11 +62,11 @@ Set maximum budgets, single or cumulative increase limits, and minimum intervals
 
 - Upload images and videos to the shared workspace library, or import files selected through Google Drive.
 - Save Creatives with image or video variations, variation tags, per-language copy and files for several sizes. Review the chosen content before accepting a Launch.
-- Save templates for campaign structure, budgets, delivery, and the Creative formats and media types they launch. Select a Destination and a publishing identity in Launch or Lane setup.
-- Test new creatives, promote successful tests, or refresh an existing ad set. Launch now or at one set time, or use a Lane for repeated launches, and choose the intended provider delivery status.
-- Preview counts and budget exposure before submission. Inspect launch and operation results, retry eligible failures, or submit corrected replacement content with a new request key.
+- Save templates for identity, campaign structure, budgets, delivery, and the Creative formats and media types they launch. Save Destinations for click targets and tracking. A launch or Lane copies their values.
+- Launch new campaigns now or at one set time, or use a Lane to launch new content on a schedule or on demand. Choose whether campaigns start active or paused.
+- Preview counts and budget before you submit. A launch makes everything or nothing: if a step fails, Superlaunch deletes what it made in Meta. Use **Copy settings** to start a new launch with the same settings.
 
-Call `launcher_discover`, `launcher_capabilities`, and `launcher_languages_list`. Resolve provider assets and existing targets with the Launcher read tools. `launcher_source_details_get` reads normalized source settings and pages of ads. `launcher_template_versions_get` reads exact retained template settings. See [Launcher](https://docs.superlaunch.pro/launcher/overview).
+Call `launcher_discover`, `launcher_capabilities`, and `launcher_languages_list`. Find Pages and Instagram accounts with `launcher_assets_list`. `launcher_launches_objects` lists the campaigns, ad sets and ads that a launch made. See [Launcher](https://docs.superlaunch.pro/launcher/overview).
 
 A Creative's format is single, carousel or flexible, and each of its variations holds images or videos. Creatives have copy in several languages. A Launch sends languages as separate ads or as one ad with all languages. Check the specific account, objective, source assets, and preview result before choosing a format. A schema field alone does not prove live provider eligibility.
 
@@ -147,7 +147,7 @@ Start with [Analyze performance](https://docs.superlaunch.pro/guides/insights).
 
 Keep images, videos, and approved copy in a shared library. Use Launcher templates to reuse campaign settings, then select the creatives for a batch, launch it now or at a set time, or let a Lane launch new creatives over time. Your team can reuse the same approved content across launches.
 
-For example, prepare several new creatives for an existing ad set, preview the planned changes, and launch them together. See [Prepare and submit a launch](https://docs.superlaunch.pro/launcher/launch).
+For example, choose several new creatives and a template, preview the planned campaigns, and launch them together. See [Start a launch](https://docs.superlaunch.pro/launcher/launch).
 
 ## Automate routine checks
 
@@ -181,14 +181,14 @@ Resolve IDs from Superlaunch before creating or changing an object. A name helps
 | --- | --- | --- |
 | `ad_account_id` | Superlaunch account UUID | `ad_accounts_list` |
 | `brand_id` | Superlaunch brand UUID | `brands_list` |
-| Provider campaign, ad-set, or ad ID | Object in Meta | `assets_list`, `launcher_targets_list`, or a creation result |
+| Provider campaign, ad-set, or ad ID | Object in Meta | `assets_list`, `launcher_launches_objects`, or a creation result |
 | Launcher creative ID | Saved Creative in the workspace library | `launcher_creatives_list` |
 | Creative number and Custom ID | The `#1042` number Superlaunch gives a Creative, and the optional Custom ID such as `CR101`. Neither replaces the Creative ID in tool calls | `launcher_creatives_list` with a search, or `launcher_creatives_get` |
 | Variation ID | One variation within a Creative; keep it when you edit | `launcher_creatives_get` |
 | Copy library entry ID | One saved copy in the Copy library | `launcher_copy_library_list` |
-| Destination ID and revision | Click target and tracking settings | `launcher_destinations_get` |
+| Destination ID | Click target and tracking settings | `launcher_destinations_get` |
 | Lane ID | Repeated selection and launch policy | `launcher_lanes_list` |
-| Template version ID | Exact saved launch settings | `launcher_templates_get` |
+| Template ID | Saved launch settings that a launch or Lane copies | `launcher_templates_get` |
 | Run or activity ID | Submitted work or its audit record | Submission result or activity list |
 
 A Launcher creative ID and a Meta creative ID refer to different objects. Keep the names and IDs together while planning a launch.
@@ -197,7 +197,7 @@ A Launcher creative ID and a Meta creative ID refer to different objects. Keep t
 
 Read an object before editing it. Tools that accept `expected_version` or `expected_lock_version` require the current value from a read. If another person edits it first, refresh the object and review the change before trying again.
 
-A Launch saves its settings and the `lock_version` of each Creative it uses. A Creative saved after the review needs a new review. Open a Launch result to inspect the ad and its parent objects; Meta keeps the content of ads that already run.
+Templates, Destinations, Lanes and Creatives have no versions. Each one has a `lock_version` that goes up with each save. A launch keeps its own copy of the settings. It makes its plan when it starts, from the Creatives as they are then. Meta keeps the content of ads that already run.
 
 ## Request IDs and keys
 
@@ -566,7 +566,7 @@ The `rule_activity_*` tools return rule-specific activity. They do not replace t
 4. Check related run or action records.
 5. Resolve authorization or input errors before retrying.
 
-After a timeout, read the result before submitting another provider write. For a Launcher batch, inspect [operation-level results](https://docs.superlaunch.pro/launcher/recovery) so that you retry only eligible failed work.
+After a timeout, read the result before submitting another provider write. For a Launcher batch, open the launch entry. It shows the status and the Meta objects. See [Failed launches](https://docs.superlaunch.pro/launcher/recovery).
 
 ## Review a Guardrails decision
 
@@ -1549,24 +1549,36 @@ API errors use a JSON `error` object with `code` and `message`. A missing or inv
 
 Source: https://docs.superlaunch.pro/launcher/overview
 
-Prepare ads, choose when to launch them, and trace the result in your workspace.
+Turn Creatives or media files into new Meta campaigns, now, at a set time, or again with a Lane.
 
-Use a Launch for a single batch. Use a Lane when you want Superlaunch to select new work over time. Both use the same templates, destination settings and creative library.
+The Launcher makes new campaigns. You give it Creatives or media files, template values and Destination values. It makes new campaigns, ad sets and ads in one ad account, now or at a time that you set. It does not add ads to an existing ad set.
 
-| Object | What you save |
+Use a launch for one batch. Use a Lane to launch new content again and again, on a schedule or when you select **Run now**.
+
+| Object | What it holds |
 | --- | --- |
 | Media file | An uploaded or imported image or video |
 | Creative | One ad idea with copy for each language and one or more image or video variations, each with its own files, tags and optional copy |
-| Destination | A website, store listing or deep link, with tracking settings |
-| Template | Campaign, ad set, budget and delivery settings |
-| Lane | A source filter, trigger and policy for future batches |
-| Launch | One account's reviewed settings, selected inputs and execution results |
+| Template | A preset: identity, campaign, budget, ad set, targeting, naming and structure values |
+| Destination | A preset: where the ad sends people, and its tracking IDs |
+| Launch | Its own copy of the template and Destination values, the source, the time, and the result in Meta |
+| Lane | Its own copy of the values, a source, a trigger, a **Content** choice and a batch size |
 
-The library belongs to the workspace. Each Launch targets one ad account. An agent acts with the permissions of the user who authorized it.
+## Presets and copies
 
-For a website campaign, [add media](https://docs.superlaunch.pro/launcher/media), [review the Creative](https://docs.superlaunch.pro/launcher/creatives), select a [Destination](https://docs.superlaunch.pro/launcher/destinations) and [submit a Launch](https://docs.superlaunch.pro/launcher/launch). For repeated app campaigns, save a store Destination, check the app ID and platform, then configure a [Lane](https://docs.superlaunch.pro/launcher/schedules).
+A template and a Destination are presets. When you choose one, Superlaunch copies its values into the launch or Lane. You can change any value for that launch or Lane only. A later edit of the template or Destination does not change a launch or Lane that already exists. To take the new values into a Lane, use **Update from template** or **Update from Destination**.
 
-Preview shows the planned work and budget. After execution, check the [created objects](https://docs.superlaunch.pro/launcher/recovery) and the workspace Activity record. Billing records eligible confirmed provider changes.
+## All or nothing
+
+A launch makes everything or nothing. It makes all objects paused. It sets the status that you chose only after Meta confirms every object. If one step fails, Superlaunch deletes all that the launch made in Meta, and the launch ends **Failed**. See [Failed launches](https://docs.superlaunch.pro/launcher/recovery).
+
+## Where to start
+
+For a website campaign, [add media](https://docs.superlaunch.pro/launcher/media), [check the Creative](https://docs.superlaunch.pro/launcher/creatives), save a [Destination](https://docs.superlaunch.pro/launcher/destinations) and a [template](https://docs.superlaunch.pro/launcher/templates), then [start a launch](https://docs.superlaunch.pro/launcher/launch). To launch new content every week, set up a [Lane](https://docs.superlaunch.pro/launcher/schedules).
+
+Each launch and each Lane run has an entry in **Activity**. The launch entry lists the campaigns, ad sets and ads that it made, with a link to each one in Ads Manager.
+
+The library belongs to the workspace. Each launch and each Lane uses one ad account. An agent acts with the permissions of the user who connected it. Billing records each write that Meta confirms.
 
 # Upload and import media
 
@@ -1661,7 +1673,7 @@ You can use the same file with different copy in another Creative. Archive a Cre
 
 A Creative has no versions. Each save changes the Creative itself and adds one entry to its **History**: who saved it (a person, an agent, an upload or an import), when, and what changed. For text, the entry shows the old and the new value, for example **Changed headline · v02 · German**.
 
-A Launch uses the Creative as it is when the Launch runs. Its review is approved for that state: if someone saves the Creative after your review, review the Launch again. Ads that already run keep the content Meta has. **Used in ads** lists the Meta ad creatives made from each variation, and whether each came from a Launch, from an ad duplicated in Meta, or from an ad edited in Ads Manager. It shows the newest 500 for each ad account; `truncated` is true when older ones were left out. Results show ads that Superlaunch did not make as **Not from Superlaunch**.
+A Launch uses the Creative as it is when the Launch starts. If someone saves the Creative after your review, the Launch uses the saved state. Any Creative can launch again in a new Launch. Ads that already run keep the content Meta has. **Used in ads** lists the Meta ad creatives made from each variation, and whether each came from a Launch, from an ad duplicated in Meta, or from an ad edited in Ads Manager. It shows the newest 500 for each ad account; `truncated` is true when older ones were left out. Results show ads that Superlaunch did not make as **Not from Superlaunch**.
 
 ## Find a Creative by number or Custom ID
 
@@ -1741,33 +1753,55 @@ Read who changed what with `launcher_creatives_history`. List the Meta ad creati
 
 Source: https://docs.superlaunch.pro/launcher/templates
 
-Set grouping, budgets, targeting and delivery for future Launches.
+Save identity, campaign, budget, ad set and naming values as a preset for launches and Lanes.
 
-Select a campaign objective, choose who owns the budget, and set delivery and audience settings. Select a Destination when you prepare the Launch. A template's objective and the Destination must fit.
+A template is a preset of launch values. When a launch or Lane uses a template, Superlaunch copies the values into it. You can change any value for that launch or Lane only. A later edit of the template does not change a launch or Lane that already exists.
+
+A template has no versions. Each save changes the template and adds one entry to its **History**.
+
+## Works with
+
+In **Works with**, choose the Destination kinds that the template launches to: website, web funnel, web2app, app store or deep link. A launch or Lane refuses a Destination of another kind.
+
+The [Destination](https://docs.superlaunch.pro/launcher/destinations) gives the click URL or the app, the pixel or app event, and the ad set destination type. The template has no fields for them.
+
+## Identity
+
+In **Identity**, choose the Facebook Page and, if you want, the Instagram account. The ads run as this Page and account. Every launch and Lane copies the identity with the other template values.
+
+You cannot restore an archived template that has no Page. Choose a Page first.
 
 ## Group ads and set a budget
 
-Choose the number of ads per ad set. With ten eligible ads and a cap of three per set, the plan needs four sets if the last partial set is allowed. Check the actual plan after exclusions and batch limits.
+Choose the number of ads per ad set. With ten eligible ads and a maximum of three per set, the plan needs four sets if the last set can have fewer ads. Check the actual plan after the left-out items and the batch limits.
 
-For campaign budgets, review the amount once per campaign. For ad set budgets, review each planned ad set. Keep the currency and period with the amount. A lifetime budget requires an end time. The launch trigger starts work in Superlaunch. Delivery dates control when created ads can run on Meta.
+Set the budget **Level** to campaign or ad set. For a campaign budget, check the amount once per campaign. For an ad set budget, check each planned ad set. Keep the currency and period with the amount. A lifetime budget needs an end time. The launch time starts the work in Superlaunch. The delivery dates control when the created ads can run in Meta.
+
+To split campaigns or ad sets by a tag group, choose the tag group, for example the **Concept** group.
 
 ## Choose how campaigns start
 
-Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Paused** selected. A Lane always uses the template's setting. A Launch uses it unless you choose another status in **Schedule**. Agents should ask you for this setting before they save a template.
+Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Paused**. A launch or Lane can change this value in its own copy of the template values. Agents ask you for this value before they save a template.
 
 ## Formats and media types
 
-A template lists the Creative formats it launches (single, carousel or flexible) and the media types (image, video). Templates made in the app allow single Creatives with images and videos. Through MCP, set `creative_policy.allowed_formats` and `creative_policy.allowed_media_types`. The review leaves out a Creative or variation that the template does not allow and says why. A Launch or Lane can narrow the choice further but cannot add a format the template refuses. A ThruPlay goal needs a single video, and flexible Creatives need an objective that supports them.
+A template lists the Creative formats that it launches (single, carousel or flexible) and the media types (image, video). Templates made in the app allow single Creatives with images and videos. Through MCP, set `creative_policy.allowed_formats` and `creative_policy.allowed_media_types`. The review leaves out a Creative or variation that the template does not allow and says why. A launch or Lane can narrow the choice but cannot add a format that the template refuses. A ThruPlay goal needs a single video, and flexible Creatives need an objective that supports them.
 
 ## Languages and tracking
 
-Set how ads send languages: **Separate** makes one ad per language, **DLO** makes one ad with all languages. A Launch or Lane can choose the other way. See [copy and languages](https://docs.superlaunch.pro/launcher/copy).
+Set how ads send languages: **Separate** makes one ad per language, **DLO** makes one ad with all languages. A launch or Lane can change this in its own copy of the template values. See [copy and languages](https://docs.superlaunch.pro/launcher/copy).
 
-In **Tracking**, the ad set's pixel is shown first. Add up to 25 **Extra pixels**, digits only and each once. Every ad of the template also reports to these pixels.
+The pixel comes from the Destination. In **Tracking**, add up to 25 **Extra pixels**, digits only and each one time. Every ad of the template also reports to these pixels.
 
-## Apply settings
+## Save, history and use
 
-Choose the template during [Launch setup](https://docs.superlaunch.pro/launcher/launch) or [Lane setup](https://docs.superlaunch.pro/launcher/schedules). Review the grouping and resulting budget before confirming. When a template changes, inspect the revised settings before you adopt them for a Lane. Each accepted Launch retains its own settings.
+When you save, Superlaunch checks that nobody else saved the template after you opened it. If somebody did, it shows: "Someone saved this template. Reload to see their changes." Reload, then do your change again.
+
+**History** shows each save, newest first: who saved it (a person or an agent), when, and what changed. For text, it shows the old value and the new value.
+
+**Used in** shows how many launches and Lanes copied this template. Archive a template that you do not use. Launches and Lanes keep their copies of its values. Before you archive it, Superlaunch lists the Lanes that were made from it.
+
+Through MCP, read the template with `launcher_templates_get`. Send its `lock_version` as `expected_version` to `launcher_templates_update` with the whole template. Read the changes with `launcher_templates_history`.
 
 Use the [Destination guide](https://docs.superlaunch.pro/launcher/destinations) for links, app IDs and tracking. Use [Naming](https://docs.superlaunch.pro/launcher/naming) for the names of planned campaign objects.
 
@@ -1775,13 +1809,32 @@ Use the [Destination guide](https://docs.superlaunch.pro/launcher/destinations) 
 
 Source: https://docs.superlaunch.pro/launcher/destinations
 
-Set click targets and tracking for website and app ads.
+Save where an ad sends people and its tracking IDs, as a preset for launches and Lanes.
 
-For a website, enter the landing URL. Put UTM parameters in the URL tags field. If you select a dataset, also select its conversion event.
+A Destination is a preset. It holds where an ad sends people and its tracking IDs. When a launch or Lane uses a Destination, Superlaunch copies its values into it. A later edit of the Destination does not change a launch or Lane that already exists.
 
-For an app, select iOS or Android, enter the Meta app ID and the correct store listing. For a deep link, also enter the app link. Check the store URL and the app platform together.
+## Kinds
 
-Save the Destination, then select it when you set up a Launch or Lane. Check the selected revision before accepting an edit. A past Launch retains the destination settings it used.
+A Destination is a website, a web funnel, web2app, an app store listing or a deep link. A template launches only to the kinds in its **Works with** list.
+
+- For a website, enter the landing URL. Put UTM parameters in the URL tags field. If you select a dataset, also select its conversion event.
+- For an app, select iOS or Android, and enter the Meta app ID and the correct store listing. For a deep link, also enter the app link. Check the store URL and the app platform together.
+
+Superlaunch makes the ad set promoted object and destination type from the Destination values when the launch starts.
+
+## Use a Destination
+
+Choose one or more Destinations in **Settings** of a launch or Lane. You can edit the copied values for that launch or Lane only. On a Lane, use **Update from Destination** to take the current values of the Destination.
+
+## Save, history and use
+
+When you save, Superlaunch checks that nobody else saved the Destination after you opened it. If somebody did, your save is refused. Reload, then do your change again.
+
+**History** shows each save, newest first: who saved it (a person or an agent), when, and what changed, with the old and the new value.
+
+**Used in** shows how many launches and Lanes copied this Destination. Archive a Destination that you do not use. Launches and Lanes keep their copies of its values. Before you archive it, Superlaunch lists the Lanes that were made with it.
+
+Through MCP, read the Destination with `launcher_destinations_get`. Send its `lock_version` as `expected_version` to `launcher_destinations_update` with the whole Destination. Read the changes with `launcher_destinations_history`.
 
 # Set copy and languages
 
@@ -1808,7 +1861,7 @@ In the Creative editor, an empty field shows the text it inherits and where it c
 The copy step of a Launch or Lane has three choices:
 
 - **Creative's copy** uses each Creative's copy as described above.
-- **Write for this Lane** sets text for one language or for all languages. Write only the fields you want to replace; an empty field keeps the Creative's text. You can also set one call to action.
+- **Write for this launch** (in a Lane, **Write for this Lane**) sets text for one language or for all languages. Write only the fields you want to replace; an empty field keeps the Creative's text. You can also set one call to action. When the launch makes Creatives from media, this choice is **Write the copy**.
 - **Use from library** links an entry of the [Copy library](https://docs.superlaunch.pro/launcher/copy-library). The Lane shows **Copy: from library** with the entry's name.
 
 A Lane that uses library copy launches the entry's current text from its next launch. Ads that already launched keep their copy. Choose **Make my own copy** to turn the link into the Lane's own text; later edits of the entry then no longer change this Lane. The Lane keeps launching the same copy: the entry's default-language text becomes the Lane's text for all languages, and each other language of the entry keeps its own text.
@@ -1820,7 +1873,7 @@ A Launch or Lane sends languages in one of two ways:
 - **Separate** makes one ad for each language of a variation.
 - **DLO** makes one ad for each variation with all its languages, so Meta shows each person their language.
 
-The template sets the default; a Launch or Lane can choose the other way. In DLO, a video or carousel variation with several languages cannot launch. The review lists it with the reason, and you change the setting before you submit.
+The template values set the way. A Launch or Lane can change it in its own copy of the template values, in **Settings**. In DLO, a video or carousel variation with several languages cannot launch. The review lists it with the reason, and you change the setting before you submit.
 
 # Reuse copy from the library
 
@@ -1898,89 +1951,235 @@ Use shared tag values for selection, structure and the Copy library.
 
 Create a group such as **Concept** and add the values your team uses. Apply values to selected media or Creatives. A group can contain several values.
 
-The **Concept** group holds the concept of each Creative. Launch names with `{concept.name}` or `{concept.code}`, and templates that group by concept read this tag. A Creative with several concept values uses the first in A to Z order. The `{concept}` part of a filename adds the matching concept value to the file and to the Creative made from it.
+The **Concept** group holds the concept of each Creative. Launch names with `{concept.name}` or `{concept.code}`, and templates that split by the **Concept** tag group read this tag. A Creative with several concept values uses the first in A to Z order. The `{concept}` part of a filename adds the matching concept value to the file and to the Creative made from it.
 
 Apply tags to a whole Creative or to one variation of it. A variation has the tags of its Creative plus its own, and a variation tag replaces a Creative tag of the same group. Use tags in Lane filters, in a template structure that splits by tag and to find [Copy library](https://docs.superlaunch.pro/launcher/copy-library) entries. Check the selected records before making a bulk edit. Removing a tag assignment changes how future selections match. A workspace value that is still in use must be detached from its references before you delete it.
 
-# Prepare a Launch
+# Start a launch
 
 Source: https://docs.superlaunch.pro/launcher/launch
 
-Review the selected ads, planned hierarchy, budget and trigger before you submit.
+Choose Creatives, settings and a time, then follow the launch to its result in Meta.
 
-Choose the workspace and ad account. Use Quick for a small selection. Use Bulk to review a larger batch. You can start with saved Creatives or with media files.
+Choose the workspace and the ad account. Use **Quick** for a small selection. Use **Bulk** for a larger batch. A launch makes new campaigns, ad sets and ads. It does not add ads to an existing ad set.
 
-1. Select the source and its files or Creatives. For media, review the proposed variation and language groups. Correct the file assignments and fill missing copy.
-2. Choose a template, the Destination and the publishing identity. Check the Facebook Page and any Instagram identity.
-3. Set the trigger. For a scheduled Launch, check the date, local time and time zone. Use a [Lane](https://docs.superlaunch.pro/launcher/schedules) to select fresh inputs on a recurring basis.
-4. Review the campaign, ad set and ad hierarchy. Check excluded items, their reasons, the budget owner, amounts and delivery status. Activation can start spend.
-5. Confirm the plan. If inputs change after preview, refresh it and review the changes before confirming again.
+## Prepare the launch
 
-The accepted Launch records its inputs and settings. Open its [results](https://docs.superlaunch.pro/launcher/recovery) to see which objects Meta created. A planned ad can still fail when Meta validates it.
+1. **Creatives**. Choose **Saved creatives** or **Create from media**. For media, check the proposed variation and language groups. Correct the file assignments and fill missing copy. When the launch starts, Superlaunch saves these groups in the library as Creatives.
+2. **Copy**. Choose where the ad copy comes from. See [copy and languages](https://docs.superlaunch.pro/launcher/copy).
+3. **Settings**. Choose **Start from template** or **Custom settings**.
+   - With **Start from template**, choose a template and select **Use template**. Its values fill the form. You can change any value for this launch only. The template does not change.
+   - With **Custom settings**, there is no template. You fill in every value.
+4. **Destinations**. In **Settings**, choose one or more saved Destinations. Superlaunch copies their values into the launch, and you can edit the copy. The kind of each Destination must be in the template's **Works with** list.
+5. **Schedule**. Choose **Now**, or **On a date** with the date, time and time zone.
+6. **Review**. Check the campaigns, ad sets, ads and budget. **Left out** lists each item that will not launch, with the reason. If your values are not the same as the template, the review shows **Changed from template** with each change. It does the same for each Destination. The review compares with the template as it is now.
+7. Select **Confirm launch**.
+
+The template values include the Facebook Page, the Instagram account and **Create campaigns as** (**Active** or **Paused**). Check them in **Settings**. Active ads can spend after Meta approves them.
+
+## Save as template
+
+On a launch with custom settings or changed values, select **Save as template** in **Settings** and enter a new name. Superlaunch saves the current values as a new template. The launch then uses the new template, so **Changed from template** is empty.
+
+## When the plan is made
+
+The review is only a preview. Superlaunch does not keep the preview and does not reserve anything.
+
+Superlaunch makes the plan when the launch starts: now, or at the scheduled time. It uses the Creatives, media files and settings as they are at that time. It also checks the account limits and the budget at that time. If the plan has no ad, the launch ends **Failed** with the code `nothing_to_launch`, and the message says what was left out.
+
+A manual launch can use any Creative again, also a Creative that an earlier launch used.
+
+## Launch statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Scheduled** | The launch waits for its time |
+| **Running** | Superlaunch makes the plan and creates the objects in Meta |
+| **Completed** | Meta confirmed every object |
+| **Failed** | A step failed and the clean-up deleted what the launch made, or the clean-up could not delete all of it |
+| **Cancelled** | You cancelled or stopped the launch |
+
+## Change a scheduled launch
+
+Open the scheduled launch. You can:
+
+- Select **Change time** and set a new date, time and time zone in the future.
+- Select **Run now** to start the launch at once.
+- Select **Cancel launch**. The launch does not run, and nothing is made in Meta.
+
+To stop a running launch, select **Stop launch**. The launch makes no more writes. It deletes the campaigns, ad sets and ads that it made so far, and ends **Cancelled**. The finish time shows when the clean-up ends. If the clean-up cannot delete all objects, the launch ends **Failed**. You cannot cancel a completed launch.
+
+## The launch page
+
+The launch page shows:
+
+- The status, and the error message in plain words when the launch failed.
+- The template that the values came from, or **Custom settings**.
+- **Changed from template** and the changes for each Destination. The launch page compares with the template values at the time you confirmed the launch, so a later template edit does not show here.
+- **Created in Meta**: the campaigns, then their ad sets, then their ads. The counts come first. Each object shows its Meta ID and a link to Ads Manager. Names and status come from the last Meta sync.
+- A link to the launch entry in **Activity**.
+
+Select **Copy settings** to open a new launch form with the settings of this launch. Superlaunch does not link the two launches. A failed launch stays failed. See [Failed launches](https://docs.superlaunch.pro/launcher/recovery).
+
+## The Activity entry
+
+Each launch has one entry in **Activity**. Superlaunch writes it when you confirm the launch. The entry shows:
+
+- The launch name and who started it: a person, an agent, or a Lane with its name.
+- The status, the start time and the finish time.
+- For a failed launch, the error message. It also says that the clean-up deleted the objects, or it lists the objects that are still in Meta, with links.
+- For a completed launch, the counts first, for example **1 campaign · 2 ad sets · 10 ads**. Expand the list to see each campaign, ad set and ad with its Meta ID and a link to Ads Manager.
+
+Each Meta write is a child entry of the launch entry. The entry links to the launch page, and the launch page links back to the entry.
+
+## Through MCP
+
+1. Preview with `launcher_launches_preview`. Nothing is stored.
+2. Submit with `launcher_launches_submit`. Send a `template_id` with the template values, or `null` and your own values. The same `request_key` with the same request returns the same launch. With another request, the call is refused.
+3. Read the launch with `launcher_launches_get` until it is completed, failed or cancelled.
+4. Read the created objects with `launcher_launches_objects`.
+
+For a scheduled launch, use `launcher_launches_change_status` with a new `scheduled_at` or with `run_now`. Use `launcher_launches_cancel` to cancel or stop a launch.
 
 # Run a Lane
 
 Source: https://docs.superlaunch.pro/launcher/schedules
 
-Select new work from the library each time a Lane runs.
+Launch new content from the library on a schedule or when you run the Lane.
 
-Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. A new Lane starts with **Creatives**, which picks up new matching Creatives on each run. Choose **Media files** to launch files straight from Media, grouped by the Lane. Existing Lanes keep their saved source.
+A Lane launches new content again and again in one ad account. Each run takes a batch from its source and makes one launch with it. Each Lane launch is a normal launch: it makes everything or nothing. See [Start a launch](https://docs.superlaunch.pro/launcher/launch).
 
-For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, ignoring case, and the same rule applies when the Lane runs. Each variation becomes one ad per language, or one ad with all its languages when the Lane uses DLO. Its aspect ratios go inside each ad. A tag filter matches a Creative when its own tags or the tags of any of its variations match. The Lane then launches only the variations whose combined tags match. The combined tags of a variation are the Creative's tags plus its own, and a variation tag replaces a Creative tag of the same tag group.
+## Settings
 
-The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each launching ad shows where its copy comes from, such as the Lane's copy, the variation's own copy or the Creative's copy. See [copy and languages](https://docs.superlaunch.pro/launcher/copy) for the order and for Lane copy from the [Copy library](https://docs.superlaunch.pro/launcher/copy-library).
+A Lane uses the same **Settings** form as a launch: **Start from template** or **Custom settings**, and one or more Destinations. The Lane keeps its own copy of these values. A later edit of the template or a Destination does not change the Lane. Select **Save as template** to save the Lane's values as a new template.
 
-To launch only some formats, choose them under **Creative formats**: single, carousel or flexible. Under **Media types**, choose image or video to launch only variations of that type. Leave both empty to launch every format and media type the template allows.
+To take the current values of a preset, select **Update from template** or **Update from Destination**. A dialog shows the differences between the Lane and the preset. When you accept, Superlaunch copies the preset values into the Lane and saves the Lane.
+
+## Source and filters
+
+Choose **Creatives** or **Media files** as the source. **Creatives** picks up saved Creatives that match. **Media files** launches files from Media, grouped into ads by the Lane.
+
+For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, and it ignores case. Each variation becomes one ad per language, or one ad with all its languages when the Lane uses DLO. Its aspect ratios go inside each ad. A tag filter matches a Creative when its own tags or the tags of any of its variations match. The Lane then launches only the variations whose combined tags match. The combined tags of a variation are the Creative's tags plus its own. A variation tag replaces a Creative tag of the same tag group.
+
+To launch only some formats, choose them under **Creative formats**: single, carousel or flexible. Under **Media types**, choose image or video to launch only variations of that type. Leave both empty to launch every format and media type that the template allows.
 
 For media, set a name or tag filter, or confirm that all files qualify.
 
-Ads start active or paused as set in the [template](https://docs.superlaunch.pro/launcher/templates). Set the minimum and maximum batch size. A Lane skips what it sent itself: the same Creative, variation, language and Destination. Finished sends of other Launches and Lanes do not stop it. A send that is still in progress, by any Launch or Lane, blocks the same ad for every Lane until it finishes, so one ad is never sent twice at once. Under **Repeats**, choose whether the Lane launches its own ads again and whether it skips files that any earlier Launch used in the same language. The second option compares files, not Creatives: a Creative whose files were never launched in that language still launches. A Lane with media as its source skips a file it already launched in the same language, even after you edit its copy or upload the file again. Review the policy before enabling automatic execution.
+## Content
 
-| Trigger | When the Lane evaluates its source |
+**Content** sets how old the content can be:
+
+| Choice | What the Lane launches |
 | --- | --- |
-| Manual | When an authorized user requests a run |
-| Calendar | At the configured local schedule |
-| Supply | After eligible new supply meets the configured conditions |
+| **Only new content** | Content made after you save the Lane. This is the default |
+| **Content since a date** | Content made on or after the date that you choose |
+| **All matching content** | All content that matches, in portions |
 
-Each eligible batch becomes a Launch with a reference to its Lane. A single scheduled Launch keeps its accepted selection. A Lane evaluates its source again for each trigger. Open the Lane's history to inspect each Launch and its result.
+Only the creation time of the Creative or media file counts. A tag that you add later does not make old content new. The date stays the same when you edit the Lane, unless you change it. The hint shows how many items match and how many go into one launch, for example **128 match · 8 per launch**.
 
-A Lane created by an agent runs on behalf of the user it represents. Each Launch records its Lane and whether it started manually or automatically. Keep the Lane owner's workspace access and account connection active. Pause the Lane to stop future automatic starts. Inspect existing Launches separately.
+## Exclude already launched
 
-# Inspect and recover launches
+**Exclude already launched** is next to the source choice. It is on by default.
+
+- With a Creatives source, the Lane skips Creatives that a launch in this ad account already launched.
+- With a media source, the Lane skips files that a launch in this ad account already launched: the same file in the same language.
+
+Completed launches count. Scheduled and running launches also count, so two launches do not take the same content at the same time. Failed and cancelled launches do not count, so the Lane tries their content again at its next run. Turn the option off to launch the same content again.
+
+## Trigger and batch
+
+Under **When it runs**, choose the trigger:
+
+- **On a schedule** runs the Lane at the days and time that you choose, in the time zone that you choose.
+- **Only when I run it** runs the Lane only when you select **Run now**.
+
+**Run now** also works for a Lane that runs on a schedule.
+
+Under **Batch**, set **Minimum ready** and **Maximum per launch**. A run waits until the minimum number of items is ready. It takes at most the maximum number. With **All matching content**, the Lane works through a large backlog in portions.
+
+The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each ad shows where its copy comes from. See [copy and languages](https://docs.superlaunch.pro/launcher/copy) and the [Copy library](https://docs.superlaunch.pro/launcher/copy-library).
+
+## Runs
+
+Each run selects the batch. When the batch is ready, the run makes one launch with only the selected items. The launch starts at once and has a link to its Lane. Ads start active or paused as the Lane's template values say.
+
+When nothing is ready, the run makes no launch. Its entry says why, for example **Nothing to launch: 0 new Creatives match** or **Minimum 3 ready, 1 found**.
+
+If a Lane launch fails, the clean-up deletes what it made in Meta. The Lane tries the same content again at its next run. See [Failed launches](https://docs.superlaunch.pro/launcher/recovery).
+
+## The Lane page
+
+The summary shows the source, the **Content** choice and **Exclude already launched**. If the Lane's values are not the same as its template or Destinations as they are now, the page shows the differences.
+
+- **Runs** lists each run, newest first: the trigger, the result, the reason when nothing launched, and a link to the launch.
+- **History** lists each save of the Lane: who saved it (a person or an agent), when, and what changed, also inside its settings.
+
+Each run also has an entry in **Activity**. A run that launched links to its launch. The launch entry lists the Meta objects. A failed run shows the launch error and that the clean-up deleted the objects.
+
+## Pause, duplicate or archive
+
+- **Pause** stops the schedule. **Resume** starts it again.
+- **Duplicate** makes a new paused Lane with the same values. The copy has no link to the first Lane, and its **Content** starts at the time of the copy.
+- Archive a Lane to stop all future runs. Its launches stay.
+
+A Lane runs for the user who created it, also when an agent created it. Keep that user's workspace access and account connection active.
+
+## Through MCP
+
+Use `launcher_lanes_create` and `launcher_lanes_update` with the whole Lane, and `launcher_lanes_preview` or `launcher_lanes_queue` to see what the next run would launch. Use `launcher_lanes_run_now` to run it once. Read the runs with `launcher_lanes_runs` and the saves with `launcher_lanes_history`. In the Lane data, `starts_from` is the **Content** choice: leave it out for **Only new content**, send a date for **Content since a date**, or send `null` for **All matching content**. `repeats.skip_launched` is **Exclude already launched**.
+
+# Failed launches
 
 Source: https://docs.superlaunch.pro/launcher/recovery
 
-Understand failed launches, retry them or correct their content.
+See why a launch failed, what the clean-up deleted, and how to start a new launch with the same settings.
 
-A launch is complete or gone. It creates campaigns, ad sets and ads paused, and activates them only after Meta confirmed every one. If a step fails, the launch deletes what it created in Meta and is marked failed.
+A launch makes everything or nothing. It makes campaigns, ad sets and ads paused. It sets the status that you chose only after Meta confirms every object. So a failed launch does not spend.
 
-## Inspect the result
+If one step fails, the launch stops. The clean-up deletes the ads, ad sets and campaigns that the launch made, in reverse order. Then the launch ends **Failed**, and the message names the object and the reason from Meta. Uploaded media and ad creatives stay in the Meta media library.
 
-Open the Launch and inspect its campaign, ad set and ad results. Each planned node has its own identity. A confirmed create records the Meta object ID. Open an ad to trace its Creative, variation, language and files. Check the parent campaign and ad set when you need to find the object in Meta.
+## Why a launch failed
 
-Use **Activity** to inspect the recorded actions. Billing charges each write that Meta confirmed, also when a failed launch later deletes its result. Creation status and delivery are separate.
+The launch page and the Activity entry show the error message in plain words. Each error has a code:
 
-Through MCP, read `launcher_launches_get`, then `launcher_run_operations`. For an ad with many files or copy entries, page through `launcher_launch_results_content` using its node ID. HTTP clients can read the same data from `GET /api/launcher/launch-results/{node_id}/content`. Use the result's available operations and recovery guidance instead of guessing from a status label.
+| Code | Meaning |
+| --- | --- |
+| `meta_refused` | Meta refused a write. The details have the Meta code, subcode and text, and the object |
+| `cleanup_failed` | The clean-up could not delete all objects |
+| `cancelled_by_user` | Somebody cancelled or stopped the launch |
+| `nothing_to_launch` | The plan had no ad. The message says what was left out |
+| `account_limit` | The launch was more than the account limits when it started |
+| `delivery_window_expired` | The delivery window ended before the launch started |
+| `settings_invalid` | The settings were not valid when the launch started, for example because a Copy library entry was removed |
+| `internal_error` | An error in Superlaunch |
 
-## What a failed launch leaves behind
+When Meta limits the rate of requests, the launch waits and sends the same write again. This is not a failure.
 
-- Uploaded files and creatives stay in the Meta media library. A retry uses them again.
-- If Meta never answered a create request, a paused campaign, or a paused ad in your existing ad set, can remain. It cannot spend.
-- If Meta refuses a deletion for a long time, the Launch lists the remaining Meta IDs so you can delete them in Ads Manager.
+## When the clean-up fails
 
-A rate limit is not a failure. The Launch waits and sends the same write again.
+The clean-up can fail, for example when Meta is not available or the connection to Meta expired. Then the launch ends **Failed** with the code `cleanup_failed`. The launch page and the Activity entry list each object that is still in Meta, with its Meta ID and a link to Ads Manager.
 
-## Retry a failed launch
+Select **Try clean-up again** on the launch page or in the Activity entry. Superlaunch tries again to delete the objects that are still in Meta. The launch stays **Failed**. When all objects are deleted, the error message shows the first failure again. You can also delete the objects in Ads Manager.
 
-Open the Launch and choose **Retry launch**. Through MCP, use `launcher_launches_retry` with the current Launch version. The retry keeps the launch's settings, template and Destination and creates everything again. Each ad creative uses the Creative as it is now. If you saved a Creative after the launch started, the launch log records that the retry used the current content. The retry uses the files it already uploaded. If you changed a Creative's variations, languages or files, the retry is refused. Start a new Launch for that Creative.
+Through MCP, use `launcher_launches_cleanup` with the launch's `lock_version` as `expected_version`.
 
-## Correct the content
+## Start a new launch
 
-To fix rejected copy or a CTA, save the corrected Creative and retry the failed Launch. To change files, variations or languages, save the Creative and start a new Launch with it.
+A failed launch stays failed. To launch the same content again:
 
-## Cancel or hold a launch
+1. Correct the cause. For example, correct the Creative, the copy or the settings.
+2. Open the failed launch and select **Copy settings**. A new launch form opens with the same settings.
+3. Check the review and confirm the new launch.
 
-Use `launcher_launches_cancel` to stop a Launch. It deletes the campaigns, ad sets and ads that the Launch has created so far. A completed Launch cannot be cancelled. Use `launcher_launches_change_status` to hold or resume an unstarted launch. A missed launch time requires Run now or a new time.
+Superlaunch does not link the new launch to the failed launch. A Lane tries the content of a failed launch again at its next run.
+
+## Check the result
+
+Open the launch page. **Created in Meta** lists the campaigns, ad sets and ads that the launch made and that are still in Meta. Open **Activity** to see each Meta write of the launch.
+
+Billing charges each write that Meta confirmed, also when the clean-up of a failed launch deletes the object later.
+
+Through MCP, read the launch with `launcher_launches_get`, then its objects with `launcher_launches_objects`. `launcher_launch_results_list` lists the objects of all launches in an ad account.
 
 # Superlaunch MCP
 
@@ -2191,7 +2390,7 @@ Read the rule back and run its current version in dry-run mode. Review decisions
 
 Call `launcher_discover`, choose an account, and inspect saved creatives and templates. [Upload or import media](https://docs.superlaunch.pro/launcher/media) if you need new files.
 
-Select Creatives or media files and review the resulting ads, Destination and budget. Inspect any existing target. Preview the Launch, then confirm using the reviewed digest and one stable request key. Read the launch results and operation records for partial or uncertain writes.
+Select Creatives or media files, a template and a Destination, and review the resulting ads and budget. Preview the launch with `launcher_launches_preview`, then submit it with one stable request key. Superlaunch makes the plan when the launch starts. Read the launch with `launcher_launches_get` and its Meta objects with `launcher_launches_objects`.
 
 ## Create Meta objects directly
 
@@ -2208,8 +2407,6 @@ Create a campaign, then an ad set, then an ad with the required parent IDs. Revi
 Use `campaigns_duplicate`, `adsets_duplicate`, or `ads_duplicate` to copy an existing Meta setup. Copies stay in the source account. An ad-set copy can target an existing campaign through `destination_campaign_id`; omit it to keep the source campaign. Ad-set copies stay paused. An ad copy can target an existing ad set when you supply its campaign and ad-set IDs together. Ad copies default to paused; an active copy requires an explicit status choice.
 
 To use a setup in a different account, prepare a new launch with that account's assets and compatible template settings. Check its currency, Pages, pixels, audiences, and permissions before submitting.
-
-For successful Launcher tests, choose **Promote successful tests** and select the source ads. See [Prepare and submit a launch](https://docs.superlaunch.pro/launcher/launch).
 
 ## Update existing Meta objects
 
@@ -2245,8 +2442,8 @@ Use the symptom below to choose the next check.
 | Version conflict | Read the current object and review changes before retrying |
 | Changed inputs rejected for a request key | Use a new key for a changed intended operation |
 | Only part of a report returned | Follow `next_cursor` with unchanged filters |
-| Launch accepted but no objects yet | Read launch and operation status; execution is asynchronous |
-| A `launcher_schedules_*` or `launcher_collections_*` tool is missing | These tools were removed. Use a [Lane](https://docs.superlaunch.pro/launcher/schedules) (`launcher_lanes_*` tools) for repeated launches, and Creative or Lane filters to select Creatives |
+| Launch accepted but no objects yet | Read the launch status; a launch runs in the background |
+| A Launcher tool that you used before is missing | Some Launcher tools were removed. Call `launcher_discover` and check the [tool reference](https://docs.superlaunch.pro/mcp/tools). Use a [Lane](https://docs.superlaunch.pro/launcher/schedules) (`launcher_lanes_*` tools) for repeated launches |
 
 ## Authorization loop
 
@@ -2260,7 +2457,7 @@ Use the tool's current input schema. A tool with a `payload` parameter needs its
 
 For insight queries, check the metric, report specification, grain, conversion event, and attribution window with `insights_capabilities`.
 
-For Launcher, use discovery and fresh reads for exact media, Creative, template, Destination and target references. Follow the returned recovery hints.
+For Launcher, use discovery and fresh reads for exact media, Creative, template and Destination references. Read the error message of a failed launch.
 
 ## Timeout after a write
 
@@ -2639,7 +2836,7 @@ Read each Creative and its lock_version before you select or edit it.
 
 **Tool:** `launcher_launches_get`
 
-Use the account and launch IDs from the submission. Use `launcher_run_operations` to check the outcome of each operation.
+Use the account and launch IDs from the submission. Use `launcher_launches_objects` to list the Meta objects it made.
 
 ```json
 {
@@ -19706,7 +19903,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 Source: https://docs.superlaunch.pro/mcp/reference/launcher-launches
 
-Discover exact provider assets and targets before preparing a launch.
+Preview, submit and follow launches and the Meta objects they make.
 
 Check capabilities and current access before a write. Use the exact tool arguments below. Read results before retrying an uncertain provider operation.
 
@@ -31478,9 +31675,9 @@ A daily report and a period ranking answer different questions. Keep the query d
 
 Check the rule status, dry-run setting, schedule, current version, target filter, and task conditions. Inspect the run and activity records for skipped targets or errors. A dry run can record decisions without changing provider state.
 
-## Launch partially failed
+## Launch failed
 
-Read individual operation results. Retry eligible unchanged work or prepare a corrected replacement. Avoid submitting the entire successful and failed set again. See [Recover a launch](https://docs.superlaunch.pro/launcher/recovery).
+A launch makes everything or nothing. When a step fails, Superlaunch deletes what the launch made in Meta. Read the error message on the launch page. Correct the cause, then select **Copy settings** to start a new launch. If the clean-up could not delete all objects, select **Try clean-up again**. See [Failed launches](https://docs.superlaunch.pro/launcher/recovery).
 
 ## Contact support
 
@@ -31506,9 +31703,10 @@ Definitions for the terms used in Superlaunch and its MCP tools.
 | Creative | Workspace library object with copy per language, one call to action, and variations of files |
 | Creative history | The record of each save of a Creative: who changed what, and when |
 | Copy library | Saved copies that you insert into Creatives or link from Launches and Lanes |
-| Template version | Saved settings for campaign, ad-set, budget, and naming behavior |
-| Launch | Submitted batch of work with saved settings and operation results |
-| Lane | Saved source filter, trigger and policy that makes repeated launches |
+| Template | Preset of identity, campaign, ad-set, budget, and naming values that a launch or Lane copies |
+| Destination | Preset of the click target and tracking IDs that a launch or Lane copies |
+| Launch | One batch of new campaigns with its own settings; it makes everything or nothing |
+| Lane | Saved source, trigger and batch size that makes repeated launches |
 | Rule | Targeted conditions and actions with scheduling settings |
 | Dry run | A check of inputs or rule decisions without making live changes in Meta |
 | Activity | Permission-filtered record of a tool call, action, or rule operation |

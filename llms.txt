@@ -35,18 +35,18 @@
 
 ## Launcher
 
-- [Launcher overview](https://docs.superlaunch.pro/launcher/overview.md): Prepare ads, choose when to launch them, and trace the result in your workspace.
+- [Launcher overview](https://docs.superlaunch.pro/launcher/overview.md): Turn Creatives or media files into new Meta campaigns, now, at a set time, or again with a Lane.
 - [Upload and import media](https://docs.superlaunch.pro/launcher/media.md): Add images and videos to the shared library or import selected Drive files.
 - [Prepare creatives](https://docs.superlaunch.pro/launcher/creatives.md): Organize variations, language-specific copy and media sizes.
-- [Create launch templates](https://docs.superlaunch.pro/launcher/templates.md): Set grouping, budgets, targeting and delivery for future Launches.
-- [Set a Destination](https://docs.superlaunch.pro/launcher/destinations.md): Set click targets and tracking for website and app ads.
+- [Create launch templates](https://docs.superlaunch.pro/launcher/templates.md): Save identity, campaign, budget, ad set and naming values as a preset for launches and Lanes.
+- [Set a Destination](https://docs.superlaunch.pro/launcher/destinations.md): Save where an ad sends people and its tracking IDs, as a preset for launches and Lanes.
 - [Set copy and languages](https://docs.superlaunch.pro/launcher/copy.md): See where each copy field of an ad comes from, and send languages as separate ads or one ad.
 - [Reuse copy from the library](https://docs.superlaunch.pro/launcher/copy-library.md): Save approved copy once and use it in Creatives, Launches and Lanes.
 - [Configure naming](https://docs.superlaunch.pro/launcher/naming.md): Parse filenames and preview names for planned Meta objects.
 - [Organize workspace tags](https://docs.superlaunch.pro/launcher/tags.md): Use shared tag values for selection, structure and the Copy library.
-- [Prepare a Launch](https://docs.superlaunch.pro/launcher/launch.md): Review the selected ads, planned hierarchy, budget and trigger before you submit.
-- [Run a Lane](https://docs.superlaunch.pro/launcher/schedules.md): Select new work from the library each time a Lane runs.
-- [Inspect and recover launches](https://docs.superlaunch.pro/launcher/recovery.md): Understand failed launches, retry them or correct their content.
+- [Start a launch](https://docs.superlaunch.pro/launcher/launch.md): Choose Creatives, settings and a time, then follow the launch to its result in Meta.
+- [Run a Lane](https://docs.superlaunch.pro/launcher/schedules.md): Launch new content from the library on a schedule or when you run the Lane.
+- [Failed launches](https://docs.superlaunch.pro/launcher/recovery.md): See why a launch failed, what the clean-up deleted, and how to start a new launch with the same settings.
 
 ## MCP
 
@@ -70,7 +70,7 @@
 - [Activity tools](https://docs.superlaunch.pro/mcp/reference/activity.md): Use the unified log for tool calls, actions, and rule operations.
 - [Memory tools](https://docs.superlaunch.pro/mcp/reference/memory.md): Save facts only after an explicit request or focused approval.
 - [Launcher library tools](https://docs.superlaunch.pro/mcp/reference/launcher-library.md): Manage media, Creatives, templates, Destinations, naming, copy and tags.
-- [Launcher launch tools](https://docs.superlaunch.pro/mcp/reference/launcher-launches.md): Discover exact provider assets and targets before preparing a launch.
+- [Launcher launch tools](https://docs.superlaunch.pro/mcp/reference/launcher-launches.md): Preview, submit and follow launches and the Meta objects they make.
 - [Launcher Lanes and limits](https://docs.superlaunch.pro/mcp/reference/launcher-schedules.md): Create Lanes for repeated launches and set account campaign and budget limits.
 - [Launcher Drive tools](https://docs.superlaunch.pro/mcp/reference/launcher-drive.md): Authorize Google Drive and select files or folders in Superlaunch first.
 

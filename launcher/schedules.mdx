@@ -1,26 +1,85 @@
 ---
 title: "Run a Lane"
-description: "Select new work from the library each time a Lane runs."
+description: "Launch new content from the library on a schedule or when you run the Lane."
 ---
 
-Create a Lane for repeated work in one ad account. Select a template, a Destination and a publishing identity. Choose saved Creatives or media as its source. A new Lane starts with **Creatives**, which picks up new matching Creatives on each run. Choose **Media files** to launch files straight from Media, grouped by the Lane. Existing Lanes keep their saved source.
+A Lane launches new content again and again in one ad account. Each run takes a batch from its source and makes one launch with it. Each Lane launch is a normal launch: it makes everything or nothing. See [Start a launch](/launcher/launch).
 
-For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, ignoring case, and the same rule applies when the Lane runs. Each variation becomes one ad per language, or one ad with all its languages when the Lane uses DLO. Its aspect ratios go inside each ad. A tag filter matches a Creative when its own tags or the tags of any of its variations match. The Lane then launches only the variations whose combined tags match. The combined tags of a variation are the Creative's tags plus its own, and a variation tag replaces a Creative tag of the same tag group.
+## Settings
 
-The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each launching ad shows where its copy comes from, such as the Lane's copy, the variation's own copy or the Creative's copy. See [copy and languages](/launcher/copy) for the order and for Lane copy from the [Copy library](/launcher/copy-library).
+A Lane uses the same **Settings** form as a launch: **Start from template** or **Custom settings**, and one or more Destinations. The Lane keeps its own copy of these values. A later edit of the template or a Destination does not change the Lane. Select **Save as template** to save the Lane's values as a new template.
 
-To launch only some formats, choose them under **Creative formats**: single, carousel or flexible. Under **Media types**, choose image or video to launch only variations of that type. Leave both empty to launch every format and media type the template allows.
+To take the current values of a preset, select **Update from template** or **Update from Destination**. A dialog shows the differences between the Lane and the preset. When you accept, Superlaunch copies the preset values into the Lane and saves the Lane.
+
+## Source and filters
+
+Choose **Creatives** or **Media files** as the source. **Creatives** picks up saved Creatives that match. **Media files** launches files from Media, grouped into ads by the Lane.
+
+For Creatives, the filter is **Name or Custom ID contains**. It matches the Creative's name or Custom ID, and it ignores case. Each variation becomes one ad per language, or one ad with all its languages when the Lane uses DLO. Its aspect ratios go inside each ad. A tag filter matches a Creative when its own tags or the tags of any of its variations match. The Lane then launches only the variations whose combined tags match. The combined tags of a variation are the Creative's tags plus its own. A variation tag replaces a Creative tag of the same tag group.
+
+To launch only some formats, choose them under **Creative formats**: single, carousel or flexible. Under **Media types**, choose image or video to launch only variations of that type. Leave both empty to launch every format and media type that the template allows.
 
 For media, set a name or tag filter, or confirm that all files qualify.
 
-Ads start active or paused as set in the [template](/launcher/templates). Set the minimum and maximum batch size. A Lane skips what it sent itself: the same Creative, variation, language and Destination. Finished sends of other Launches and Lanes do not stop it. A send that is still in progress, by any Launch or Lane, blocks the same ad for every Lane until it finishes, so one ad is never sent twice at once. Under **Repeats**, choose whether the Lane launches its own ads again and whether it skips files that any earlier Launch used in the same language. The second option compares files, not Creatives: a Creative whose files were never launched in that language still launches. A Lane with media as its source skips a file it already launched in the same language, even after you edit its copy or upload the file again. Review the policy before enabling automatic execution.
+## Content
 
-| Trigger | When the Lane evaluates its source |
+**Content** sets how old the content can be:
+
+| Choice | What the Lane launches |
 | --- | --- |
-| Manual | When an authorized user requests a run |
-| Calendar | At the configured local schedule |
-| Supply | After eligible new supply meets the configured conditions |
+| **Only new content** | Content made after you save the Lane. This is the default |
+| **Content since a date** | Content made on or after the date that you choose |
+| **All matching content** | All content that matches, in portions |
 
-Each eligible batch becomes a Launch with a reference to its Lane. A single scheduled Launch keeps its accepted selection. A Lane evaluates its source again for each trigger. Open the Lane's history to inspect each Launch and its result.
+Only the creation time of the Creative or media file counts. A tag that you add later does not make old content new. The date stays the same when you edit the Lane, unless you change it. The hint shows how many items match and how many go into one launch, for example **128 match · 8 per launch**.
 
-A Lane created by an agent runs on behalf of the user it represents. Each Launch records its Lane and whether it started manually or automatically. Keep the Lane owner's workspace access and account connection active. Pause the Lane to stop future automatic starts. Inspect existing Launches separately.
+## Exclude already launched
+
+**Exclude already launched** is next to the source choice. It is on by default.
+
+- With a Creatives source, the Lane skips Creatives that a launch in this ad account already launched.
+- With a media source, the Lane skips files that a launch in this ad account already launched: the same file in the same language.
+
+Completed launches count. Scheduled and running launches also count, so two launches do not take the same content at the same time. Failed and cancelled launches do not count, so the Lane tries their content again at its next run. Turn the option off to launch the same content again.
+
+## Trigger and batch
+
+Under **When it runs**, choose the trigger:
+
+- **On a schedule** runs the Lane at the days and time that you choose, in the time zone that you choose.
+- **Only when I run it** runs the Lane only when you select **Run now**.
+
+**Run now** also works for a Lane that runs on a schedule.
+
+Under **Batch**, set **Minimum ready** and **Maximum per launch**. A run waits until the minimum number of items is ready. It takes at most the maximum number. With **All matching content**, the Lane works through a large backlog in portions.
+
+The review, titled **If it ran now**, lists the ads that would launch and the ones that would not, with the reason. Each ad shows where its copy comes from. See [copy and languages](/launcher/copy) and the [Copy library](/launcher/copy-library).
+
+## Runs
+
+Each run selects the batch. When the batch is ready, the run makes one launch with only the selected items. The launch starts at once and has a link to its Lane. Ads start active or paused as the Lane's template values say.
+
+When nothing is ready, the run makes no launch. Its entry says why, for example **Nothing to launch: 0 new Creatives match** or **Minimum 3 ready, 1 found**.
+
+If a Lane launch fails, the clean-up deletes what it made in Meta. The Lane tries the same content again at its next run. See [Failed launches](/launcher/recovery).
+
+## The Lane page
+
+The summary shows the source, the **Content** choice and **Exclude already launched**. If the Lane's values are not the same as its template or Destinations as they are now, the page shows the differences.
+
+- **Runs** lists each run, newest first: the trigger, the result, the reason when nothing launched, and a link to the launch.
+- **History** lists each save of the Lane: who saved it (a person or an agent), when, and what changed, also inside its settings.
+
+Each run also has an entry in **Activity**. A run that launched links to its launch. The launch entry lists the Meta objects. A failed run shows the launch error and that the clean-up deleted the objects.
+
+## Pause, duplicate or archive
+
+- **Pause** stops the schedule. **Resume** starts it again.
+- **Duplicate** makes a new paused Lane with the same values. The copy has no link to the first Lane, and its **Content** starts at the time of the copy.
+- Archive a Lane to stop all future runs. Its launches stay.
+
+A Lane runs for the user who created it, also when an agent created it. Keep that user's workspace access and account connection active.
+
+## Through MCP
+
+Use `launcher_lanes_create` and `launcher_lanes_update` with the whole Lane, and `launcher_lanes_preview` or `launcher_lanes_queue` to see what the next run would launch. Use `launcher_lanes_run_now` to run it once. Read the runs with `launcher_lanes_runs` and the saves with `launcher_lanes_history`. In the Lane data, `starts_from` is the **Content** choice: leave it out for **Only new content**, send a date for **Content since a date**, or send `null` for **All matching content**. `repeats.skip_launched` is **Exclude already launched**.

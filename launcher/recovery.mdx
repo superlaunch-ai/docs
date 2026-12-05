@@ -1,34 +1,51 @@
 ---
-title: "Inspect and recover launches"
-description: "Understand failed launches, retry them or correct their content."
+title: "Failed launches"
+description: "See why a launch failed, what the clean-up deleted, and how to start a new launch with the same settings."
 ---
 
-A launch is complete or gone. It creates campaigns, ad sets and ads paused, and activates them only after Meta confirmed every one. If a step fails, the launch deletes what it created in Meta and is marked failed.
+A launch makes everything or nothing. It makes campaigns, ad sets and ads paused. It sets the status that you chose only after Meta confirms every object. So a failed launch does not spend.
 
-## Inspect the result
+If one step fails, the launch stops. The clean-up deletes the ads, ad sets and campaigns that the launch made, in reverse order. Then the launch ends **Failed**, and the message names the object and the reason from Meta. Uploaded media and ad creatives stay in the Meta media library.
 
-Open the Launch and inspect its campaign, ad set and ad results. Each planned node has its own identity. A confirmed create records the Meta object ID. Open an ad to trace its Creative, variation, language and files. Check the parent campaign and ad set when you need to find the object in Meta.
+## Why a launch failed
 
-Use **Activity** to inspect the recorded actions. Billing charges each write that Meta confirmed, also when a failed launch later deletes its result. Creation status and delivery are separate.
+The launch page and the Activity entry show the error message in plain words. Each error has a code:
 
-Through MCP, read `launcher_launches_get`, then `launcher_run_operations`. For an ad with many files or copy entries, page through `launcher_launch_results_content` using its node ID. HTTP clients can read the same data from `GET /api/launcher/launch-results/{node_id}/content`. Use the result's available operations and recovery guidance instead of guessing from a status label.
+| Code | Meaning |
+| --- | --- |
+| `meta_refused` | Meta refused a write. The details have the Meta code, subcode and text, and the object |
+| `cleanup_failed` | The clean-up could not delete all objects |
+| `cancelled_by_user` | Somebody cancelled or stopped the launch |
+| `nothing_to_launch` | The plan had no ad. The message says what was left out |
+| `account_limit` | The launch was more than the account limits when it started |
+| `delivery_window_expired` | The delivery window ended before the launch started |
+| `settings_invalid` | The settings were not valid when the launch started, for example because a Copy library entry was removed |
+| `internal_error` | An error in Superlaunch |
 
-## What a failed launch leaves behind
+When Meta limits the rate of requests, the launch waits and sends the same write again. This is not a failure.
 
-- Uploaded files and creatives stay in the Meta media library. A retry uses them again.
-- If Meta never answered a create request, a paused campaign, or a paused ad in your existing ad set, can remain. It cannot spend.
-- If Meta refuses a deletion for a long time, the Launch lists the remaining Meta IDs so you can delete them in Ads Manager.
+## When the clean-up fails
 
-A rate limit is not a failure. The Launch waits and sends the same write again.
+The clean-up can fail, for example when Meta is not available or the connection to Meta expired. Then the launch ends **Failed** with the code `cleanup_failed`. The launch page and the Activity entry list each object that is still in Meta, with its Meta ID and a link to Ads Manager.
 
-## Retry a failed launch
+Select **Try clean-up again** on the launch page or in the Activity entry. Superlaunch tries again to delete the objects that are still in Meta. The launch stays **Failed**. When all objects are deleted, the error message shows the first failure again. You can also delete the objects in Ads Manager.
 
-Open the Launch and choose **Retry launch**. Through MCP, use `launcher_launches_retry` with the current Launch version. The retry keeps the launch's settings, template and Destination and creates everything again. Each ad creative uses the Creative as it is now. If you saved a Creative after the launch started, the launch log records that the retry used the current content. The retry uses the files it already uploaded. If you changed a Creative's variations, languages or files, the retry is refused. Start a new Launch for that Creative.
+Through MCP, use `launcher_launches_cleanup` with the launch's `lock_version` as `expected_version`.
 
-## Correct the content
+## Start a new launch
 
-To fix rejected copy or a CTA, save the corrected Creative and retry the failed Launch. To change files, variations or languages, save the Creative and start a new Launch with it.
+A failed launch stays failed. To launch the same content again:
 
-## Cancel or hold a launch
+1. Correct the cause. For example, correct the Creative, the copy or the settings.
+2. Open the failed launch and select **Copy settings**. A new launch form opens with the same settings.
+3. Check the review and confirm the new launch.
 
-Use `launcher_launches_cancel` to stop a Launch. It deletes the campaigns, ad sets and ads that the Launch has created so far. A completed Launch cannot be cancelled. Use `launcher_launches_change_status` to hold or resume an unstarted launch. A missed launch time requires Run now or a new time.
+Superlaunch does not link the new launch to the failed launch. A Lane tries the content of a failed launch again at its next run.
+
+## Check the result
+
+Open the launch page. **Created in Meta** lists the campaigns, ad sets and ads that the launch made and that are still in Meta. Open **Activity** to see each Meta write of the launch.
+
+Billing charges each write that Meta confirmed, also when the clean-up of a failed launch deletes the object later.
+
+Through MCP, read the launch with `launcher_launches_get`, then its objects with `launcher_launches_objects`. `launcher_launch_results_list` lists the objects of all launches in an ad account.
