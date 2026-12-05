@@ -56,7 +56,7 @@
 - [Your first MCP workflow](https://docs.superlaunch.pro/mcp/first-workflow.md): Verify access and ask your agent for a read-only performance check.
 - [MCP workflows](https://docs.superlaunch.pro/mcp/workflows.md): Use discovery, validation, writes, and result checks in the right order.
 - [MCP troubleshooting](https://docs.superlaunch.pro/mcp/troubleshooting.md): Resolve connection, permission, input, and result-completeness problems.
-- [MCP tool index](https://docs.superlaunch.pro/mcp/tools.md): Find all 157 documented MCP tools by task, access requirement, and exact input schema.
+- [MCP tool index](https://docs.superlaunch.pro/mcp/tools.md): Find all 153 documented MCP tools by task, access requirement, and exact input schema.
 - [MCP argument examples](https://docs.superlaunch.pro/mcp/examples.md): Valid argument shapes for discovery, reporting, campaign validation, memory, and launch polling.
 
 ## MCP reference
