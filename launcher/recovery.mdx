@@ -23,11 +23,11 @@ A rate limit is not a failure. The Launch waits and sends the same write again.
 
 ## Retry a failed launch
 
-Open the Launch and choose **Retry launch**. Through MCP, use `launcher_launches_retry` with the current Launch version. The retry uses the original inputs and creates everything again.
+Open the Launch and choose **Retry launch**. Through MCP, use `launcher_launches_retry` with the current Launch version. The retry keeps the launch's settings, template and Destination and creates everything again. Each ad creative uses the Creative as it is now. If you saved a Creative after the launch started, the launch log records that the retry used the current content. The retry uses the files it already uploaded. If you changed a Creative's variations, languages or files, the retry is refused. Start a new Launch for that Creative.
 
 ## Correct the content
 
-To fix rejected content, save the corrected Creative and start a new Launch with it.
+To fix rejected copy or a CTA, save the corrected Creative and retry the failed Launch. To change files, variations or languages, save the Creative and start a new Launch with it.
 
 ## Cancel or hold a launch
 

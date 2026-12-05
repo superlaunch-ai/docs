@@ -96,7 +96,7 @@
   {
     "tool": "launcher_creatives_list",
     "title": "Discover saved creatives",
-    "note": "Inspect saved version details and current eligibility before selecting content.",
+    "note": "Read each Creative and its lock_version before you select or edit it.",
     "args": {
       "limit": 25
     }

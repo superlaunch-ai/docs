@@ -55,10 +55,10 @@
           "launcher/overview",
           "launcher/media",
           "launcher/creatives",
-          "launcher/collections",
           "launcher/templates",
           "launcher/destinations",
           "launcher/copy",
+          "launcher/copy-library",
           "launcher/naming",
           "launcher/tags",
           "launcher/launch",
@@ -204,5 +204,11 @@
     "body": {
       "family": "Inter"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/launcher/collections",
+      "destination": "/launcher/creatives"
+    }
+  ]
 }

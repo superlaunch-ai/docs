@@ -16,6 +16,7 @@ Use the symptom below to choose the next check.
 | Changed inputs rejected for a request key | Use a new key for a changed intended operation |
 | Only part of a report returned | Follow `next_cursor` with unchanged filters |
 | Launch accepted but no objects yet | Read launch and operation status; execution is asynchronous |
+| A `launcher_schedules_*` or `launcher_collections_*` tool is missing | These tools were removed. Use a [Lane](/launcher/schedules) (`launcher_lanes_*` tools) for repeated launches, and Creative or Lane filters to select Creatives |
 
 ## Authorization loop
 

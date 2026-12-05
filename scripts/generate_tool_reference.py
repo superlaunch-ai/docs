@@ -67,7 +67,7 @@ description: "Find all {len(tools)} documented MCP tools by task, access require
 
 This reference covers {len(tools)} tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](/reference/capabilities) for product workflows.
 
-Use an MCP client with [OAuth authorization](/mcp/authentication). Read tools require `mcp:read`. Write tools also require `mcp:write` and the relevant workspace and target permissions. Preserve argument nesting such as `payload`, `request`, `data`, `family`, and `content`.
+Use an MCP client with [OAuth authorization](/mcp/authentication). Read tools require `mcp:read`. Write tools also require `mcp:write` and the relevant workspace and target permissions. Preserve argument nesting such as `payload`, `request`, `data` and `creative`.
 
 Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-and-versions) before writes. The schemas define supported inputs; live provider eligibility still requires capability checks and validation.
 

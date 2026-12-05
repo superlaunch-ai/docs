@@ -15,6 +15,16 @@ For campaign budgets, review the amount once per campaign. For ad set budgets, r
 
 Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Paused** selected. A Lane always uses the template's setting. A Launch uses it unless you choose another status in **Schedule**. Agents should ask you for this setting before they save a template.
 
+## Formats and media types
+
+A template lists the Creative formats it launches (single, carousel or flexible) and the media types (image, video). Templates made in the app allow single Creatives with images and videos. Through MCP, set `creative_policy.allowed_formats` and `creative_policy.allowed_media_types`. The review leaves out a Creative or variation that the template does not allow and says why. A Launch or Lane can narrow the choice further but cannot add a format the template refuses. A ThruPlay goal needs a single video, and flexible Creatives need an objective that supports them.
+
+## Languages and tracking
+
+Set how ads send languages: **Separate** makes one ad per language, **DLO** makes one ad with all languages. A Launch or Lane can choose the other way. See [copy and languages](/launcher/copy).
+
+In **Tracking**, the ad set's pixel is shown first. Add up to 25 **Extra pixels**, digits only and each once. Every ad of the template also reports to these pixels.
+
 ## Apply settings
 
 Choose the template during [Launch setup](/launcher/launch) or [Lane setup](/launcher/schedules). Review the grouping and resulting budget before confirming. When a template changes, inspect the revised settings before you adopt them for a Lane. Each accepted Launch retains its own settings.

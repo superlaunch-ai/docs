@@ -21,13 +21,13 @@ Set maximum budgets, single or cumulative increase limits, and minimum intervals
 
 - Upload images and videos to the shared workspace library, or import files selected through Google Drive.
 - Save Creatives with image or video variations, variation tags, per-language copy and files for several sizes. Review the chosen content before accepting a Launch.
-- Organize fixed or smart collections. Save templates for campaign structure, budgets and delivery. Select a Destination and a publishing identity in Launch or Lane setup.
-- Test new creatives, promote successful tests, or refresh an existing ad set. Choose immediate, supported one-time, or recurring execution and the intended provider delivery status.
+- Save templates for campaign structure, budgets, delivery, and the Creative formats and media types they launch. Select a Destination and a publishing identity in Launch or Lane setup.
+- Test new creatives, promote successful tests, or refresh an existing ad set. Launch now or at one set time, or use a Lane for repeated launches, and choose the intended provider delivery status.
 - Preview counts and budget exposure before submission. Inspect launch and operation results, retry eligible failures, or submit corrected replacement content with a new request key.
 
 Call `launcher_discover`, `launcher_capabilities`, and `launcher_languages_list`. Resolve provider assets and existing targets with the Launcher read tools. `launcher_source_details_get` reads normalized source settings and pages of ads. `launcher_template_versions_get` reads exact retained template settings. See [Launcher](/launcher/overview).
 
-The content schema includes single images, single videos, carousels, collections, flexible content, existing posts, catalogs, and multilingual content. Check the specific account, objective, source assets, and preview result before choosing a format. A schema field alone does not prove live provider eligibility.
+A Creative's format is single, carousel or flexible, and each of its variations holds images or videos. Creatives have copy in several languages. A Launch sends languages as separate ads or as one ad with all languages. Check the specific account, objective, source assets, and preview result before choosing a format. A schema field alone does not prove live provider eligibility.
 
 ## Create, update, or duplicate Meta objects
 

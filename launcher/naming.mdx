@@ -35,4 +35,6 @@ Select **The last parts can be missing** on a pattern that names some parts only
 
 A shorter name still needs at least two parts besides the file extension, so `CR101_hook1.mp4` fits and `CR101.mp4` does not. Keep a pattern with this option last in the list, because it fits many names and would read files meant for the patterns below it. This option can also misread a name: `{creative-id}-{variation}-{concept}-{ratio}-{language}.{ext}` with it reads `window-light-final.jpg` as Custom ID `window`. The upload review warns for each file read without its last parts. To make only one part optional, use square brackets instead.
 
+Save patterns only as the `filename_patterns` list, each with its own `mappings`. A naming scheme with the older top-level fields `filename_pattern`, `filename_syntax` or `mappings` is refused.
+
 Use the same fields through the `launcher_naming_get`, `launcher_naming_update`, `launcher_naming_preview` and `launcher_media_filename_preview` tools. The [account naming code](/mcp/reference/launcher-library#launcher-account-naming-code-get) has its own pair of tools.

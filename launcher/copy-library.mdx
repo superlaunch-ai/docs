@@ -1,0 +1,24 @@
+---
+title: "Reuse copy from the library"
+description: "Save approved copy once and use it in Creatives, Launches and Lanes."
+---
+
+The Copy library holds saved copies, such as **Black Friday 2026**. Each entry has a name, copy for each language, an optional call to action and tags. The default language's copy is the fallback for the other languages, as on a Creative.
+
+Open **Copy library** to find entries by name or tag. Each entry shows how many Lanes use it and how many Creatives it was inserted into.
+
+## Insert into a Creative
+
+Choose **Insert from library** on a Creative or on one variation. Superlaunch copies the entry's text once: each language of the entry replaces that language's copy, and other languages stay. Inserted into the Creative, the entry's call to action becomes the Creative's call to action. There is no link. Later edits of the entry never change the Creative. The Creative's history records the insert.
+
+## Use in a Launch or Lane
+
+Choose **Use from library** in the copy step of a Launch or Lane. The Lane keeps a link to the entry and launches its current text from its next launch. Ads that already launched keep their copy. Choose **Make my own copy** to replace the link with the entry's current text as the Lane's own copy.
+
+## Edit or archive an entry
+
+Before you save an entry that Lanes use, Superlaunch shows how many Lanes change from their next launch. Each save adds one entry to the entry's history: who changed which field, and when. If someone saved the entry after you opened it, your save is refused; reopen it and repeat your change.
+
+Archiving an entry that Lanes use shows a warning first. Those Lanes then keep launching its last text and show that the library entry is archived. Restore an archived entry to edit it again.
+
+Agents use the `launcher_copy_library_*` tools; `launcher_copy_library_insert` inserts an entry into a Creative and `launcher_lanes_own_copy` makes a Lane's own copy.

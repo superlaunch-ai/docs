@@ -1,3198 +1,9 @@
 ---
-title: "Launcher Lanes, schedules and limits"
-description: "Create recurring launches and set account campaign and budget limits."
+title: "Launcher Lanes and limits"
+description: "Create Lanes for repeated launches and set account campaign and budget limits."
 ---
 
 Check capabilities and current access before a write. Use the exact tool arguments below. Read results before retrying an uncertain provider operation.
-
-<span id="launcher-schedules-create" />
-
-## launcher_schedules_create
-
-Save pinned recurring inputs with SKIP overlap and current automation authority.
-
-**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `data` | object | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "data": {
-      "additionalProperties": false,
-      "description": "Workspace content and an explicit account define future runs.",
-      "properties": {
-        "schema_version": {
-          "const": 1,
-          "default": 1,
-          "type": "integer"
-        },
-        "name": {
-          "maxLength": 200,
-          "minLength": 1,
-          "type": "string"
-        },
-        "request": {
-          "additionalProperties": false,
-          "description": "Brandless public schema with legacy receipt parsing for exact retries.",
-          "properties": {
-            "schema_version": {
-              "const": 1,
-              "default": 1,
-              "type": "integer"
-            },
-            "name": {
-              "default": "Launch",
-              "maxLength": 200,
-              "minLength": 1,
-              "type": "string"
-            },
-            "request_key": {
-              "maxLength": 200,
-              "minLength": 1,
-              "type": "string"
-            },
-            "ad_account_id": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "operation": {
-              "enum": [
-                "test",
-                "promote",
-                "refresh"
-              ],
-              "type": "string"
-            },
-            "purpose": {
-              "enum": [
-                "test",
-                "scale"
-              ],
-              "type": "string"
-            },
-            "template_version_id": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "selection": {
-              "additionalProperties": false,
-              "description": "Direct or pinned collection selection with explicit exclusions.",
-              "properties": {
-                "schema_version": {
-                  "const": 1,
-                  "default": 1,
-                  "type": "integer"
-                },
-                "kind": {
-                  "enum": [
-                    "direct",
-                    "fixed",
-                    "smart",
-                    "media",
-                    "filter"
-                  ],
-                  "type": "string"
-                },
-                "media_file_ids": {
-                  "default": [],
-                  "items": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "maxItems": 1000,
-                  "type": "array"
-                },
-                "creative_ids": {
-                  "default": [],
-                  "items": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "maxItems": 1000,
-                  "type": "array"
-                },
-                "creative_versions": {
-                  "default": [],
-                  "items": {
-                    "additionalProperties": false,
-                    "description": "Pin one saved content version to its authorized family.",
-                    "properties": {
-                      "schema_version": {
-                        "const": 1,
-                        "default": 1,
-                        "type": "integer"
-                      },
-                      "creative_id": {
-                        "format": "uuid",
-                        "type": "string"
-                      },
-                      "creative_version_id": {
-                        "format": "uuid",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "creative_id",
-                      "creative_version_id"
-                    ],
-                    "type": "object"
-                  },
-                  "maxItems": 1000,
-                  "type": "array"
-                },
-                "excluded_ids": {
-                  "default": [],
-                  "items": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "maxItems": 1000,
-                  "type": "array"
-                },
-                "collection_id": {
-                  "anyOf": [
-                    {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null
-                },
-                "source_lock_version": {
-                  "anyOf": [
-                    {
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null
-                },
-                "filter_spec": {
-                  "anyOf": [
-                    {
-                      "additionalProperties": false,
-                      "description": "Versioned server filter definition.",
-                      "properties": {
-                        "schema_version": {
-                          "const": 1,
-                          "default": 1,
-                          "type": "integer"
-                        },
-                        "conditions": {
-                          "default": [],
-                          "items": {
-                            "additionalProperties": false,
-                            "description": "Conditions combine with AND; their values combine with OR.",
-                            "properties": {
-                              "schema_version": {
-                                "const": 1,
-                                "default": 1,
-                                "type": "integer"
-                              },
-                              "field": {
-                                "enum": [
-                                  "name",
-                                  "concept",
-                                  "language",
-                                  "format",
-                                  "tags",
-                                  "source",
-                                  "imported_at"
-                                ],
-                                "type": "string"
-                              },
-                              "operator": {
-                                "enum": [
-                                  "eq",
-                                  "contains",
-                                  "in",
-                                  "gte",
-                                  "lte"
-                                ],
-                                "type": "string"
-                              },
-                              "values": {
-                                "items": {
-                                  "type": "string"
-                                },
-                                "maxItems": 100,
-                                "minItems": 1,
-                                "type": "array"
-                              }
-                            },
-                            "required": [
-                              "field",
-                              "operator",
-                              "values"
-                            ],
-                            "type": "object"
-                          },
-                          "maxItems": 30,
-                          "type": "array"
-                        }
-                      },
-                      "type": "object"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null
-                }
-              },
-              "required": [
-                "kind"
-              ],
-              "type": "object"
-            },
-            "repeat_across_groups": {
-              "default": false,
-              "type": "boolean"
-            },
-            "manual_groups": {
-              "default": [],
-              "items": {
-                "additionalProperties": false,
-                "description": "Assign exact versions, or legacy unambiguous families, to one ad set.",
-                "properties": {
-                  "schema_version": {
-                    "const": 1,
-                    "default": 1,
-                    "type": "integer"
-                  },
-                  "group_key": {
-                    "maxLength": 200,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "creative_ids": {
-                    "default": [],
-                    "items": {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    "maxItems": 1000,
-                    "type": "array"
-                  },
-                  "creative_version_ids": {
-                    "default": [],
-                    "items": {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    "maxItems": 1000,
-                    "type": "array"
-                  },
-                  "targeting": {
-                    "anyOf": [
-                      {
-                        "additionalProperties": false,
-                        "description": "Country and audience controls with independent exclusions.",
-                        "properties": {
-                          "schema_version": {
-                            "const": 1,
-                            "default": 1,
-                            "type": "integer"
-                          },
-                          "countries": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "excluded_countries": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "included_locations": {
-                            "default": [],
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "Exact location-search reference with optional city radius.",
-                              "properties": {
-                                "schema_version": {
-                                  "const": 1,
-                                  "default": 1,
-                                  "type": "integer"
-                                },
-                                "kind": {
-                                  "enum": [
-                                    "region",
-                                    "city",
-                                    "zip"
-                                  ],
-                                  "type": "string"
-                                },
-                                "key": {
-                                  "maxLength": 100,
-                                  "minLength": 1,
-                                  "type": "string"
-                                },
-                                "radius": {
-                                  "anyOf": [
-                                    {
-                                      "exclusiveMinimum": 0,
-                                      "maximum": 1000,
-                                      "type": "integer"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                },
-                                "distance_unit": {
-                                  "anyOf": [
-                                    {
-                                      "enum": [
-                                        "kilometer",
-                                        "mile"
-                                      ],
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "key"
-                              ],
-                              "type": "object"
-                            },
-                            "maxItems": 100,
-                            "type": "array"
-                          },
-                          "excluded_locations": {
-                            "default": [],
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "Exact location-search reference with optional city radius.",
-                              "properties": {
-                                "schema_version": {
-                                  "const": 1,
-                                  "default": 1,
-                                  "type": "integer"
-                                },
-                                "kind": {
-                                  "enum": [
-                                    "region",
-                                    "city",
-                                    "zip"
-                                  ],
-                                  "type": "string"
-                                },
-                                "key": {
-                                  "maxLength": 100,
-                                  "minLength": 1,
-                                  "type": "string"
-                                },
-                                "radius": {
-                                  "anyOf": [
-                                    {
-                                      "exclusiveMinimum": 0,
-                                      "maximum": 1000,
-                                      "type": "integer"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                },
-                                "distance_unit": {
-                                  "anyOf": [
-                                    {
-                                      "enum": [
-                                        "kilometer",
-                                        "mile"
-                                      ],
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "key"
-                              ],
-                              "type": "object"
-                            },
-                            "maxItems": 100,
-                            "type": "array"
-                          },
-                          "genders": {
-                            "default": [],
-                            "items": {
-                              "enum": [
-                                1,
-                                2
-                              ],
-                              "type": "integer"
-                            },
-                            "type": "array"
-                          },
-                          "user_os": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "maxItems": 10,
-                            "type": "array"
-                          },
-                          "user_device": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "maxItems": 100,
-                            "type": "array"
-                          },
-                          "advantage_audience": {
-                            "anyOf": [
-                              {
-                                "type": "boolean"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          },
-                          "custom_audiences": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "excluded_custom_audiences": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "locales": {
-                            "default": [],
-                            "items": {
-                              "type": "integer"
-                            },
-                            "type": "array"
-                          },
-                          "age_min": {
-                            "anyOf": [
-                              {
-                                "maximum": 65,
-                                "minimum": 13,
-                                "type": "integer"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          },
-                          "age_max": {
-                            "anyOf": [
-                              {
-                                "maximum": 65,
-                                "minimum": 13,
-                                "type": "integer"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          },
-                          "audience_semantics": {
-                            "default": "control",
-                            "enum": [
-                              "control",
-                              "suggestion"
-                            ],
-                            "type": "string"
-                          },
-                          "user_age_unknown": {
-                            "anyOf": [
-                              {
-                                "type": "boolean"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          },
-                          "location_types": {
-                            "default": [],
-                            "items": {
-                              "enum": [
-                                "home",
-                                "recent",
-                                "travel_in",
-                                "frequently_in"
-                              ],
-                              "type": "string"
-                            },
-                            "maxItems": 4,
-                            "type": "array"
-                          }
-                        },
-                        "type": "object"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "default": null
-                  },
-                  "budget": {
-                    "anyOf": [
-                      {
-                        "additionalProperties": false,
-                        "description": "One budget owner and period using integer currency minor units.",
-                        "properties": {
-                          "schema_version": {
-                            "const": 1,
-                            "default": 1,
-                            "type": "integer"
-                          },
-                          "owner": {
-                            "enum": [
-                              "campaign",
-                              "adset"
-                            ],
-                            "type": "string"
-                          },
-                          "period": {
-                            "enum": [
-                              "daily",
-                              "lifetime"
-                            ],
-                            "type": "string"
-                          },
-                          "amount_minor": {
-                            "exclusiveMinimum": 0,
-                            "maximum": 9223372036854775807,
-                            "type": "integer"
-                          },
-                          "currency": {
-                            "pattern": "^[A-Z]{3}$",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "owner",
-                          "period",
-                          "amount_minor",
-                          "currency"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "default": null
-                  }
-                },
-                "required": [
-                  "group_key"
-                ],
-                "type": "object"
-              },
-              "maxItems": 100,
-              "type": "array"
-            },
-            "requested_status": {
-              "description": "Requested provider status, distinct from actual delivery.",
-              "enum": [
-                "PAUSED",
-                "ACTIVE"
-              ],
-              "type": "string",
-              "default": "PAUSED"
-            },
-            "scheduled_at": {
-              "anyOf": [
-                {
-                  "format": "date-time",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "source_launch_item_ids": {
-              "default": [],
-              "items": {
-                "format": "uuid",
-                "type": "string"
-              },
-              "type": "array"
-            },
-            "target": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Exact provider target chosen from fresh account reads.",
-                  "properties": {
-                    "schema_version": {
-                      "const": 1,
-                      "default": 1,
-                      "type": "integer"
-                    },
-                    "campaign_id": {
-                      "maxLength": 100,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "adset_id": {
-                      "maxLength": 100,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "settings_fingerprint": {
-                      "pattern": "^[0-9a-f]{64}$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "campaign_id",
-                    "adset_id",
-                    "settings_fingerprint"
-                  ],
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "retest_reason": {
-              "anyOf": [
-                {
-                  "maxLength": 2000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "replacement": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "A new request links a bounded corrected subset to retained source history.",
-                  "properties": {
-                    "schema_version": {
-                      "const": 1,
-                      "default": 1,
-                      "type": "integer"
-                    },
-                    "launch_id": {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    "expected_version": {
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "items": {
-                      "items": {
-                        "additionalProperties": false,
-                        "description": "Fence one failed assignment and the exact approved corrected version.",
-                        "properties": {
-                          "schema_version": {
-                            "const": 1,
-                            "default": 1,
-                            "type": "integer"
-                          },
-                          "source_item_id": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "creative_version_id": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "expected_ad_attempt": {
-                            "minimum": 0,
-                            "type": "integer"
-                          }
-                        },
-                        "required": [
-                          "source_item_id",
-                          "creative_version_id",
-                          "expected_ad_attempt"
-                        ],
-                        "type": "object"
-                      },
-                      "maxItems": 1000,
-                      "minItems": 1,
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "launch_id",
-                    "expected_version",
-                    "items"
-                  ],
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "settings": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Share source selection and delivery inputs across Launches and Lanes.",
-                  "properties": {
-                    "source": {
-                      "enum": [
-                        "creatives",
-                        "media"
-                      ],
-                      "type": "string"
-                    },
-                    "source_ids": {
-                      "anyOf": [
-                        {
-                          "items": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "maxItems": 1000,
-                          "minItems": 1,
-                          "type": "array"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "template_version_id": {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    "destination_refs": {
-                      "items": {
-                        "additionalProperties": false,
-                        "description": "Select one immutable Destination revision.",
-                        "properties": {
-                          "destination_id": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "revision": {
-                            "minimum": 1,
-                            "type": "integer"
-                          }
-                        },
-                        "required": [
-                          "destination_id",
-                          "revision"
-                        ],
-                        "type": "object"
-                      },
-                      "maxItems": 50,
-                      "minItems": 1,
-                      "type": "array"
-                    },
-                    "identity": {
-                      "additionalProperties": false,
-                      "description": "Identify the Page and optional Instagram identity for this run.",
-                      "properties": {
-                        "page_id": {
-                          "maxLength": 300,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "instagram_actor_id": {
-                          "anyOf": [
-                            {
-                              "maxLength": 300,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "default": null
-                        }
-                      },
-                      "required": [
-                        "page_id"
-                      ],
-                      "type": "object"
-                    },
-                    "selected_locales": {
-                      "default": [],
-                      "items": {
-                        "type": "string"
-                      },
-                      "maxItems": 100,
-                      "type": "array"
-                    },
-                    "performance_filter": {
-                      "anyOf": [
-                        {
-                          "additionalProperties": false,
-                          "description": "Read or qualify confirmed ads over whole account-local days.",
-                          "properties": {
-                            "window_days": {
-                              "default": 7,
-                              "enum": [
-                                7,
-                                14,
-                                30,
-                                "all"
-                              ],
-                              "title": "Window Days"
-                            },
-                            "date_to": {
-                              "anyOf": [
-                                {
-                                  "format": "date",
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "unit": {
-                              "enum": [
-                                "ad",
-                                "ad_set",
-                                "campaign",
-                                "launch",
-                                "creative",
-                                "variation",
-                                "variation_locale",
-                                "media_asset"
-                              ],
-                              "type": "string",
-                              "default": "ad"
-                            },
-                            "group_ids": {
-                              "default": [],
-                              "items": {
-                                "maxLength": 1024,
-                                "minLength": 1,
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "source": {
-                              "additionalProperties": false,
-                              "description": "Limit source mappings before grouping and ranking.",
-                              "properties": {
-                                "kind": {
-                                  "default": "all",
-                                  "enum": [
-                                    "all",
-                                    "lane",
-                                    "manual",
-                                    "creatives",
-                                    "media"
-                                  ],
-                                  "type": "string"
-                                },
-                                "lane_id": {
-                                  "anyOf": [
-                                    {
-                                      "format": "uuid",
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "destination_id": {
-                              "anyOf": [
-                                {
-                                  "format": "uuid",
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "creative_ids": {
-                              "default": [],
-                              "items": {
-                                "format": "uuid",
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "media_file_ids": {
-                              "default": [],
-                              "items": {
-                                "format": "uuid",
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "variation_ids": {
-                              "default": [],
-                              "items": {
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "locales": {
-                              "default": [],
-                              "items": {
-                                "type": "string"
-                              },
-                              "maxItems": 100,
-                              "type": "array"
-                            },
-                            "launch_ids": {
-                              "default": [],
-                              "items": {
-                                "format": "uuid",
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "action_type": {
-                              "anyOf": [
-                                {
-                                  "maxLength": 150,
-                                  "minLength": 1,
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "attribution_window": {
-                              "anyOf": [
-                                {
-                                  "enum": [
-                                    "1d_click",
-                                    "7d_click",
-                                    "1d_view"
-                                  ],
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "metrics": {
-                              "default": [],
-                              "items": {
-                                "anyOf": [
-                                  {
-                                    "enum": [
-                                      "spend",
-                                      "impressions",
-                                      "clicks",
-                                      "conversions",
-                                      "conversion_value",
-                                      "ctr",
-                                      "cpm",
-                                      "cpc",
-                                      "cpa",
-                                      "roas"
-                                    ],
-                                    "type": "string"
-                                  },
-                                  {
-                                    "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
-                                    "type": "string"
-                                  }
-                                ]
-                              },
-                              "maxItems": 10,
-                              "type": "array"
-                            },
-                            "conditions": {
-                              "default": [],
-                              "items": {
-                                "additionalProperties": false,
-                                "description": "Compare one observed metric to the supplied threshold.",
-                                "properties": {
-                                  "metric_ref": {
-                                    "anyOf": [
-                                      {
-                                        "enum": [
-                                          "spend",
-                                          "impressions",
-                                          "clicks",
-                                          "conversions",
-                                          "conversion_value",
-                                          "ctr",
-                                          "cpm",
-                                          "cpc",
-                                          "cpa",
-                                          "roas"
-                                        ],
-                                        "type": "string"
-                                      },
-                                      {
-                                        "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
-                                        "type": "string"
-                                      }
-                                    ]
-                                  },
-                                  "op": {
-                                    "enum": [
-                                      "gte",
-                                      "gt",
-                                      "lte",
-                                      "lt",
-                                      "eq"
-                                    ],
-                                    "type": "string"
-                                  },
-                                  "value": {
-                                    "anyOf": [
-                                      {
-                                        "type": "number"
-                                      },
-                                      {
-                                        "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,76}|(?=[\\d.]{1,77}0*$)\\d*\\.\\d*0*$)",
-                                        "type": "string"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "metric_ref",
-                                  "op",
-                                  "value"
-                                ],
-                                "type": "object"
-                              },
-                              "maxItems": 20,
-                              "type": "array"
-                            },
-                            "order_by": {
-                              "anyOf": [
-                                {
-                                  "anyOf": [
-                                    {
-                                      "enum": [
-                                        "spend",
-                                        "impressions",
-                                        "clicks",
-                                        "conversions",
-                                        "conversion_value",
-                                        "ctr",
-                                        "cpm",
-                                        "cpc",
-                                        "cpa",
-                                        "roas"
-                                      ],
-                                      "type": "string"
-                                    },
-                                    {
-                                      "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
-                                      "type": "string"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "order_direction": {
-                              "default": "desc",
-                              "enum": [
-                                "asc",
-                                "desc"
-                              ],
-                              "type": "string"
-                            },
-                            "top": {
-                              "anyOf": [
-                                {
-                                  "maximum": 5000,
-                                  "minimum": 1,
-                                  "type": "integer"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            }
-                          },
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "media_intake": {
-                      "anyOf": [
-                        {
-                          "additionalProperties": true,
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "tag_ids": {
-                      "default": [],
-                      "items": {
-                        "format": "uuid",
-                        "type": "string"
-                      },
-                      "maxItems": 100,
-                      "type": "array"
-                    },
-                    "name_contains": {
-                      "anyOf": [
-                        {
-                          "maxLength": 200,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "formats": {
-                      "default": [],
-                      "items": {
-                        "enum": [
-                          "single_image",
-                          "single_video",
-                          "carousel",
-                          "collection",
-                          "flexible",
-                          "existing_post",
-                          "catalog"
-                        ],
-                        "type": "string"
-                      },
-                      "type": "array"
-                    },
-                    "all_files": {
-                      "default": false,
-                      "type": "boolean"
-                    },
-                    "language_delivery": {
-                      "anyOf": [
-                        {
-                          "enum": [
-                            "separate",
-                            "multilingual"
-                          ],
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null,
-                      "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
-                    },
-                    "default_language": {
-                      "anyOf": [
-                        {
-                          "maxLength": 35,
-                          "minLength": 2,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null,
-                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
-                    },
-                    "max_ads_per_set": {
-                      "anyOf": [
-                        {
-                          "maximum": 1000,
-                          "minimum": 1,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "shared_copy": {
-                      "anyOf": [
-                        {
-                          "additionalProperties": false,
-                          "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
-                          "properties": {
-                            "cta": {
-                              "anyOf": [
-                                {
-                                  "maxLength": 100,
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null,
-                              "description": "Wins over the CTA of a creative and of its languages."
-                            },
-                            "by_locale": {
-                              "additionalProperties": {
-                                "additionalProperties": false,
-                                "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
-                                "properties": {
-                                  "headline": {
-                                    "anyOf": [
-                                      {
-                                        "maxLength": 1000,
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "default": null
-                                  },
-                                  "primary_text": {
-                                    "anyOf": [
-                                      {
-                                        "maxLength": 10000,
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "default": null
-                                  },
-                                  "description": {
-                                    "anyOf": [
-                                      {
-                                        "maxLength": 1000,
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "default": null
-                                  }
-                                },
-                                "type": "object"
-                              },
-                              "maxProperties": 100,
-                              "type": "object"
-                            }
-                          },
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null,
-                      "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
-                    }
-                  },
-                  "required": [
-                    "source",
-                    "template_version_id",
-                    "destination_refs",
-                    "identity"
-                  ],
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "trigger": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Describe a manual, calendar or supply event.",
-                  "properties": {
-                    "kind": {
-                      "default": "manual",
-                      "enum": [
-                        "manual",
-                        "calendar",
-                        "supply"
-                      ],
-                      "type": "string"
-                    },
-                    "timezone": {
-                      "default": "UTC",
-                      "type": "string"
-                    },
-                    "due_at": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "cron_expression": {
-                      "anyOf": [
-                        {
-                          "maxLength": 100,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "settle_seconds": {
-                      "default": 0,
-                      "maximum": 604800,
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "minimum_ready": {
-                      "default": 1,
-                      "maximum": 1000,
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "deadline": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    }
-                  },
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "expected_snapshot_digest": {
-              "anyOf": [
-                {
-                  "pattern": "^[0-9a-f]{64}$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            }
-          },
-          "required": [
-            "request_key",
-            "ad_account_id",
-            "operation",
-            "purpose",
-            "template_version_id",
-            "selection"
-          ],
-          "type": "object"
-        },
-        "cron_expression": {
-          "maxLength": 100,
-          "minLength": 9,
-          "type": "string"
-        },
-        "timezone": {
-          "type": "string"
-        },
-        "batch_limit": {
-          "maximum": 1000,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "batch_budget_limit_minor": {
-          "exclusiveMinimum": 0,
-          "type": "integer"
-        },
-        "enabled": {
-          "default": true,
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "name",
-        "request",
-        "cron_expression",
-        "timezone",
-        "batch_limit",
-        "batch_budget_limit_minor"
-      ],
-      "type": "object"
-    }
-  },
-  "required": [
-    "data"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
-<span id="launcher-schedules-change-status" />
-
-## launcher_schedules_change_status
-
-Pause or resume future admissions; preserve already created occurrence snapshots.
-
-**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `ad_account_id` | uuid | Required |
-| `schedule_id` | uuid | Required |
-| `enabled` | boolean | Required |
-| `expected_version` | integer | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "ad_account_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "schedule_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "enabled": {
-      "type": "boolean"
-    },
-    "expected_version": {
-      "minimum": 1,
-      "type": "integer"
-    }
-  },
-  "required": [
-    "ad_account_id",
-    "schedule_id",
-    "enabled",
-    "expected_version"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
-<span id="launcher-schedules-list" />
-
-## launcher_schedules_list
-
-List pinned recurring schedules in the currently authorized account.
-
-**Access:** `mcp:read`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `ad_account_id` | uuid | Required |
-| `limit` | integer | `50` |
-| `after_id` | uuid or null | `null` |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "ad_account_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "limit": {
-      "default": 50,
-      "maximum": 100,
-      "minimum": 1,
-      "type": "integer"
-    },
-    "after_id": {
-      "anyOf": [
-        {
-          "format": "uuid",
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "type": [
-        "string",
-        "null"
-      ]
-    }
-  },
-  "required": [
-    "ad_account_id"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
-<span id="launcher-schedules-get" />
-
-## launcher_schedules_get
-
-Read a retained schedule definition and exact version references.
-
-**Access:** `mcp:read`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `ad_account_id` | uuid | Required |
-| `schedule_id` | uuid | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "ad_account_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "schedule_id": {
-      "format": "uuid",
-      "type": "string"
-    }
-  },
-  "required": [
-    "ad_account_id",
-    "schedule_id"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
-<span id="launcher-schedules-update" />
-
-## launcher_schedules_update
-
-Save future settings; claimed occurrences keep their snapshot.
-
-**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `schedule_id` | uuid | Required |
-| `data` | object | Required |
-| `expected_version` | integer | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "schedule_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "data": {
-      "additionalProperties": false,
-      "description": "Workspace content and an explicit account define future runs.",
-      "properties": {
-        "schema_version": {
-          "const": 1,
-          "default": 1,
-          "type": "integer"
-        },
-        "name": {
-          "maxLength": 200,
-          "minLength": 1,
-          "type": "string"
-        },
-        "request": {
-          "additionalProperties": false,
-          "description": "Brandless public schema with legacy receipt parsing for exact retries.",
-          "properties": {
-            "schema_version": {
-              "const": 1,
-              "default": 1,
-              "type": "integer"
-            },
-            "name": {
-              "default": "Launch",
-              "maxLength": 200,
-              "minLength": 1,
-              "type": "string"
-            },
-            "request_key": {
-              "maxLength": 200,
-              "minLength": 1,
-              "type": "string"
-            },
-            "ad_account_id": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "operation": {
-              "enum": [
-                "test",
-                "promote",
-                "refresh"
-              ],
-              "type": "string"
-            },
-            "purpose": {
-              "enum": [
-                "test",
-                "scale"
-              ],
-              "type": "string"
-            },
-            "template_version_id": {
-              "format": "uuid",
-              "type": "string"
-            },
-            "selection": {
-              "additionalProperties": false,
-              "description": "Direct or pinned collection selection with explicit exclusions.",
-              "properties": {
-                "schema_version": {
-                  "const": 1,
-                  "default": 1,
-                  "type": "integer"
-                },
-                "kind": {
-                  "enum": [
-                    "direct",
-                    "fixed",
-                    "smart",
-                    "media",
-                    "filter"
-                  ],
-                  "type": "string"
-                },
-                "media_file_ids": {
-                  "default": [],
-                  "items": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "maxItems": 1000,
-                  "type": "array"
-                },
-                "creative_ids": {
-                  "default": [],
-                  "items": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "maxItems": 1000,
-                  "type": "array"
-                },
-                "creative_versions": {
-                  "default": [],
-                  "items": {
-                    "additionalProperties": false,
-                    "description": "Pin one saved content version to its authorized family.",
-                    "properties": {
-                      "schema_version": {
-                        "const": 1,
-                        "default": 1,
-                        "type": "integer"
-                      },
-                      "creative_id": {
-                        "format": "uuid",
-                        "type": "string"
-                      },
-                      "creative_version_id": {
-                        "format": "uuid",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "creative_id",
-                      "creative_version_id"
-                    ],
-                    "type": "object"
-                  },
-                  "maxItems": 1000,
-                  "type": "array"
-                },
-                "excluded_ids": {
-                  "default": [],
-                  "items": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "maxItems": 1000,
-                  "type": "array"
-                },
-                "collection_id": {
-                  "anyOf": [
-                    {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null
-                },
-                "source_lock_version": {
-                  "anyOf": [
-                    {
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null
-                },
-                "filter_spec": {
-                  "anyOf": [
-                    {
-                      "additionalProperties": false,
-                      "description": "Versioned server filter definition.",
-                      "properties": {
-                        "schema_version": {
-                          "const": 1,
-                          "default": 1,
-                          "type": "integer"
-                        },
-                        "conditions": {
-                          "default": [],
-                          "items": {
-                            "additionalProperties": false,
-                            "description": "Conditions combine with AND; their values combine with OR.",
-                            "properties": {
-                              "schema_version": {
-                                "const": 1,
-                                "default": 1,
-                                "type": "integer"
-                              },
-                              "field": {
-                                "enum": [
-                                  "name",
-                                  "concept",
-                                  "language",
-                                  "format",
-                                  "tags",
-                                  "source",
-                                  "imported_at"
-                                ],
-                                "type": "string"
-                              },
-                              "operator": {
-                                "enum": [
-                                  "eq",
-                                  "contains",
-                                  "in",
-                                  "gte",
-                                  "lte"
-                                ],
-                                "type": "string"
-                              },
-                              "values": {
-                                "items": {
-                                  "type": "string"
-                                },
-                                "maxItems": 100,
-                                "minItems": 1,
-                                "type": "array"
-                              }
-                            },
-                            "required": [
-                              "field",
-                              "operator",
-                              "values"
-                            ],
-                            "type": "object"
-                          },
-                          "maxItems": 30,
-                          "type": "array"
-                        }
-                      },
-                      "type": "object"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null
-                }
-              },
-              "required": [
-                "kind"
-              ],
-              "type": "object"
-            },
-            "repeat_across_groups": {
-              "default": false,
-              "type": "boolean"
-            },
-            "manual_groups": {
-              "default": [],
-              "items": {
-                "additionalProperties": false,
-                "description": "Assign exact versions, or legacy unambiguous families, to one ad set.",
-                "properties": {
-                  "schema_version": {
-                    "const": 1,
-                    "default": 1,
-                    "type": "integer"
-                  },
-                  "group_key": {
-                    "maxLength": 200,
-                    "minLength": 1,
-                    "type": "string"
-                  },
-                  "creative_ids": {
-                    "default": [],
-                    "items": {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    "maxItems": 1000,
-                    "type": "array"
-                  },
-                  "creative_version_ids": {
-                    "default": [],
-                    "items": {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    "maxItems": 1000,
-                    "type": "array"
-                  },
-                  "targeting": {
-                    "anyOf": [
-                      {
-                        "additionalProperties": false,
-                        "description": "Country and audience controls with independent exclusions.",
-                        "properties": {
-                          "schema_version": {
-                            "const": 1,
-                            "default": 1,
-                            "type": "integer"
-                          },
-                          "countries": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "excluded_countries": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "included_locations": {
-                            "default": [],
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "Exact location-search reference with optional city radius.",
-                              "properties": {
-                                "schema_version": {
-                                  "const": 1,
-                                  "default": 1,
-                                  "type": "integer"
-                                },
-                                "kind": {
-                                  "enum": [
-                                    "region",
-                                    "city",
-                                    "zip"
-                                  ],
-                                  "type": "string"
-                                },
-                                "key": {
-                                  "maxLength": 100,
-                                  "minLength": 1,
-                                  "type": "string"
-                                },
-                                "radius": {
-                                  "anyOf": [
-                                    {
-                                      "exclusiveMinimum": 0,
-                                      "maximum": 1000,
-                                      "type": "integer"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                },
-                                "distance_unit": {
-                                  "anyOf": [
-                                    {
-                                      "enum": [
-                                        "kilometer",
-                                        "mile"
-                                      ],
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "key"
-                              ],
-                              "type": "object"
-                            },
-                            "maxItems": 100,
-                            "type": "array"
-                          },
-                          "excluded_locations": {
-                            "default": [],
-                            "items": {
-                              "additionalProperties": false,
-                              "description": "Exact location-search reference with optional city radius.",
-                              "properties": {
-                                "schema_version": {
-                                  "const": 1,
-                                  "default": 1,
-                                  "type": "integer"
-                                },
-                                "kind": {
-                                  "enum": [
-                                    "region",
-                                    "city",
-                                    "zip"
-                                  ],
-                                  "type": "string"
-                                },
-                                "key": {
-                                  "maxLength": 100,
-                                  "minLength": 1,
-                                  "type": "string"
-                                },
-                                "radius": {
-                                  "anyOf": [
-                                    {
-                                      "exclusiveMinimum": 0,
-                                      "maximum": 1000,
-                                      "type": "integer"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                },
-                                "distance_unit": {
-                                  "anyOf": [
-                                    {
-                                      "enum": [
-                                        "kilometer",
-                                        "mile"
-                                      ],
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "key"
-                              ],
-                              "type": "object"
-                            },
-                            "maxItems": 100,
-                            "type": "array"
-                          },
-                          "genders": {
-                            "default": [],
-                            "items": {
-                              "enum": [
-                                1,
-                                2
-                              ],
-                              "type": "integer"
-                            },
-                            "type": "array"
-                          },
-                          "user_os": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "maxItems": 10,
-                            "type": "array"
-                          },
-                          "user_device": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "maxItems": 100,
-                            "type": "array"
-                          },
-                          "advantage_audience": {
-                            "anyOf": [
-                              {
-                                "type": "boolean"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          },
-                          "custom_audiences": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "excluded_custom_audiences": {
-                            "default": [],
-                            "items": {
-                              "type": "string"
-                            },
-                            "type": "array"
-                          },
-                          "locales": {
-                            "default": [],
-                            "items": {
-                              "type": "integer"
-                            },
-                            "type": "array"
-                          },
-                          "age_min": {
-                            "anyOf": [
-                              {
-                                "maximum": 65,
-                                "minimum": 13,
-                                "type": "integer"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          },
-                          "age_max": {
-                            "anyOf": [
-                              {
-                                "maximum": 65,
-                                "minimum": 13,
-                                "type": "integer"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          },
-                          "audience_semantics": {
-                            "default": "control",
-                            "enum": [
-                              "control",
-                              "suggestion"
-                            ],
-                            "type": "string"
-                          },
-                          "user_age_unknown": {
-                            "anyOf": [
-                              {
-                                "type": "boolean"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "default": null
-                          },
-                          "location_types": {
-                            "default": [],
-                            "items": {
-                              "enum": [
-                                "home",
-                                "recent",
-                                "travel_in",
-                                "frequently_in"
-                              ],
-                              "type": "string"
-                            },
-                            "maxItems": 4,
-                            "type": "array"
-                          }
-                        },
-                        "type": "object"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "default": null
-                  },
-                  "budget": {
-                    "anyOf": [
-                      {
-                        "additionalProperties": false,
-                        "description": "One budget owner and period using integer currency minor units.",
-                        "properties": {
-                          "schema_version": {
-                            "const": 1,
-                            "default": 1,
-                            "type": "integer"
-                          },
-                          "owner": {
-                            "enum": [
-                              "campaign",
-                              "adset"
-                            ],
-                            "type": "string"
-                          },
-                          "period": {
-                            "enum": [
-                              "daily",
-                              "lifetime"
-                            ],
-                            "type": "string"
-                          },
-                          "amount_minor": {
-                            "exclusiveMinimum": 0,
-                            "maximum": 9223372036854775807,
-                            "type": "integer"
-                          },
-                          "currency": {
-                            "pattern": "^[A-Z]{3}$",
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "owner",
-                          "period",
-                          "amount_minor",
-                          "currency"
-                        ],
-                        "type": "object"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "default": null
-                  }
-                },
-                "required": [
-                  "group_key"
-                ],
-                "type": "object"
-              },
-              "maxItems": 100,
-              "type": "array"
-            },
-            "requested_status": {
-              "description": "Requested provider status, distinct from actual delivery.",
-              "enum": [
-                "PAUSED",
-                "ACTIVE"
-              ],
-              "type": "string",
-              "default": "PAUSED"
-            },
-            "scheduled_at": {
-              "anyOf": [
-                {
-                  "format": "date-time",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "source_launch_item_ids": {
-              "default": [],
-              "items": {
-                "format": "uuid",
-                "type": "string"
-              },
-              "type": "array"
-            },
-            "target": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Exact provider target chosen from fresh account reads.",
-                  "properties": {
-                    "schema_version": {
-                      "const": 1,
-                      "default": 1,
-                      "type": "integer"
-                    },
-                    "campaign_id": {
-                      "maxLength": 100,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "adset_id": {
-                      "maxLength": 100,
-                      "minLength": 1,
-                      "type": "string"
-                    },
-                    "settings_fingerprint": {
-                      "pattern": "^[0-9a-f]{64}$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "campaign_id",
-                    "adset_id",
-                    "settings_fingerprint"
-                  ],
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "retest_reason": {
-              "anyOf": [
-                {
-                  "maxLength": 2000,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "replacement": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "A new request links a bounded corrected subset to retained source history.",
-                  "properties": {
-                    "schema_version": {
-                      "const": 1,
-                      "default": 1,
-                      "type": "integer"
-                    },
-                    "launch_id": {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    "expected_version": {
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "items": {
-                      "items": {
-                        "additionalProperties": false,
-                        "description": "Fence one failed assignment and the exact approved corrected version.",
-                        "properties": {
-                          "schema_version": {
-                            "const": 1,
-                            "default": 1,
-                            "type": "integer"
-                          },
-                          "source_item_id": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "creative_version_id": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "expected_ad_attempt": {
-                            "minimum": 0,
-                            "type": "integer"
-                          }
-                        },
-                        "required": [
-                          "source_item_id",
-                          "creative_version_id",
-                          "expected_ad_attempt"
-                        ],
-                        "type": "object"
-                      },
-                      "maxItems": 1000,
-                      "minItems": 1,
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "launch_id",
-                    "expected_version",
-                    "items"
-                  ],
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "settings": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Share source selection and delivery inputs across Launches and Lanes.",
-                  "properties": {
-                    "source": {
-                      "enum": [
-                        "creatives",
-                        "media"
-                      ],
-                      "type": "string"
-                    },
-                    "source_ids": {
-                      "anyOf": [
-                        {
-                          "items": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "maxItems": 1000,
-                          "minItems": 1,
-                          "type": "array"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "template_version_id": {
-                      "format": "uuid",
-                      "type": "string"
-                    },
-                    "destination_refs": {
-                      "items": {
-                        "additionalProperties": false,
-                        "description": "Select one immutable Destination revision.",
-                        "properties": {
-                          "destination_id": {
-                            "format": "uuid",
-                            "type": "string"
-                          },
-                          "revision": {
-                            "minimum": 1,
-                            "type": "integer"
-                          }
-                        },
-                        "required": [
-                          "destination_id",
-                          "revision"
-                        ],
-                        "type": "object"
-                      },
-                      "maxItems": 50,
-                      "minItems": 1,
-                      "type": "array"
-                    },
-                    "identity": {
-                      "additionalProperties": false,
-                      "description": "Identify the Page and optional Instagram identity for this run.",
-                      "properties": {
-                        "page_id": {
-                          "maxLength": 300,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        "instagram_actor_id": {
-                          "anyOf": [
-                            {
-                              "maxLength": 300,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "default": null
-                        }
-                      },
-                      "required": [
-                        "page_id"
-                      ],
-                      "type": "object"
-                    },
-                    "selected_locales": {
-                      "default": [],
-                      "items": {
-                        "type": "string"
-                      },
-                      "maxItems": 100,
-                      "type": "array"
-                    },
-                    "performance_filter": {
-                      "anyOf": [
-                        {
-                          "additionalProperties": false,
-                          "description": "Read or qualify confirmed ads over whole account-local days.",
-                          "properties": {
-                            "window_days": {
-                              "default": 7,
-                              "enum": [
-                                7,
-                                14,
-                                30,
-                                "all"
-                              ],
-                              "title": "Window Days"
-                            },
-                            "date_to": {
-                              "anyOf": [
-                                {
-                                  "format": "date",
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "unit": {
-                              "enum": [
-                                "ad",
-                                "ad_set",
-                                "campaign",
-                                "launch",
-                                "creative",
-                                "variation",
-                                "variation_locale",
-                                "media_asset"
-                              ],
-                              "type": "string",
-                              "default": "ad"
-                            },
-                            "group_ids": {
-                              "default": [],
-                              "items": {
-                                "maxLength": 1024,
-                                "minLength": 1,
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "source": {
-                              "additionalProperties": false,
-                              "description": "Limit source mappings before grouping and ranking.",
-                              "properties": {
-                                "kind": {
-                                  "default": "all",
-                                  "enum": [
-                                    "all",
-                                    "lane",
-                                    "manual",
-                                    "creatives",
-                                    "media"
-                                  ],
-                                  "type": "string"
-                                },
-                                "lane_id": {
-                                  "anyOf": [
-                                    {
-                                      "format": "uuid",
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "default": null
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "destination_id": {
-                              "anyOf": [
-                                {
-                                  "format": "uuid",
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "creative_ids": {
-                              "default": [],
-                              "items": {
-                                "format": "uuid",
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "media_file_ids": {
-                              "default": [],
-                              "items": {
-                                "format": "uuid",
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "variation_ids": {
-                              "default": [],
-                              "items": {
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "locales": {
-                              "default": [],
-                              "items": {
-                                "type": "string"
-                              },
-                              "maxItems": 100,
-                              "type": "array"
-                            },
-                            "launch_ids": {
-                              "default": [],
-                              "items": {
-                                "format": "uuid",
-                                "type": "string"
-                              },
-                              "maxItems": 5000,
-                              "type": "array"
-                            },
-                            "action_type": {
-                              "anyOf": [
-                                {
-                                  "maxLength": 150,
-                                  "minLength": 1,
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "attribution_window": {
-                              "anyOf": [
-                                {
-                                  "enum": [
-                                    "1d_click",
-                                    "7d_click",
-                                    "1d_view"
-                                  ],
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "metrics": {
-                              "default": [],
-                              "items": {
-                                "anyOf": [
-                                  {
-                                    "enum": [
-                                      "spend",
-                                      "impressions",
-                                      "clicks",
-                                      "conversions",
-                                      "conversion_value",
-                                      "ctr",
-                                      "cpm",
-                                      "cpc",
-                                      "cpa",
-                                      "roas"
-                                    ],
-                                    "type": "string"
-                                  },
-                                  {
-                                    "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
-                                    "type": "string"
-                                  }
-                                ]
-                              },
-                              "maxItems": 10,
-                              "type": "array"
-                            },
-                            "conditions": {
-                              "default": [],
-                              "items": {
-                                "additionalProperties": false,
-                                "description": "Compare one observed metric to the supplied threshold.",
-                                "properties": {
-                                  "metric_ref": {
-                                    "anyOf": [
-                                      {
-                                        "enum": [
-                                          "spend",
-                                          "impressions",
-                                          "clicks",
-                                          "conversions",
-                                          "conversion_value",
-                                          "ctr",
-                                          "cpm",
-                                          "cpc",
-                                          "cpa",
-                                          "roas"
-                                        ],
-                                        "type": "string"
-                                      },
-                                      {
-                                        "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
-                                        "type": "string"
-                                      }
-                                    ]
-                                  },
-                                  "op": {
-                                    "enum": [
-                                      "gte",
-                                      "gt",
-                                      "lte",
-                                      "lt",
-                                      "eq"
-                                    ],
-                                    "type": "string"
-                                  },
-                                  "value": {
-                                    "anyOf": [
-                                      {
-                                        "type": "number"
-                                      },
-                                      {
-                                        "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,76}|(?=[\\d.]{1,77}0*$)\\d*\\.\\d*0*$)",
-                                        "type": "string"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "metric_ref",
-                                  "op",
-                                  "value"
-                                ],
-                                "type": "object"
-                              },
-                              "maxItems": 20,
-                              "type": "array"
-                            },
-                            "order_by": {
-                              "anyOf": [
-                                {
-                                  "anyOf": [
-                                    {
-                                      "enum": [
-                                        "spend",
-                                        "impressions",
-                                        "clicks",
-                                        "conversions",
-                                        "conversion_value",
-                                        "ctr",
-                                        "cpm",
-                                        "cpc",
-                                        "cpa",
-                                        "roas"
-                                      ],
-                                      "type": "string"
-                                    },
-                                    {
-                                      "pattern": "^custom:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
-                                      "type": "string"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "order_direction": {
-                              "default": "desc",
-                              "enum": [
-                                "asc",
-                                "desc"
-                              ],
-                              "type": "string"
-                            },
-                            "top": {
-                              "anyOf": [
-                                {
-                                  "maximum": 5000,
-                                  "minimum": 1,
-                                  "type": "integer"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            }
-                          },
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "media_intake": {
-                      "anyOf": [
-                        {
-                          "additionalProperties": true,
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "tag_ids": {
-                      "default": [],
-                      "items": {
-                        "format": "uuid",
-                        "type": "string"
-                      },
-                      "maxItems": 100,
-                      "type": "array"
-                    },
-                    "name_contains": {
-                      "anyOf": [
-                        {
-                          "maxLength": 200,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "formats": {
-                      "default": [],
-                      "items": {
-                        "enum": [
-                          "single_image",
-                          "single_video",
-                          "carousel",
-                          "collection",
-                          "flexible",
-                          "existing_post",
-                          "catalog"
-                        ],
-                        "type": "string"
-                      },
-                      "type": "array"
-                    },
-                    "all_files": {
-                      "default": false,
-                      "type": "boolean"
-                    },
-                    "language_delivery": {
-                      "anyOf": [
-                        {
-                          "enum": [
-                            "separate",
-                            "multilingual"
-                          ],
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null,
-                      "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
-                    },
-                    "default_language": {
-                      "anyOf": [
-                        {
-                          "maxLength": 35,
-                          "minLength": 2,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null,
-                      "description": "One ad with all languages (DLO) only: the language shown when a person's language is not in the ad, used when the ad has it. Empty: the Template's default language, else each creative's default language."
-                    },
-                    "max_ads_per_set": {
-                      "anyOf": [
-                        {
-                          "maximum": 1000,
-                          "minimum": 1,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "shared_copy": {
-                      "anyOf": [
-                        {
-                          "additionalProperties": false,
-                          "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
-                          "properties": {
-                            "cta": {
-                              "anyOf": [
-                                {
-                                  "maxLength": 100,
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null,
-                              "description": "Wins over the CTA of a creative and of its languages."
-                            },
-                            "by_locale": {
-                              "additionalProperties": {
-                                "additionalProperties": false,
-                                "description": "Copy for one language, written in the Launch or the Lane; it wins over a creative's.",
-                                "properties": {
-                                  "headline": {
-                                    "anyOf": [
-                                      {
-                                        "maxLength": 1000,
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "default": null
-                                  },
-                                  "primary_text": {
-                                    "anyOf": [
-                                      {
-                                        "maxLength": 10000,
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "default": null
-                                  },
-                                  "description": {
-                                    "anyOf": [
-                                      {
-                                        "maxLength": 1000,
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "default": null
-                                  }
-                                },
-                                "type": "object"
-                              },
-                              "maxProperties": 100,
-                              "type": "object"
-                            }
-                          },
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null,
-                      "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
-                    }
-                  },
-                  "required": [
-                    "source",
-                    "template_version_id",
-                    "destination_refs",
-                    "identity"
-                  ],
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "trigger": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Describe a manual, calendar or supply event.",
-                  "properties": {
-                    "kind": {
-                      "default": "manual",
-                      "enum": [
-                        "manual",
-                        "calendar",
-                        "supply"
-                      ],
-                      "type": "string"
-                    },
-                    "timezone": {
-                      "default": "UTC",
-                      "type": "string"
-                    },
-                    "due_at": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "cron_expression": {
-                      "anyOf": [
-                        {
-                          "maxLength": 100,
-                          "minLength": 1,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    },
-                    "settle_seconds": {
-                      "default": 0,
-                      "maximum": 604800,
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "minimum_ready": {
-                      "default": 1,
-                      "maximum": 1000,
-                      "minimum": 1,
-                      "type": "integer"
-                    },
-                    "deadline": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null
-                    }
-                  },
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "expected_snapshot_digest": {
-              "anyOf": [
-                {
-                  "pattern": "^[0-9a-f]{64}$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            }
-          },
-          "required": [
-            "request_key",
-            "ad_account_id",
-            "operation",
-            "purpose",
-            "template_version_id",
-            "selection"
-          ],
-          "type": "object"
-        },
-        "cron_expression": {
-          "maxLength": 100,
-          "minLength": 9,
-          "type": "string"
-        },
-        "timezone": {
-          "type": "string"
-        },
-        "batch_limit": {
-          "maximum": 1000,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "batch_budget_limit_minor": {
-          "exclusiveMinimum": 0,
-          "type": "integer"
-        },
-        "enabled": {
-          "default": true,
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "name",
-        "request",
-        "cron_expression",
-        "timezone",
-        "batch_limit",
-        "batch_budget_limit_minor"
-      ],
-      "type": "object"
-    },
-    "expected_version": {
-      "minimum": 1,
-      "type": "integer"
-    }
-  },
-  "required": [
-    "schedule_id",
-    "data",
-    "expected_version"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
 
 <span id="launcher-account-limits-get" />
 
@@ -3377,7 +188,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_create
 
-Save the confirmed Lane trigger and delivery status. Its ads start PAUSED or ACTIVE as saved in the template. Reuse request_key when retrying the same create so it returns the saved Lane.
+Save the confirmed Lane trigger and delivery status. Its ads start PAUSED or ACTIVE as saved in the template. Reuse request_key when retrying the same create so it returns the saved Lane. settings.language_mode is separate (one ad per language) or dlo (one ad with all languages); empty uses the template's mode. settings.shared_copy is the Lane's copy: empty uses each Creative's copy; by_locale (per language, or "*" for all languages, only the fields to replace) and cta write copy for this Lane; saved_copy_id alone uses a Copy library entry, so the Lane launches the entry's current text from its next launch.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3852,15 +663,24 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "formats": {
               "default": [],
+              "description": "Creative formats to launch: \"single\", \"carousel\", \"flexible\". Empty: all.",
               "items": {
                 "enum": [
-                  "single_image",
-                  "single_video",
+                  "single",
                   "carousel",
-                  "collection",
-                  "flexible",
-                  "existing_post",
-                  "catalog"
+                  "flexible"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "media_types": {
+              "default": [],
+              "description": "Variation media types to launch: \"image\", \"video\". Empty: both.",
+              "items": {
+                "enum": [
+                  "image",
+                  "video"
                 ],
                 "type": "string"
               },
@@ -3870,12 +690,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "default": false,
               "type": "boolean"
             },
-            "language_delivery": {
+            "language_mode": {
               "anyOf": [
                 {
                   "enum": [
                     "separate",
-                    "multilingual"
+                    "dlo"
                   ],
                   "type": "string"
                 },
@@ -3884,7 +704,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null,
-              "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+              "description": "\"separate\": one ad per variation and language. \"dlo\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
             },
             "default_language": {
               "anyOf": [
@@ -3917,7 +737,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "anyOf": [
                 {
                   "additionalProperties": false,
-                  "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
+                  "description": "Launch or Lane copy change: it wins over each creative's copy (spec 19 rule 2).\n\n``by_locale`` holds only the fields to replace, per language; the key ``*`` is for\nall languages, and a language's own entry wins over it.",
                   "properties": {
                     "cta": {
                       "anyOf": [
@@ -3930,7 +750,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         }
                       ],
                       "default": null,
-                      "description": "Wins over the CTA of a creative and of its languages."
+                      "description": "Wins over the CTA of each creative and its carousel cards; \"NO_BUTTON\" sends no button."
                     },
                     "by_locale": {
                       "additionalProperties": {
@@ -3978,6 +798,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       },
                       "maxProperties": 100,
                       "type": "object"
+                    },
+                    "saved_copy_id": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "\"Use from library\": the Copy library entry whose current copy and CTA this Launch or Lane uses. Set alone: no cta or by_locale with it. Empty: the copy written here (by_locale, cta)."
                     }
                   },
                   "type": "object"
@@ -3987,7 +820,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null,
-              "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
+              "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy."
             }
           },
           "required": [
@@ -4101,11 +934,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "allow_own": {
               "default": false,
               "description": "\"Allow repeats\": send again what this Lane already sent.",
-              "type": "boolean"
-            },
-            "allow_other": {
-              "default": false,
-              "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
               "type": "boolean"
             },
             "exclude_used_files": {
@@ -4388,7 +1216,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_preview
 
-Preview an unsaved or saved Lane. The result also has structure (campaigns[{name, adsets[{name, ads}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No <tag> bucket last) and eligible_languages (distinct languages; eligible_locales counts ad and language pairs). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) so no separate creative read is needed. Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy), variation, creative, rule:<id>:<revision> (its tags in copy_rules) or destination_default (CTA only). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent by this Lane", "blocked: multilingual video" (null when only reason applies).
+Preview an unsaved or saved Lane. The result also has structure (campaigns[{name, adsets[{name, ads}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No <tag> bucket last) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) so no separate creative read is needed. language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, variation_default or creative_default (the default language); cta is shared, creative or destination_default (the Destination's button). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent by this Lane", "blocked: multilingual video" (null when only reason applies).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -4886,15 +1714,24 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 },
                 "formats": {
                   "default": [],
+                  "description": "Creative formats to launch: \"single\", \"carousel\", \"flexible\". Empty: all.",
                   "items": {
                     "enum": [
-                      "single_image",
-                      "single_video",
+                      "single",
                       "carousel",
-                      "collection",
-                      "flexible",
-                      "existing_post",
-                      "catalog"
+                      "flexible"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "media_types": {
+                  "default": [],
+                  "description": "Variation media types to launch: \"image\", \"video\". Empty: both.",
+                  "items": {
+                    "enum": [
+                      "image",
+                      "video"
                     ],
                     "type": "string"
                   },
@@ -4904,12 +1741,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "default": false,
                   "type": "boolean"
                 },
-                "language_delivery": {
+                "language_mode": {
                   "anyOf": [
                     {
                       "enum": [
                         "separate",
-                        "multilingual"
+                        "dlo"
                       ],
                       "type": "string"
                     },
@@ -4918,7 +1755,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                  "description": "\"separate\": one ad per variation and language. \"dlo\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
                 },
                 "default_language": {
                   "anyOf": [
@@ -4951,7 +1788,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "additionalProperties": false,
-                      "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
+                      "description": "Launch or Lane copy change: it wins over each creative's copy (spec 19 rule 2).\n\n``by_locale`` holds only the fields to replace, per language; the key ``*`` is for\nall languages, and a language's own entry wins over it.",
                       "properties": {
                         "cta": {
                           "anyOf": [
@@ -4964,7 +1801,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null,
-                          "description": "Wins over the CTA of a creative and of its languages."
+                          "description": "Wins over the CTA of each creative and its carousel cards; \"NO_BUTTON\" sends no button."
                         },
                         "by_locale": {
                           "additionalProperties": {
@@ -5012,6 +1849,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                           },
                           "maxProperties": 100,
                           "type": "object"
+                        },
+                        "saved_copy_id": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "\"Use from library\": the Copy library entry whose current copy and CTA this Launch or Lane uses. Set alone: no cta or by_locale with it. Empty: the copy written here (by_locale, cta)."
                         }
                       },
                       "type": "object"
@@ -5021,7 +1871,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
+                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy."
                 }
               },
               "required": [
@@ -5137,11 +1987,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "description": "\"Allow repeats\": send again what this Lane already sent.",
                   "type": "boolean"
                 },
-                "allow_other": {
-                  "default": false,
-                  "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
-                  "type": "boolean"
-                },
                 "exclude_used_files": {
                   "default": false,
                   "description": "Skip a file that any earlier Launch used, in that language.",
@@ -5250,7 +2095,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_queue
 
-Read the current Lane queue. The result also has structure (campaigns[{name, adsets[{name, ads}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No <tag> bucket last) and eligible_languages (distinct languages; eligible_locales counts ad and language pairs). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) so no separate creative read is needed. Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy), variation, creative, rule:<id>:<revision> (its tags in copy_rules) or destination_default (CTA only). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent by this Lane", "blocked: multilingual video" (null when only reason applies).
+Read the current Lane queue. The result also has structure (campaigns[{name, adsets[{name, ads}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No <tag> bucket last) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) so no separate creative read is needed. language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, variation_default or creative_default (the default language); cta is shared, creative or destination_default (the Destination's button). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent by this Lane", "blocked: multilingual video" (null when only reason applies).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -5417,7 +2262,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_update
 
-Update Lane settings.
+Update Lane settings. settings.language_mode and settings.shared_copy work as in launcher_lanes_create; expected_version is the Lane's revision.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -5901,15 +2746,24 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "formats": {
               "default": [],
+              "description": "Creative formats to launch: \"single\", \"carousel\", \"flexible\". Empty: all.",
               "items": {
                 "enum": [
-                  "single_image",
-                  "single_video",
+                  "single",
                   "carousel",
-                  "collection",
-                  "flexible",
-                  "existing_post",
-                  "catalog"
+                  "flexible"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "media_types": {
+              "default": [],
+              "description": "Variation media types to launch: \"image\", \"video\". Empty: both.",
+              "items": {
+                "enum": [
+                  "image",
+                  "video"
                 ],
                 "type": "string"
               },
@@ -5919,12 +2773,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "default": false,
               "type": "boolean"
             },
-            "language_delivery": {
+            "language_mode": {
               "anyOf": [
                 {
                   "enum": [
                     "separate",
-                    "multilingual"
+                    "dlo"
                   ],
                   "type": "string"
                 },
@@ -5933,7 +2787,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null,
-              "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+              "description": "\"separate\": one ad per variation and language. \"dlo\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
             },
             "default_language": {
               "anyOf": [
@@ -5966,7 +2820,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "anyOf": [
                 {
                   "additionalProperties": false,
-                  "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
+                  "description": "Launch or Lane copy change: it wins over each creative's copy (spec 19 rule 2).\n\n``by_locale`` holds only the fields to replace, per language; the key ``*`` is for\nall languages, and a language's own entry wins over it.",
                   "properties": {
                     "cta": {
                       "anyOf": [
@@ -5979,7 +2833,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         }
                       ],
                       "default": null,
-                      "description": "Wins over the CTA of a creative and of its languages."
+                      "description": "Wins over the CTA of each creative and its carousel cards; \"NO_BUTTON\" sends no button."
                     },
                     "by_locale": {
                       "additionalProperties": {
@@ -6027,6 +2881,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       },
                       "maxProperties": 100,
                       "type": "object"
+                    },
+                    "saved_copy_id": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "\"Use from library\": the Copy library entry whose current copy and CTA this Launch or Lane uses. Set alone: no cta or by_locale with it. Empty: the copy written here (by_locale, cta)."
                     }
                   },
                   "type": "object"
@@ -6036,7 +2903,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "default": null,
-              "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
+              "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy."
             }
           },
           "required": [
@@ -6152,11 +3019,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "description": "\"Allow repeats\": send again what this Lane already sent.",
               "type": "boolean"
             },
-            "allow_other": {
-              "default": false,
-              "description": "Kept for older clients; no effect. Other Launches and Lanes never block a Lane.",
-              "type": "boolean"
-            },
             "exclude_used_files": {
               "default": false,
               "description": "Skip a file that any earlier Launch used, in that language.",
@@ -6178,6 +3040,52 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "lane_id",
     "expected_version",
     "data"
+  ],
+  "type": "object"
+}
+```
+
+</Accordion>
+
+<span id="launcher-lanes-own-copy" />
+
+## launcher_lanes_own_copy
+
+Make my own copy: replace the Lane's Copy library link (saved_copy_id) with the entry's current text and CTA as the Lane's own copy; the entry's default-language text becomes the "*" (all languages) text. Later edits of the entry no longer change this Lane. expected_version is the Lane's revision.
+
+**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
+
+| Parameter | Type | Required / default |
+| --- | --- | --- |
+| `ad_account_id` | uuid | Required |
+| `lane_id` | uuid | Required |
+| `expected_version` | integer | Required |
+
+Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
+
+<Accordion title="Full input schema">
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ad_account_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "lane_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "expected_version": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ad_account_id",
+    "lane_id",
+    "expected_version"
   ],
   "type": "object"
 }

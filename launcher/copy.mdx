@@ -1,25 +1,37 @@
 ---
-title: "Set copy defaults"
-description: "Fill missing copy for a variation and language."
+title: "Set copy and languages"
+description: "See where each copy field of an ad comes from, and send languages as separate ads or one ad."
 ---
 
-Create a rule for one language. Add the tags that must match and enter the copy fields the rule supplies. A rule can provide a headline while another supplies the primary text.
+Each ad gets its headline, primary text and description one field at a time. For each ad, language and field, the first source that has text wins:
 
-During launch review, inspect each language. Superlaunch fills each field on its own, in this order:
+1. The copy change of the Launch or Lane for this language.
+2. The copy change of the Launch or Lane for all languages.
+3. The carousel card's copy for this language (headline and description only).
+4. The variation's own copy for this language.
+5. The Creative's copy for this language.
+6. The variation's own copy for the default language.
+7. The Creative's copy for the default language.
 
-1. The copy written in the Launch or Lane.
-2. The variation's own copy for that language.
-3. The Creative's copy for that language.
-4. A Copy rule for that language whose tags match the variation's tags.
+The call to action comes from the Launch or Lane when it sets one. Otherwise each carousel card uses its own call to action, then the Creative's. A Creative has one call to action for all languages. **No button** sends the ad without a button. **Destination's button** uses the button that fits the Destination the ad launches to, such as **Learn more** for a website; Creatives made from uploads and Google Drive imports start with it.
 
-The first source that has text for a field supplies it. Among Copy rules, a rule with more matching tag conditions takes precedence. A rule matches against the variation's combined tags: the Creative's tags plus the variation's own tags. A variation tag replaces a Creative tag of the same tag group. Fix missing text before you submit. A saved Launch retains each resolved field and its source.
+In the Creative editor, an empty field shows the text it inherits and where it comes from, such as **Uses English**. The launch review shows the source of each field. Fix missing text before you submit.
 
-The call to action follows the same order: the Launch or Lane, then the variation, then the Creative, then a Copy rule. If none of them supplies one, the Destination supplies its default. For example, a website uses **Learn more**. Review the resolved button and click URL for each language.
+## Copy for a Launch or Lane
 
-## Copy for a new launch
+The copy step of a Launch or Lane has three choices:
 
-Quick and Bulk launches have a **Copy** step after **Creatives**. Write a headline, primary text, description and call to action for each language. Each field that you write wins. An empty field uses the variation's copy, then the Creative's copy, then Copy rules. The preview shows the resolved copy for one ad and names the source of each field. Leave the step empty to use only the copy of each variation and Creative, and Copy rules.
+- **Creative's copy** uses each Creative's copy as described above.
+- **Write for this Lane** sets text for one language or for all languages. Write only the fields you want to replace; an empty field keeps the Creative's text. You can also set one call to action.
+- **Use from library** links an entry of the [Copy library](/launcher/copy-library). The Lane shows **Copy: from library** with the entry's name.
 
-## Copy for a Lane that launches creatives
+A Lane that uses library copy launches the entry's current text from its next launch. Ads that already launched keep their copy. Choose **Make my own copy** to turn the link into the Lane's own text; later edits of the entry then no longer change this Lane. The Lane keeps launching the same copy: the entry's default-language text becomes the Lane's text for all languages, and each other language of the entry keeps its own text.
 
-A Lane that launches saved Creatives fills each language in this order: the Lane's copy, the variation's own copy, the Creative's copy, then Copy rules. In the Lane's copy step, choose **Variation and creative copy, then Copy rules**, or choose **Write copy for this Lane** to set text and a call to action for every Creative. Each field that you write for the Lane wins over the copy of the variation and the Creative. A field that you leave empty uses their copy. Copy is not part of a Creative's identity, so the same files with different copy are one Creative.
+## Languages
+
+A Launch or Lane sends languages in one of two ways:
+
+- **Separate** makes one ad for each language of a variation.
+- **DLO** makes one ad for each variation with all its languages, so Meta shows each person their language.
+
+The template sets the default; a Launch or Lane can choose the other way. In DLO, a video or carousel variation with several languages cannot launch. The review lists it with the reason, and you change the setting before you submit.

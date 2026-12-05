@@ -290,7 +290,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_preview
 
-Resolve exact saved inputs and operation counts; preview reserves nothing. Pin selection.creative_versions with creative_id/creative_version_id pairs. Distinct versions of one creative can be selected together. language_delivery is the mode used (separate, or multilingual = one ad per variation with all languages, DLO) and default_language the chosen DLO default (null: each creative's own); in multilingual mode a video or carousel variation with several languages is blocked and submit is refused until the settings change. In ads, source.copy_sources names per language and field where the copy came from: shared (Launch copy), variation, creative, rule:<id>:<revision> (its tags in source.copy_rules) or destination_default (CTA only). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent", "blocked: multilingual video" (null when only reason applies).
+Resolve the launch and count its operations; preview reserves nothing. Creatives launch as they are now; the review is approved for their lock_version, so a Creative saved after the preview needs a new preview. language_mode is the mode used (separate: one ad per language; dlo: one ad per variation with all its languages) and default_language the chosen DLO default (null: each creative's own); in dlo mode a video or carousel variation with several languages is blocked and submit is refused until the settings change. settings.shared_copy changes the copy for this launch only: by_locale per language or "*" for all languages, and cta; or saved_copy_id to use a Copy library entry's current copy. In ads, source.copy_sources names per language and field where the copy came from: shared (this language), shared_all (all languages), card, variation, creative, variation_default or creative_default (the default language); cta is shared, creative or destination_default (the Destination's button). Each exclusion has reason_text in plain words: "no German file", "no copy", "already sent", "blocked: multilingual video" (null when only reason applies).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -313,7 +313,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
   "properties": {
     "request": {
       "additionalProperties": false,
-      "description": "Brandless public schema with legacy receipt parsing for exact retries.",
+      "description": "A workspace launch request with the snapshot digest the reviewer saw.",
       "properties": {
         "schema_version": {
           "const": 1,
@@ -356,7 +356,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         "selection": {
           "additionalProperties": false,
-          "description": "Direct or pinned collection selection with explicit exclusions.",
+          "description": "Direct Creatives, media files or the launch settings' filter, with exclusions.",
           "properties": {
             "schema_version": {
               "const": 1,
@@ -366,8 +366,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "kind": {
               "enum": [
                 "direct",
-                "fixed",
-                "smart",
                 "media",
                 "filter"
               ],
@@ -391,35 +389,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "maxItems": 1000,
               "type": "array"
             },
-            "creative_versions": {
-              "default": [],
-              "items": {
-                "additionalProperties": false,
-                "description": "Pin one saved content version to its authorized family.",
-                "properties": {
-                  "schema_version": {
-                    "const": 1,
-                    "default": 1,
-                    "type": "integer"
-                  },
-                  "creative_id": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "creative_version_id": {
-                    "format": "uuid",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "creative_id",
-                  "creative_version_id"
-                ],
-                "type": "object"
-              },
-              "maxItems": 1000,
-              "type": "array"
-            },
             "excluded_ids": {
               "default": [],
               "items": {
@@ -428,480 +397,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               },
               "maxItems": 1000,
               "type": "array"
-            },
-            "collection_id": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "source_lock_version": {
-              "anyOf": [
-                {
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "filter_spec": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Versioned server filter definition.",
-                  "properties": {
-                    "schema_version": {
-                      "const": 1,
-                      "default": 1,
-                      "type": "integer"
-                    },
-                    "conditions": {
-                      "default": [],
-                      "items": {
-                        "additionalProperties": false,
-                        "description": "Conditions combine with AND; their values combine with OR.",
-                        "properties": {
-                          "schema_version": {
-                            "const": 1,
-                            "default": 1,
-                            "type": "integer"
-                          },
-                          "field": {
-                            "enum": [
-                              "name",
-                              "concept",
-                              "language",
-                              "format",
-                              "tags",
-                              "source",
-                              "imported_at"
-                            ],
-                            "type": "string"
-                          },
-                          "operator": {
-                            "enum": [
-                              "eq",
-                              "contains",
-                              "in",
-                              "gte",
-                              "lte"
-                            ],
-                            "type": "string"
-                          },
-                          "values": {
-                            "items": {
-                              "type": "string"
-                            },
-                            "maxItems": 100,
-                            "minItems": 1,
-                            "type": "array"
-                          }
-                        },
-                        "required": [
-                          "field",
-                          "operator",
-                          "values"
-                        ],
-                        "type": "object"
-                      },
-                      "maxItems": 30,
-                      "type": "array"
-                    }
-                  },
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
             }
           },
           "required": [
             "kind"
           ],
           "type": "object"
-        },
-        "repeat_across_groups": {
-          "default": false,
-          "type": "boolean"
-        },
-        "manual_groups": {
-          "default": [],
-          "items": {
-            "additionalProperties": false,
-            "description": "Assign exact versions, or legacy unambiguous families, to one ad set.",
-            "properties": {
-              "schema_version": {
-                "const": 1,
-                "default": 1,
-                "type": "integer"
-              },
-              "group_key": {
-                "maxLength": 200,
-                "minLength": 1,
-                "type": "string"
-              },
-              "creative_ids": {
-                "default": [],
-                "items": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "maxItems": 1000,
-                "type": "array"
-              },
-              "creative_version_ids": {
-                "default": [],
-                "items": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "maxItems": 1000,
-                "type": "array"
-              },
-              "targeting": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "description": "Country and audience controls with independent exclusions.",
-                    "properties": {
-                      "schema_version": {
-                        "const": 1,
-                        "default": 1,
-                        "type": "integer"
-                      },
-                      "countries": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "excluded_countries": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "included_locations": {
-                        "default": [],
-                        "items": {
-                          "additionalProperties": false,
-                          "description": "Exact location-search reference with optional city radius.",
-                          "properties": {
-                            "schema_version": {
-                              "const": 1,
-                              "default": 1,
-                              "type": "integer"
-                            },
-                            "kind": {
-                              "enum": [
-                                "region",
-                                "city",
-                                "zip"
-                              ],
-                              "type": "string"
-                            },
-                            "key": {
-                              "maxLength": 100,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "radius": {
-                              "anyOf": [
-                                {
-                                  "exclusiveMinimum": 0,
-                                  "maximum": 1000,
-                                  "type": "integer"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "distance_unit": {
-                              "anyOf": [
-                                {
-                                  "enum": [
-                                    "kilometer",
-                                    "mile"
-                                  ],
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            }
-                          },
-                          "required": [
-                            "kind",
-                            "key"
-                          ],
-                          "type": "object"
-                        },
-                        "maxItems": 100,
-                        "type": "array"
-                      },
-                      "excluded_locations": {
-                        "default": [],
-                        "items": {
-                          "additionalProperties": false,
-                          "description": "Exact location-search reference with optional city radius.",
-                          "properties": {
-                            "schema_version": {
-                              "const": 1,
-                              "default": 1,
-                              "type": "integer"
-                            },
-                            "kind": {
-                              "enum": [
-                                "region",
-                                "city",
-                                "zip"
-                              ],
-                              "type": "string"
-                            },
-                            "key": {
-                              "maxLength": 100,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "radius": {
-                              "anyOf": [
-                                {
-                                  "exclusiveMinimum": 0,
-                                  "maximum": 1000,
-                                  "type": "integer"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "distance_unit": {
-                              "anyOf": [
-                                {
-                                  "enum": [
-                                    "kilometer",
-                                    "mile"
-                                  ],
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            }
-                          },
-                          "required": [
-                            "kind",
-                            "key"
-                          ],
-                          "type": "object"
-                        },
-                        "maxItems": 100,
-                        "type": "array"
-                      },
-                      "genders": {
-                        "default": [],
-                        "items": {
-                          "enum": [
-                            1,
-                            2
-                          ],
-                          "type": "integer"
-                        },
-                        "type": "array"
-                      },
-                      "user_os": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "maxItems": 10,
-                        "type": "array"
-                      },
-                      "user_device": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "maxItems": 100,
-                        "type": "array"
-                      },
-                      "advantage_audience": {
-                        "anyOf": [
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "custom_audiences": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "excluded_custom_audiences": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "locales": {
-                        "default": [],
-                        "items": {
-                          "type": "integer"
-                        },
-                        "type": "array"
-                      },
-                      "age_min": {
-                        "anyOf": [
-                          {
-                            "maximum": 65,
-                            "minimum": 13,
-                            "type": "integer"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "age_max": {
-                        "anyOf": [
-                          {
-                            "maximum": 65,
-                            "minimum": 13,
-                            "type": "integer"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "audience_semantics": {
-                        "default": "control",
-                        "enum": [
-                          "control",
-                          "suggestion"
-                        ],
-                        "type": "string"
-                      },
-                      "user_age_unknown": {
-                        "anyOf": [
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "location_types": {
-                        "default": [],
-                        "items": {
-                          "enum": [
-                            "home",
-                            "recent",
-                            "travel_in",
-                            "frequently_in"
-                          ],
-                          "type": "string"
-                        },
-                        "maxItems": 4,
-                        "type": "array"
-                      }
-                    },
-                    "type": "object"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "budget": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "description": "One budget owner and period using integer currency minor units.",
-                    "properties": {
-                      "schema_version": {
-                        "const": 1,
-                        "default": 1,
-                        "type": "integer"
-                      },
-                      "owner": {
-                        "enum": [
-                          "campaign",
-                          "adset"
-                        ],
-                        "type": "string"
-                      },
-                      "period": {
-                        "enum": [
-                          "daily",
-                          "lifetime"
-                        ],
-                        "type": "string"
-                      },
-                      "amount_minor": {
-                        "exclusiveMinimum": 0,
-                        "maximum": 9223372036854775807,
-                        "type": "integer"
-                      },
-                      "currency": {
-                        "pattern": "^[A-Z]{3}$",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "owner",
-                      "period",
-                      "amount_minor",
-                      "currency"
-                    ],
-                    "type": "object"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              }
-            },
-            "required": [
-              "group_key"
-            ],
-            "type": "object"
-          },
-          "maxItems": 100,
-          "type": "array"
         },
         "requested_status": {
           "description": "Requested provider status, distinct from actual delivery.",
@@ -1006,7 +507,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "items": {
                   "items": {
                     "additionalProperties": false,
-                    "description": "Fence one failed assignment and the exact approved corrected version.",
+                    "description": "Fence one failed assignment; the replacement uses the Creative as it is now.",
                     "properties": {
                       "schema_version": {
                         "const": 1,
@@ -1017,10 +518,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         "format": "uuid",
                         "type": "string"
                       },
-                      "creative_version_id": {
-                        "format": "uuid",
-                        "type": "string"
-                      },
                       "expected_ad_attempt": {
                         "minimum": 0,
                         "type": "integer"
@@ -1028,7 +525,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     },
                     "required": [
                       "source_item_id",
-                      "creative_version_id",
                       "expected_ad_attempt"
                     ],
                     "type": "object"
@@ -1497,15 +993,24 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 },
                 "formats": {
                   "default": [],
+                  "description": "Creative formats to launch: \"single\", \"carousel\", \"flexible\". Empty: all.",
                   "items": {
                     "enum": [
-                      "single_image",
-                      "single_video",
+                      "single",
                       "carousel",
-                      "collection",
-                      "flexible",
-                      "existing_post",
-                      "catalog"
+                      "flexible"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "media_types": {
+                  "default": [],
+                  "description": "Variation media types to launch: \"image\", \"video\". Empty: both.",
+                  "items": {
+                    "enum": [
+                      "image",
+                      "video"
                     ],
                     "type": "string"
                   },
@@ -1515,12 +1020,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "default": false,
                   "type": "boolean"
                 },
-                "language_delivery": {
+                "language_mode": {
                   "anyOf": [
                     {
                       "enum": [
                         "separate",
-                        "multilingual"
+                        "dlo"
                       ],
                       "type": "string"
                     },
@@ -1529,7 +1034,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                  "description": "\"separate\": one ad per variation and language. \"dlo\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
                 },
                 "default_language": {
                   "anyOf": [
@@ -1562,7 +1067,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "additionalProperties": false,
-                      "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
+                      "description": "Launch or Lane copy change: it wins over each creative's copy (spec 19 rule 2).\n\n``by_locale`` holds only the fields to replace, per language; the key ``*`` is for\nall languages, and a language's own entry wins over it.",
                       "properties": {
                         "cta": {
                           "anyOf": [
@@ -1575,7 +1080,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null,
-                          "description": "Wins over the CTA of a creative and of its languages."
+                          "description": "Wins over the CTA of each creative and its carousel cards; \"NO_BUTTON\" sends no button."
                         },
                         "by_locale": {
                           "additionalProperties": {
@@ -1623,6 +1128,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                           },
                           "maxProperties": 100,
                           "type": "object"
+                        },
+                        "saved_copy_id": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "\"Use from library\": the Copy library entry whose current copy and CTA this Launch or Lane uses. Set alone: no cta or by_locale with it. Empty: the copy written here (by_locale, cta)."
                         }
                       },
                       "type": "object"
@@ -1632,7 +1150,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
+                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy."
                 }
               },
               "required": [
@@ -1647,7 +1165,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Required. Only a replacement or a promotion leaves it out: it uses the settings of the launch that made the original ad."
         },
         "trigger": {
           "anyOf": [
@@ -1829,7 +1348,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_submit
 
-Submit exact inputs durably using one stable request key; effects run asynchronously. Pin selection.creative_versions pairs for saved-version choice; manual_groups.creative_version_ids assign those exact versions independently. Another saved version requires no retest reason; reusing the same confirmed version needs retest_reason. Reserved or uncertain usage cannot be retested. Corrected failed items require replacement metadata, pinned saved versions, an exact existing target and a new request key.
+Submit exact inputs durably using one stable request key; effects run asynchronously. A reviewed launch needs expected_snapshot_digest from the preview; when a Creative changed since the preview, submit is refused, so preview again. Launching the same content again needs retest_reason. Reserved or uncertain usage cannot be retested. Corrected failed items require replacement metadata, an exact existing target and a new request key.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -1847,7 +1366,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
   "properties": {
     "request": {
       "additionalProperties": false,
-      "description": "Brandless public schema with legacy receipt parsing for exact retries.",
+      "description": "A workspace launch request with the snapshot digest the reviewer saw.",
       "properties": {
         "schema_version": {
           "const": 1,
@@ -1890,7 +1409,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         "selection": {
           "additionalProperties": false,
-          "description": "Direct or pinned collection selection with explicit exclusions.",
+          "description": "Direct Creatives, media files or the launch settings' filter, with exclusions.",
           "properties": {
             "schema_version": {
               "const": 1,
@@ -1900,8 +1419,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "kind": {
               "enum": [
                 "direct",
-                "fixed",
-                "smart",
                 "media",
                 "filter"
               ],
@@ -1925,35 +1442,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "maxItems": 1000,
               "type": "array"
             },
-            "creative_versions": {
-              "default": [],
-              "items": {
-                "additionalProperties": false,
-                "description": "Pin one saved content version to its authorized family.",
-                "properties": {
-                  "schema_version": {
-                    "const": 1,
-                    "default": 1,
-                    "type": "integer"
-                  },
-                  "creative_id": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "creative_version_id": {
-                    "format": "uuid",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "creative_id",
-                  "creative_version_id"
-                ],
-                "type": "object"
-              },
-              "maxItems": 1000,
-              "type": "array"
-            },
             "excluded_ids": {
               "default": [],
               "items": {
@@ -1962,480 +1450,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               },
               "maxItems": 1000,
               "type": "array"
-            },
-            "collection_id": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "source_lock_version": {
-              "anyOf": [
-                {
-                  "minimum": 1,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
-            },
-            "filter_spec": {
-              "anyOf": [
-                {
-                  "additionalProperties": false,
-                  "description": "Versioned server filter definition.",
-                  "properties": {
-                    "schema_version": {
-                      "const": 1,
-                      "default": 1,
-                      "type": "integer"
-                    },
-                    "conditions": {
-                      "default": [],
-                      "items": {
-                        "additionalProperties": false,
-                        "description": "Conditions combine with AND; their values combine with OR.",
-                        "properties": {
-                          "schema_version": {
-                            "const": 1,
-                            "default": 1,
-                            "type": "integer"
-                          },
-                          "field": {
-                            "enum": [
-                              "name",
-                              "concept",
-                              "language",
-                              "format",
-                              "tags",
-                              "source",
-                              "imported_at"
-                            ],
-                            "type": "string"
-                          },
-                          "operator": {
-                            "enum": [
-                              "eq",
-                              "contains",
-                              "in",
-                              "gte",
-                              "lte"
-                            ],
-                            "type": "string"
-                          },
-                          "values": {
-                            "items": {
-                              "type": "string"
-                            },
-                            "maxItems": 100,
-                            "minItems": 1,
-                            "type": "array"
-                          }
-                        },
-                        "required": [
-                          "field",
-                          "operator",
-                          "values"
-                        ],
-                        "type": "object"
-                      },
-                      "maxItems": 30,
-                      "type": "array"
-                    }
-                  },
-                  "type": "object"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null
             }
           },
           "required": [
             "kind"
           ],
           "type": "object"
-        },
-        "repeat_across_groups": {
-          "default": false,
-          "type": "boolean"
-        },
-        "manual_groups": {
-          "default": [],
-          "items": {
-            "additionalProperties": false,
-            "description": "Assign exact versions, or legacy unambiguous families, to one ad set.",
-            "properties": {
-              "schema_version": {
-                "const": 1,
-                "default": 1,
-                "type": "integer"
-              },
-              "group_key": {
-                "maxLength": 200,
-                "minLength": 1,
-                "type": "string"
-              },
-              "creative_ids": {
-                "default": [],
-                "items": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "maxItems": 1000,
-                "type": "array"
-              },
-              "creative_version_ids": {
-                "default": [],
-                "items": {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                "maxItems": 1000,
-                "type": "array"
-              },
-              "targeting": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "description": "Country and audience controls with independent exclusions.",
-                    "properties": {
-                      "schema_version": {
-                        "const": 1,
-                        "default": 1,
-                        "type": "integer"
-                      },
-                      "countries": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "excluded_countries": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "included_locations": {
-                        "default": [],
-                        "items": {
-                          "additionalProperties": false,
-                          "description": "Exact location-search reference with optional city radius.",
-                          "properties": {
-                            "schema_version": {
-                              "const": 1,
-                              "default": 1,
-                              "type": "integer"
-                            },
-                            "kind": {
-                              "enum": [
-                                "region",
-                                "city",
-                                "zip"
-                              ],
-                              "type": "string"
-                            },
-                            "key": {
-                              "maxLength": 100,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "radius": {
-                              "anyOf": [
-                                {
-                                  "exclusiveMinimum": 0,
-                                  "maximum": 1000,
-                                  "type": "integer"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "distance_unit": {
-                              "anyOf": [
-                                {
-                                  "enum": [
-                                    "kilometer",
-                                    "mile"
-                                  ],
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            }
-                          },
-                          "required": [
-                            "kind",
-                            "key"
-                          ],
-                          "type": "object"
-                        },
-                        "maxItems": 100,
-                        "type": "array"
-                      },
-                      "excluded_locations": {
-                        "default": [],
-                        "items": {
-                          "additionalProperties": false,
-                          "description": "Exact location-search reference with optional city radius.",
-                          "properties": {
-                            "schema_version": {
-                              "const": 1,
-                              "default": 1,
-                              "type": "integer"
-                            },
-                            "kind": {
-                              "enum": [
-                                "region",
-                                "city",
-                                "zip"
-                              ],
-                              "type": "string"
-                            },
-                            "key": {
-                              "maxLength": 100,
-                              "minLength": 1,
-                              "type": "string"
-                            },
-                            "radius": {
-                              "anyOf": [
-                                {
-                                  "exclusiveMinimum": 0,
-                                  "maximum": 1000,
-                                  "type": "integer"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            },
-                            "distance_unit": {
-                              "anyOf": [
-                                {
-                                  "enum": [
-                                    "kilometer",
-                                    "mile"
-                                  ],
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "default": null
-                            }
-                          },
-                          "required": [
-                            "kind",
-                            "key"
-                          ],
-                          "type": "object"
-                        },
-                        "maxItems": 100,
-                        "type": "array"
-                      },
-                      "genders": {
-                        "default": [],
-                        "items": {
-                          "enum": [
-                            1,
-                            2
-                          ],
-                          "type": "integer"
-                        },
-                        "type": "array"
-                      },
-                      "user_os": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "maxItems": 10,
-                        "type": "array"
-                      },
-                      "user_device": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "maxItems": 100,
-                        "type": "array"
-                      },
-                      "advantage_audience": {
-                        "anyOf": [
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "custom_audiences": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "excluded_custom_audiences": {
-                        "default": [],
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "locales": {
-                        "default": [],
-                        "items": {
-                          "type": "integer"
-                        },
-                        "type": "array"
-                      },
-                      "age_min": {
-                        "anyOf": [
-                          {
-                            "maximum": 65,
-                            "minimum": 13,
-                            "type": "integer"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "age_max": {
-                        "anyOf": [
-                          {
-                            "maximum": 65,
-                            "minimum": 13,
-                            "type": "integer"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "audience_semantics": {
-                        "default": "control",
-                        "enum": [
-                          "control",
-                          "suggestion"
-                        ],
-                        "type": "string"
-                      },
-                      "user_age_unknown": {
-                        "anyOf": [
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ],
-                        "default": null
-                      },
-                      "location_types": {
-                        "default": [],
-                        "items": {
-                          "enum": [
-                            "home",
-                            "recent",
-                            "travel_in",
-                            "frequently_in"
-                          ],
-                          "type": "string"
-                        },
-                        "maxItems": 4,
-                        "type": "array"
-                      }
-                    },
-                    "type": "object"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              },
-              "budget": {
-                "anyOf": [
-                  {
-                    "additionalProperties": false,
-                    "description": "One budget owner and period using integer currency minor units.",
-                    "properties": {
-                      "schema_version": {
-                        "const": 1,
-                        "default": 1,
-                        "type": "integer"
-                      },
-                      "owner": {
-                        "enum": [
-                          "campaign",
-                          "adset"
-                        ],
-                        "type": "string"
-                      },
-                      "period": {
-                        "enum": [
-                          "daily",
-                          "lifetime"
-                        ],
-                        "type": "string"
-                      },
-                      "amount_minor": {
-                        "exclusiveMinimum": 0,
-                        "maximum": 9223372036854775807,
-                        "type": "integer"
-                      },
-                      "currency": {
-                        "pattern": "^[A-Z]{3}$",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "owner",
-                      "period",
-                      "amount_minor",
-                      "currency"
-                    ],
-                    "type": "object"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null
-              }
-            },
-            "required": [
-              "group_key"
-            ],
-            "type": "object"
-          },
-          "maxItems": 100,
-          "type": "array"
         },
         "requested_status": {
           "description": "Requested provider status, distinct from actual delivery.",
@@ -2540,7 +1560,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "items": {
                   "items": {
                     "additionalProperties": false,
-                    "description": "Fence one failed assignment and the exact approved corrected version.",
+                    "description": "Fence one failed assignment; the replacement uses the Creative as it is now.",
                     "properties": {
                       "schema_version": {
                         "const": 1,
@@ -2551,10 +1571,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         "format": "uuid",
                         "type": "string"
                       },
-                      "creative_version_id": {
-                        "format": "uuid",
-                        "type": "string"
-                      },
                       "expected_ad_attempt": {
                         "minimum": 0,
                         "type": "integer"
@@ -2562,7 +1578,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     },
                     "required": [
                       "source_item_id",
-                      "creative_version_id",
                       "expected_ad_attempt"
                     ],
                     "type": "object"
@@ -3031,15 +2046,24 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 },
                 "formats": {
                   "default": [],
+                  "description": "Creative formats to launch: \"single\", \"carousel\", \"flexible\". Empty: all.",
                   "items": {
                     "enum": [
-                      "single_image",
-                      "single_video",
+                      "single",
                       "carousel",
-                      "collection",
-                      "flexible",
-                      "existing_post",
-                      "catalog"
+                      "flexible"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "media_types": {
+                  "default": [],
+                  "description": "Variation media types to launch: \"image\", \"video\". Empty: both.",
+                  "items": {
+                    "enum": [
+                      "image",
+                      "video"
                     ],
                     "type": "string"
                   },
@@ -3049,12 +2073,12 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "default": false,
                   "type": "boolean"
                 },
-                "language_delivery": {
+                "language_mode": {
                   "anyOf": [
                     {
                       "enum": [
                         "separate",
-                        "multilingual"
+                        "dlo"
                       ],
                       "type": "string"
                     },
@@ -3063,7 +2087,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "\"separate\": one ad per variation and language. \"multilingual\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
+                  "description": "\"separate\": one ad per variation and language. \"dlo\": one ad per variation with all its languages (DLO, single images only; a video or carousel variation with several languages is blocked and a Launch with one cannot be sent). Empty: the Template's language mode."
                 },
                 "default_language": {
                   "anyOf": [
@@ -3096,7 +2120,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "additionalProperties": false,
-                      "description": "Launch or Lane copy: it wins over each creative's copy; Copy rules fill the rest.",
+                      "description": "Launch or Lane copy change: it wins over each creative's copy (spec 19 rule 2).\n\n``by_locale`` holds only the fields to replace, per language; the key ``*`` is for\nall languages, and a language's own entry wins over it.",
                       "properties": {
                         "cta": {
                           "anyOf": [
@@ -3109,7 +2133,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null,
-                          "description": "Wins over the CTA of a creative and of its languages."
+                          "description": "Wins over the CTA of each creative and its carousel cards; \"NO_BUTTON\" sends no button."
                         },
                         "by_locale": {
                           "additionalProperties": {
@@ -3157,6 +2181,19 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                           },
                           "maxProperties": 100,
                           "type": "object"
+                        },
+                        "saved_copy_id": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "\"Use from library\": the Copy library entry whose current copy and CTA this Launch or Lane uses. Set alone: no cta or by_locale with it. Empty: the copy written here (by_locale, cta)."
                         }
                       },
                       "type": "object"
@@ -3166,7 +2203,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null,
-                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy, then the Copy rules. Only for the creatives source."
+                  "description": "Copy for every creative of the Launch or Lane. Each field set here wins; an empty field takes the variation's override, then the creative's copy."
                 }
               },
               "required": [
@@ -3181,7 +2218,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Required. Only a replacement or a promotion leaves it out: it uses the settings of the launch that made the original ad."
         },
         "trigger": {
           "anyOf": [
@@ -3297,7 +2335,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_list
 
-List newest launches first within the current workspace and account grants. Pass next_cursor as after_id for the next page. Keep the account. With lane_id each run also has lane_run, the Lane history row: triggered_at and timezone, candidates, result (sent, partly_sent, failed, pending, skipped, no_new_combinations), candidates_text ("EN ready; FR has no primary text"), result_text, objects_text (Meta campaign / set / ad IDs or the provider reason) and items (per ad or skipped combination: state, reason_text, campaign_id, adset_id, ad_id, error).
+List newest launches first within the current workspace and account grants. Pass next_cursor as after_id for the next page. Keep the account. With lane_id each run also has lane_run, the Lane history row: triggered_at and timezone, candidates, result (sent, partly_sent, failed, pending, skipped, no_new_combinations), candidates_text ("EN ready; FR has no primary text"), result_text, objects_text (Meta campaign / set / ad IDs or the provider reason) and items (per ad or skipped combination: state, reason_text, campaign_id, adset_id, ad_id, error; the first 100, more_items counts the rest).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -3780,7 +2818,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_retry
 
-Run a failed launch again from its unchanged inputs. A failed launch removes the campaigns, ad sets and ads that it created before it finishes.
+Run a failed launch again with its settings, template and Destination. Each ad creative it makes again uses the Creative as it is now; when a Creative was saved since the launch started, the launch log records it. The retry keeps the uploaded files, so a Creative whose variation, languages or files changed is refused: start a new launch for it. A failed launch removes the campaigns, ad sets and ads that it created before it finishes.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 

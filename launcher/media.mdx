@@ -33,9 +33,9 @@ With **Make creatives from these files** selected, the **Add** button, which sho
 - One variation holds one file for each language, aspect ratio and card. 1080 × 1350 and 1440 × 1800 are the same place, because both are 4:5. When two files of one upload are for the same place, the first one is kept and the others stay in Media; the review names both files, and the rest of the Creative still saves (code `slot_taken`).
 - When a pattern reads a name without its last parts (**The last parts can be missing**), the file row warns which parts were missing. Check that the name was read correctly.
 
-One variation cannot hold both images and videos. The review then shows the conflict **V1 has images and videos** (code `variation_mixed_kind`). Superlaunch saves nothing for that group until you move the files into separate variations.
+One variation holds one media type. The first file of a variation sets its type. A file of the other type is left out and stays in Media; the review names the file and says why (code `media_type_refused`), and the rest of the group still saves. Name the file for a variation of its own type and upload it again.
 
-When a group cannot join, the result says why and leaves the files in Media. A variation can join a Creative only with files of its own type. If a variation of an existing Creative holds images and the new files are videos, those files are left out and the rest of the group saves. A place that already holds a different file is not overwritten, and a Creative saved in an older shape cannot take new files. Clear **Make creatives from these files** to upload only, then make Creatives later from **Creatives**.
+When a group cannot join, the result says why and leaves the files in Media. A variation can join a Creative only with files of its own type. If a variation of an existing Creative holds images and the new files are videos, those files are left out and the rest of the group saves. A place that already holds a different file is not overwritten. Uploads find an existing variation by its label, ignoring case (code `join_type` when the types differ). Clear **Make creatives from these files** to upload only, then make Creatives later from **Creatives**.
 
 
 ## Import from Google Drive

@@ -1,11 +1,11 @@
 ---
 title: "MCP tool index"
-description: "Find all 162 documented MCP tools by task, access requirement, and exact input schema."
+description: "Find all 157 documented MCP tools by task, access requirement, and exact input schema."
 ---
 
-This reference covers 162 tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](/reference/capabilities) for product workflows.
+This reference covers 157 tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](/reference/capabilities) for product workflows.
 
-Use an MCP client with [OAuth authorization](/mcp/authentication). Read tools require `mcp:read`. Write tools also require `mcp:write` and the relevant workspace and target permissions. Preserve argument nesting such as `payload`, `request`, `data`, `family`, and `content`.
+Use an MCP client with [OAuth authorization](/mcp/authentication). Read tools require `mcp:read`. Write tools also require `mcp:write` and the relevant workspace and target permissions. Preserve argument nesting such as `payload`, `request`, `data` and `creative`.
 
 Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-and-versions) before writes. The schemas define supported inputs; live provider eligibility still requires capability checks and validation.
 
@@ -74,7 +74,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_assets_list`](/mcp/reference/launcher-launches#launcher-assets-list) | Read | Find named Meta assets without copying IDs from another product. |
 | [`launcher_targets_list`](/mcp/reference/launcher-launches#launcher-targets-list) | Read | List current account ad sets; inspect the chosen target before preview. |
 | [`launcher_targets_get`](/mcp/reference/launcher-launches#launcher-targets-get) | Read | Inspect the exact account/parent/settings fingerprint for a chosen target. |
-| [`launcher_launches_preview`](/mcp/reference/launcher-launches#launcher-launches-preview) | Read | Resolve exact saved inputs and operation counts; preview reserves nothing. |
+| [`launcher_launches_preview`](/mcp/reference/launcher-launches#launcher-launches-preview) | Read | Resolve the launch and count its operations; preview reserves nothing. |
 | [`launcher_launches_submit`](/mcp/reference/launcher-launches#launcher-launches-submit) | Write | Submit exact inputs durably using one stable request key; effects run asynchronously. |
 | [`launcher_launches_list`](/mcp/reference/launcher-launches#launcher-launches-list) | Read | List newest launches first within the current workspace and account grants. |
 | [`launcher_launches_get`](/mcp/reference/launcher-launches#launcher-launches-get) | Read | Poll retained launch state; use linked Activity for individual provider outcomes. |
@@ -82,7 +82,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_launches_cancel`](/mcp/reference/launcher-launches#launcher-launches-cancel) | Write | Stop a launch. |
 | [`launcher_launches_replacement_candidates`](/mcp/reference/launcher-launches#launcher-launches-replacement-candidates) | Read | Inspect failed-item replacement choices. |
 | [`launcher_run_operations`](/mcp/reference/launcher-launches#launcher-run-operations) | Read | Read scoped results and attempts using Launcher read access. |
-| [`launcher_launches_retry`](/mcp/reference/launcher-launches#launcher-launches-retry) | Write | Run a failed launch again from its unchanged inputs. |
+| [`launcher_launches_retry`](/mcp/reference/launcher-launches#launcher-launches-retry) | Write | Run a failed launch again with its settings, template and Destination. |
 | [`launcher_source_details_get`](/mcp/reference/launcher-launches#launcher-source-details-get) | Read | Read normalized source settings and a page of ads before cloning or editing. |
 | [`launcher_launch_results_list`](/mcp/reference/launcher-launches#launcher-launch-results-list) | Read | Read planned, confirmed and uncertain nodes for one authorized account. |
 | [`launcher_performance_preview`](/mcp/reference/launcher-launches#launcher-performance-preview) | Read | Preview account-scoped performance using committed reporting data. |
@@ -94,24 +94,19 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | Tool | Access | Purpose |
 | --- | --- | --- |
 | [`launcher_discover`](/mcp/reference/launcher-library#launcher-discover) | Read | Discover the Launcher journey, exact IDs, limits, access and browser intake handoff. |
-| [`launcher_creatives_list`](/mcp/reference/launcher-library#launcher-creatives-list) | Read | List a bounded active creative-family page inside the currently authorized workspace. |
+| [`launcher_creatives_list`](/mcp/reference/launcher-library#launcher-creatives-list) | Read | List a bounded page of active Creatives inside the currently authorized workspace. |
 | [`launcher_creatives_usage`](/mcp/reference/launcher-library#launcher-creatives-usage) | Read | Read bounded retained usage, held claims and source-input lineage for one creative and authorized account. |
-| [`launcher_creatives_get`](/mcp/reference/launcher-library#launcher-creatives-get) | Read | Read saved version summaries newest first; content never changes in place. |
-| [`launcher_creatives_create`](/mcp/reference/launcher-library#launcher-creatives-create) | Write | Create a creative family with saved immutable content ready for launch. |
-| [`launcher_creatives_update`](/mcp/reference/launcher-library#launcher-creatives-update) | Write | Edit metadata or content and return the resulting Creative ID. |
-| [`launcher_creatives_archive`](/mcp/reference/launcher-library#launcher-creatives-archive) | Write | Archive a family while preserving immutable content and existing launch history. |
-| [`launcher_creatives_restore`](/mcp/reference/launcher-library#launcher-creatives-restore) | Write | Restore an archived creative under the reviewed revision. |
-| [`launcher_collections_list`](/mcp/reference/launcher-library#launcher-collections-list) | Read | List bounded fixed and smart collection definitions in the authorized workspace. |
-| [`launcher_collections_preview`](/mcp/reference/launcher-library#launcher-collections-preview) | Read | Preview unsaved smart filters across the workspace without creating anything. |
-| [`launcher_collections_get`](/mcp/reference/launcher-library#launcher-collections-get) | Read | Read a collection definition and its revision before pinning a selection. |
-| [`launcher_collections_create`](/mcp/reference/launcher-library#launcher-collections-create) | Write | Create fixed family includes or a smart filter with explicit family exclusions. |
-| [`launcher_collections_update`](/mcp/reference/launcher-library#launcher-collections-update) | Write | Atomically replace the saved definition and members using its current lock version. |
-| [`launcher_collections_archive`](/mcp/reference/launcher-library#launcher-collections-archive) | Write | Archive a collection; existing saved occurrence snapshots remain retained. |
-| [`launcher_collections_resolve`](/mcp/reference/launcher-library#launcher-collections-resolve) | Read | Resolve a consistent bounded collection selection with AND conditions and OR values; reserves nothing. |
+| [`launcher_creatives_get`](/mcp/reference/launcher-library#launcher-creatives-get) | Read | Read one Creative as it is now. |
+| [`launcher_creatives_history`](/mcp/reference/launcher-library#launcher-creatives-history) | Read | Read who changed a Creative and what changed, newest first. |
+| [`launcher_creatives_ads`](/mcp/reference/launcher-library#launcher-creatives-ads) | Read | List the Meta ad creatives made from a Creative in one ad account, by variation: meta_creative_id, languages, files and origin (launch: made by a Superlaunch launch; duplicate: an ad duplicated in Meta; edited: an ad edited in Ads Manager). |
+| [`launcher_creatives_create`](/mcp/reference/launcher-library#launcher-creatives-create) | Write | Create a Creative. |
+| [`launcher_creatives_update`](/mcp/reference/launcher-library#launcher-creatives-update) | Write | Save the whole Creative: send the write fields (name, custom_id, tags, format, default_locale, cta, copy and variations) as launcher_creatives_get returns them, with your changes. |
+| [`launcher_creatives_archive`](/mcp/reference/launcher-library#launcher-creatives-archive) | Write | Archive a Creative. |
+| [`launcher_creatives_restore`](/mcp/reference/launcher-library#launcher-creatives-restore) | Write | Restore an archived Creative. |
 | [`launcher_templates_list`](/mcp/reference/launcher-library#launcher-templates-list) | Read | List bounded active templates within the authorized workspace. |
 | [`launcher_templates_get`](/mcp/reference/launcher-library#launcher-templates-get) | Read | Read typed saved template versions; saved configuration is not proof of provider eligibility. |
 | [`launcher_templates_create`](/mcp/reference/launcher-library#launcher-templates-create) | Write | Save a typed template and its first exact configuration version without a provider effect. |
-| [`launcher_template_versions_create`](/mcp/reference/launcher-library#launcher-template-versions-create) | Write | Save a new immutable template configuration version; scheduled references keep their exact version. |
+| [`launcher_template_versions_create`](/mcp/reference/launcher-library#launcher-template-versions-create) | Write | Save a new immutable template configuration version; saved references keep their exact version. |
 | [`launcher_templates_archive`](/mcp/reference/launcher-library#launcher-templates-archive) | Write | Archive a template identity while retaining previously pinned configuration versions. |
 | [`launcher_media_list`](/mcp/reference/launcher-library#launcher-media-list) | Read | List imported asset IDs and metadata; storage locations stay private. |
 | [`launcher_media_get`](/mcp/reference/launcher-library#launcher-media-get) | Read | Read imported media metadata without private URLs or object keys. |
@@ -120,11 +115,15 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_capabilities`](/mcp/reference/launcher-library#launcher-capabilities) | Read | Read local policy; preview must check current provider eligibility. |
 | [`launcher_languages_list`](/mcp/reference/launcher-library#launcher-languages-list) | Read | List every supported language identity; launch preview rechecks Meta. |
 | [`launcher_template_versions_get`](/mcp/reference/launcher-library#launcher-template-versions-get) | Read | Read retained immutable configuration, including older pinned versions. |
-| [`launcher_copy_resolve`](/mcp/reference/launcher-library#launcher-copy-resolve) | Read | Resolve copy and return the source of each field. |
-| [`launcher_copy_rules_create`](/mcp/reference/launcher-library#launcher-copy-rules-create) | Write | Save a workspace copy rule. |
-| [`launcher_copy_rules_delete`](/mcp/reference/launcher-library#launcher-copy-rules-delete) | Write | Preview or delete a copy rule; dry_run leaves archived Lanes out. |
-| [`launcher_copy_rules_list`](/mcp/reference/launcher-library#launcher-copy-rules-list) | Read | List matching copy rules. |
-| [`launcher_copy_rules_update`](/mcp/reference/launcher-library#launcher-copy-rules-update) | Write | Save edits to a copy rule. |
+| [`launcher_copy_library_list`](/mcp/reference/launcher-library#launcher-copy-library-list) | Read | List saved copies of the Copy library, A to Z by name. |
+| [`launcher_copy_library_get`](/mcp/reference/launcher-library#launcher-copy-library-get) | Read | Read one saved copy: copy per language, CTA, tags and lock_version. |
+| [`launcher_copy_library_usage`](/mcp/reference/launcher-library#launcher-copy-library-usage) | Read | List the Lanes that use a saved copy (they launch its current text from their next launch) and count the Creatives it was inserted into. |
+| [`launcher_copy_library_history`](/mcp/reference/launcher-library#launcher-copy-library-history) | Read | Read who changed a saved copy and what changed, newest first. |
+| [`launcher_copy_library_create`](/mcp/reference/launcher-library#launcher-copy-library-create) | Write | Save a new entry in the Copy library: name, default_locale, copy per language (the default language's entry is required), an optional cta and tags as {id}. |
+| [`launcher_copy_library_update`](/mcp/reference/launcher-library#launcher-copy-library-update) | Write | Save the whole entry; expected_version is the lock_version you read. |
+| [`launcher_copy_library_archive`](/mcp/reference/launcher-library#launcher-copy-library-archive) | Write | Archive an entry. |
+| [`launcher_copy_library_restore`](/mcp/reference/launcher-library#launcher-copy-library-restore) | Write | Restore an archived entry. |
+| [`launcher_copy_library_insert`](/mcp/reference/launcher-library#launcher-copy-library-insert) | Write | Copy an entry's text into a Creative once. |
 | [`launcher_creatives_create_bulk`](/mcp/reference/launcher-library#launcher-creatives-create-bulk) | Write | Preview groups or save them with their reviewed digest and request key. |
 | [`launcher_destinations_archive`](/mcp/reference/launcher-library#launcher-destinations-archive) | Write | Preview or archive a destination; dry_run leaves archived Lanes out. |
 | [`launcher_destinations_create`](/mcp/reference/launcher-library#launcher-destinations-create) | Write | Save the first destination revision. |
@@ -140,24 +139,19 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_naming_update`](/mcp/reference/launcher-library#launcher-naming-update) | Write | Save a reviewed naming scheme. |
 | [`launcher_account_naming_code_get`](/mcp/reference/launcher-library#launcher-account-naming-code-get) | Read | Read the selected account's naming code. |
 | [`launcher_account_naming_code_update`](/mcp/reference/launcher-library#launcher-account-naming-code-update) | Write | Set or clear the naming code against its reviewed value. |
-| [`launcher_tags_assign`](/mcp/reference/launcher-library#launcher-tags-assign) | Write | Apply tag changes to all reviewed records atomically. |
+| [`launcher_tags_assign`](/mcp/reference/launcher-library#launcher-tags-assign) | Write | Add or remove tags (by key, such as hook:question) on media files or Creatives in one step. |
 | [`launcher_tags_create`](/mcp/reference/launcher-library#launcher-tags-create) | Write | Create a tag group or a value. |
 | [`launcher_tags_delete`](/mcp/reference/launcher-library#launcher-tags-delete) | Write | Delete an unused group or value. |
 | [`launcher_tags_list`](/mcp/reference/launcher-library#launcher-tags-list) | Read | List canonical workspace tag groups and values. |
 | [`launcher_tags_update`](/mcp/reference/launcher-library#launcher-tags-update) | Write | Update tag presentation. |
 | [`launcher_templates_draft`](/mcp/reference/launcher-library#launcher-templates-draft) | Read | Build unsaved defaults for the selected destinations. |
 | [`launcher_templates_restore`](/mcp/reference/launcher-library#launcher-templates-restore) | Write | Restore a template under the reviewed revision. |
-| [`launcher_templates_update`](/mcp/reference/launcher-library#launcher-templates-update) | Write | Save template settings under the reviewed revision. |
+| [`launcher_templates_update`](/mcp/reference/launcher-library#launcher-templates-update) | Write | Save template settings under the reviewed revision as a new version. |
 
-## Launcher Lanes, schedules and limits
+## Launcher Lanes and limits
 
 | Tool | Access | Purpose |
 | --- | --- | --- |
-| [`launcher_schedules_create`](/mcp/reference/launcher-schedules#launcher-schedules-create) | Write | Save pinned recurring inputs with SKIP overlap and current automation authority. |
-| [`launcher_schedules_change_status`](/mcp/reference/launcher-schedules#launcher-schedules-change-status) | Write | Pause or resume future admissions; preserve already created occurrence snapshots. |
-| [`launcher_schedules_list`](/mcp/reference/launcher-schedules#launcher-schedules-list) | Read | List pinned recurring schedules in the currently authorized account. |
-| [`launcher_schedules_get`](/mcp/reference/launcher-schedules#launcher-schedules-get) | Read | Read a retained schedule definition and exact version references. |
-| [`launcher_schedules_update`](/mcp/reference/launcher-schedules#launcher-schedules-update) | Write | Save future settings; claimed occurrences keep their snapshot. |
 | [`launcher_account_limits_get`](/mcp/reference/launcher-schedules#launcher-account-limits-get) | Read | Read configured account-wide campaign and budget admission ceilings. |
 | [`launcher_account_limits_update`](/mcp/reference/launcher-schedules#launcher-account-limits-update) | Write | Set account ceilings; omit expected version only on initial configuration. |
 | [`launcher_lanes_change_status`](/mcp/reference/launcher-schedules#launcher-lanes-change-status) | Write | Change Lane status. |
@@ -170,6 +164,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_lanes_queue`](/mcp/reference/launcher-schedules#launcher-lanes-queue) | Read | Read the current Lane queue. |
 | [`launcher_lanes_run_now`](/mcp/reference/launcher-schedules#launcher-lanes-run-now) | Write | Return the prior receipt or admit one reviewed batch. |
 | [`launcher_lanes_update`](/mcp/reference/launcher-schedules#launcher-lanes-update) | Write | Update Lane settings. |
+| [`launcher_lanes_own_copy`](/mcp/reference/launcher-schedules#launcher-lanes-own-copy) | Write | Make my own copy: replace the Lane's Copy library link (saved_copy_id) with the entry's current text and CTA as the Lane's own copy; the entry's default-language text becomes the "*" (all languages) text. |
 
 ## Memory tools
 
