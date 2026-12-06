@@ -2544,8 +2544,8 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 | [`launcher_launches_preview`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-preview) | Read | Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. |
 | [`launcher_launches_submit`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-submit) | Write | Submit a launch. |
 | [`launcher_launches_list`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-list) | Read | List launches of one ad account, newest first. |
-| [`launcher_launches_get`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-get) | Read | Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid or internal_error), times, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). |
-| [`launcher_launches_objects`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-objects) | Read | List the campaigns, ad sets and ads a launch made that are still in Meta, campaigns first: object_type, object_id (Meta ID), parent_id, name (as sent to Meta), status (null until the next Meta sync) and ads_manager_url. |
+| [`launcher_launches_get`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-get) | Read | Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). |
+| [`launcher_launches_objects`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-objects) | Read | List the campaigns, ad sets and ads a launch made that are still in Meta, campaigns first: object_type, object_id (Meta ID), parent_id, name (as sent to Meta), status (the delivery status from the last Meta sync) and ads_manager_url. |
 | [`launcher_launches_change_status`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-change-status) | Write | Give a scheduled launch a new future time (scheduled_at, with an offset) or start it now (run_now true). |
 | [`launcher_launches_cancel`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-cancel) | Write | Cancel a scheduled or running launch. |
 | [`launcher_launches_cleanup`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-cleanup) | Write | Try clean-up again: delete what a failed launch left in Meta. |
@@ -2567,7 +2567,7 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 | [`launcher_creatives_update`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-creatives-update) | Write | Save the whole Creative: send the write fields (name, custom_id, tags, format, default_locale, cta, copy and variations) as launcher_creatives_get returns them, with your changes. |
 | [`launcher_creatives_archive`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-creatives-archive) | Write | Archive a Creative. |
 | [`launcher_creatives_restore`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-creatives-restore) | Write | Restore an archived Creative. |
-| [`launcher_templates_list`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-templates-list) | Read | List Templates of the workspace. |
+| [`launcher_templates_list`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-templates-list) | Read | List Templates of the workspace, as summary rows: id, name, archived_at, lock_version, destination_kinds, fits and problems for the selected destination_ids, and launch_count and lane_count: how many launches and Lanes hold a copy of it (in ad_account_id only, when given). |
 | [`launcher_templates_get`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-templates-get) | Read | Read one Template as it is now: name, config and lock_version. |
 | [`launcher_templates_history`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-templates-history) | Read | Read who changed a Template and what changed, newest first. |
 | [`launcher_templates_create`](https://docs.superlaunch.pro/mcp/reference/launcher-library#launcher-templates-create) | Write | Save a new Template without a provider effect. |
@@ -2624,7 +2624,7 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 | [`launcher_lanes_duplicate`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-duplicate) | Write | Copy a Lane into a new paused Lane named "Copy of <name>". |
 | [`launcher_lanes_get`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-get) | Read | Read one Lane: its values, status, lock_version, next_run_at and last_launch, and template_changes and destination_changes: how its values differ from its Template and Destinations as they are now (by Destination ID; empty when they are the same or the preset is gone). |
 | [`launcher_lanes_history`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-history) | Read | Read who changed a Lane and what changed, newest first. |
-| [`launcher_lanes_list`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-list) | Read | List the Lanes of one ad account with their values, status, next_run_at and last_launch. |
+| [`launcher_lanes_list`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-list) | Read | List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch and lock_version. |
 | [`launcher_lanes_preview`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-preview) | Read | Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. |
 | [`launcher_lanes_queue`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-queue) | Read | Read what the Lane's next run would launch now; nothing is saved. |
 | [`launcher_lanes_run_now`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-run-now) | Write | Run an active Lane once now, also when it runs on a schedule. |
@@ -14674,7 +14674,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_list
 
-List Templates of the workspace. Each item is the whole Template (name, config, lock_version) with fits and problems for the selected destination_ids, and launch_count and lane_count: how many launches and Lanes hold a copy of it (in ad_account_id only, when given). fits true keeps only the Templates that fit every selected Destination.
+List Templates of the workspace, as summary rows: id, name, archived_at, lock_version, destination_kinds, fits and problems for the selected destination_ids, and launch_count and lane_count: how many launches and Lanes hold a copy of it (in ad_account_id only, when given). fits true keeps only the Templates that fit every selected Destination. Read launcher_templates_get for the config. Pass next_cursor as after_id.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -23575,7 +23575,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_list
 
-List launches of one ad account, newest first. Each item has id, name, status (scheduled, running, completed, failed or cancelled), error (code and a plain message), lane_id, template_id, destination_ids, times, lock_version, activity_id and object_counts (campaigns, adsets, ads in Meta). Read launcher_launches_get for the settings. template_id and destination_id keep launches made from that preset. Pass next_cursor as after_id for the next page.
+List launches of one ad account, newest first. Each item has id, name, ad_account_id, lane_id, status (scheduled, running, completed, failed or cancelled), error (code and a plain message), cancel_requested_at, times, template_id and template_name, destinations (id and name), budget, source_kind, lock_version, activity_id and object_counts (campaigns, adsets, ads in Meta). Read launcher_launches_get for the settings. template_id and destination_id keep launches made from that preset. Pass next_cursor as after_id for the next page.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -23779,7 +23779,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_get
 
-Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid or internal_error), times, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). A failed launch with cleanup_failed still has objects in Meta: see error.details.left_in_meta and launcher_launches_cleanup. For a large launch, repeat the call with next_detail_cursor as detail_cursor.
+Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). A failed launch with cleanup_failed still has objects in Meta: see error.details.left_in_meta and launcher_launches_cleanup. For a large launch, repeat the call with next_detail_cursor as detail_cursor.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -23858,7 +23858,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_objects
 
-List the campaigns, ad sets and ads a launch made that are still in Meta, campaigns first: object_type, object_id (Meta ID), parent_id, name (as sent to Meta), status (null until the next Meta sync) and ads_manager_url. The counts come first.
+List the campaigns, ad sets and ads a launch made that are still in Meta, campaigns first: object_type, object_id (Meta ID), parent_id, name (as sent to Meta), status (the delivery status from the last Meta sync) and ads_manager_url. The counts of the whole launch come first. Pass next_cursor as after_id for the next page.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -23866,6 +23866,8 @@ List the campaigns, ad sets and ads a launch made that are still in Meta, campai
 | --- | --- | --- |
 | `ad_account_id` | uuid | Required |
 | `launch_id` | uuid | Required |
+| `limit` | integer | `50` |
+| `after_id` | string or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -23882,6 +23884,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "launch_id": {
       "format": "uuid",
       "type": "string"
+    },
+    "limit": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "after_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
@@ -23966,7 +23989,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_cancel
 
-Cancel a scheduled or running launch. A scheduled launch ends cancelled at once. A running launch makes no further write, deletes what it already made in Meta and ends cancelled (finished_at is set when the clean-up ends), or failed with cleanup_failed when some objects could not be deleted. A finished launch cannot be cancelled.
+Cancel a scheduled or running launch. A scheduled launch ends cancelled at once. A running launch stays running with cancel_requested_at set: it makes no further write, deletes what it already made in Meta, and then ends cancelled (finished_at is set when the clean-up ends), or failed with cleanup_failed when some objects could not be deleted. A finished launch cannot be cancelled.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -27261,7 +27284,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_list
 
-List the Lanes of one ad account with their values, status, next_run_at and last_launch. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status.
+List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch and lock_version. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status. Read launcher_lanes_get for the values.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -27418,6 +27441,7 @@ Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch 
 | `queue_group` | next, after, later, minimum, fix, repeat, launched or null | `null` |
 | `cursor` | string or null | `null` |
 | `limit` | integer | `30` |
+| `expected_digest` | string or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -29296,6 +29320,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "expected_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
@@ -29323,6 +29362,7 @@ Read what the Lane's next run would launch now; nothing is saved. ready says whe
 | `queue_group` | next, after, later, minimum, fix, repeat, launched or null | `null` |
 | `cursor` | string or null | `null` |
 | `limit` | integer | `30` |
+| `expected_digest` | string or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -29392,6 +29432,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "expected_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [

@@ -3673,7 +3673,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_list
 
-List launches of one ad account, newest first. Each item has id, name, status (scheduled, running, completed, failed or cancelled), error (code and a plain message), lane_id, template_id, destination_ids, times, lock_version, activity_id and object_counts (campaigns, adsets, ads in Meta). Read launcher_launches_get for the settings. template_id and destination_id keep launches made from that preset. Pass next_cursor as after_id for the next page.
+List launches of one ad account, newest first. Each item has id, name, ad_account_id, lane_id, status (scheduled, running, completed, failed or cancelled), error (code and a plain message), cancel_requested_at, times, template_id and template_name, destinations (id and name), budget, source_kind, lock_version, activity_id and object_counts (campaigns, adsets, ads in Meta). Read launcher_launches_get for the settings. template_id and destination_id keep launches made from that preset. Pass next_cursor as after_id for the next page.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -3877,7 +3877,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_get
 
-Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid or internal_error), times, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). A failed launch with cleanup_failed still has objects in Meta: see error.details.left_in_meta and launcher_launches_cleanup. For a large launch, repeat the call with next_detail_cursor as detail_cursor.
+Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). A failed launch with cleanup_failed still has objects in Meta: see error.details.left_in_meta and launcher_launches_cleanup. For a large launch, repeat the call with next_detail_cursor as detail_cursor.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -3956,7 +3956,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_objects
 
-List the campaigns, ad sets and ads a launch made that are still in Meta, campaigns first: object_type, object_id (Meta ID), parent_id, name (as sent to Meta), status (null until the next Meta sync) and ads_manager_url. The counts come first.
+List the campaigns, ad sets and ads a launch made that are still in Meta, campaigns first: object_type, object_id (Meta ID), parent_id, name (as sent to Meta), status (the delivery status from the last Meta sync) and ads_manager_url. The counts of the whole launch come first. Pass next_cursor as after_id for the next page.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -3964,6 +3964,8 @@ List the campaigns, ad sets and ads a launch made that are still in Meta, campai
 | --- | --- | --- |
 | `ad_account_id` | uuid | Required |
 | `launch_id` | uuid | Required |
+| `limit` | integer | `50` |
+| `after_id` | string or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -3980,6 +3982,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     "launch_id": {
       "format": "uuid",
       "type": "string"
+    },
+    "limit": {
+      "default": 50,
+      "maximum": 100,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "after_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
@@ -4064,7 +4087,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_cancel
 
-Cancel a scheduled or running launch. A scheduled launch ends cancelled at once. A running launch makes no further write, deletes what it already made in Meta and ends cancelled (finished_at is set when the clean-up ends), or failed with cleanup_failed when some objects could not be deleted. A finished launch cannot be cancelled.
+Cancel a scheduled or running launch. A scheduled launch ends cancelled at once. A running launch stays running with cancel_requested_at set: it makes no further write, deletes what it already made in Meta, and then ends cancelled (finished_at is set when the clean-up ends), or failed with cleanup_failed when some objects could not be deleted. A finished launch cannot be cancelled.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 

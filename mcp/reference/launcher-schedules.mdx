@@ -2183,7 +2183,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_list
 
-List the Lanes of one ad account with their values, status, next_run_at and last_launch. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status.
+List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch and lock_version. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status. Read launcher_lanes_get for the values.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -2340,6 +2340,7 @@ Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch 
 | `queue_group` | next, after, later, minimum, fix, repeat, launched or null | `null` |
 | `cursor` | string or null | `null` |
 | `limit` | integer | `30` |
+| `expected_digest` | string or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -4218,6 +4219,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "expected_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
@@ -4245,6 +4261,7 @@ Read what the Lane's next run would launch now; nothing is saved. ready says whe
 | `queue_group` | next, after, later, minimum, fix, repeat, launched or null | `null` |
 | `cursor` | string or null | `null` |
 | `limit` | integer | `30` |
+| `expected_digest` | string or null | `null` |
 
 Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
 
@@ -4314,6 +4331,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       "maximum": 100,
       "minimum": 1,
       "type": "integer"
+    },
+    "expected_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [

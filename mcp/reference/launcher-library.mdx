@@ -1326,7 +1326,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_list
 
-List Templates of the workspace. Each item is the whole Template (name, config, lock_version) with fits and problems for the selected destination_ids, and launch_count and lane_count: how many launches and Lanes hold a copy of it (in ad_account_id only, when given). fits true keeps only the Templates that fit every selected Destination.
+List Templates of the workspace, as summary rows: id, name, archived_at, lock_version, destination_kinds, fits and problems for the selected destination_ids, and launch_count and lane_count: how many launches and Lanes hold a copy of it (in ad_account_id only, when given). fits true keeps only the Templates that fit every selected Destination. Read launcher_templates_get for the config. Pass next_cursor as after_id.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
