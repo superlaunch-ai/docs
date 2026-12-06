@@ -98,7 +98,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_creatives_archive`](/mcp/reference/launcher-library#launcher-creatives-archive) | Write | Archive a Creative. |
 | [`launcher_creatives_restore`](/mcp/reference/launcher-library#launcher-creatives-restore) | Write | Restore an archived Creative. |
 | [`launcher_templates_list`](/mcp/reference/launcher-library#launcher-templates-list) | Read | List Templates of the workspace, as summary rows: id, name, archived_at, lock_version, destination_kinds, fits and problems for the selected destination_ids, and launch_count and lane_count: how many launches and Lanes hold a copy of it (in ad_account_id only, when given). |
-| [`launcher_templates_get`](/mcp/reference/launcher-library#launcher-templates-get) | Read | Read one Template as it is now: name, config and lock_version. |
+| [`launcher_templates_get`](/mcp/reference/launcher-library#launcher-templates-get) | Read | Read one Template as it is now: name, config, lock_version, and the lane_count and launch_count that hold a copy of it (the same counts as the list). |
 | [`launcher_templates_history`](/mcp/reference/launcher-library#launcher-templates-history) | Read | Read who changed a Template and what changed, newest first. |
 | [`launcher_templates_create`](/mcp/reference/launcher-library#launcher-templates-create) | Write | Save a new Template without a provider effect. |
 | [`launcher_templates_archive`](/mcp/reference/launcher-library#launcher-templates-archive) | Write | Archive a Template. |

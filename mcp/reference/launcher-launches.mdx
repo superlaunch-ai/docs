@@ -1273,7 +1273,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "source": {
               "additionalProperties": false,
-              "description": "What a launch takes: chosen Creatives, media files, or library content by a filter.\n\n- ``creatives``: the Creatives in ``creative_ids``.\n- ``filter``: the library Creatives that match ``filter``; ``creative_ids`` (when\n  set) keeps only those Creatives.\n- ``media``: the files in ``media_file_ids``, grouped into Creatives by\n  ``media_intake``. Without file IDs, the library files that match ``filter`` (tags\n  and name), or every file when ``all_files`` is set (a Lane).",
+              "description": "What a launch takes: chosen Creatives, media files, or library content by a filter.\n\n- ``creatives``: the Creatives in ``creative_ids``.\n- ``filter``: the library Creatives that match ``filter``; ``creative_ids`` (when\n  set) keeps only those Creatives.\n- ``media``: the files in ``media_file_ids``, grouped into Creatives by\n  ``media_intake``. Without file IDs, the library files that match ``filter`` (tags\n  and name), or every file when ``all_files`` is set (a Lane). ``skipped_files``\n  (a Lane run's launch only) leaves out an ad when each of its files is skipped in\n  each of its languages.",
               "properties": {
                 "kind": {
                   "enum": [
@@ -1696,6 +1696,32 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null
+                },
+                "skipped_files": {
+                  "default": [],
+                  "description": "Media only: the files a Lane run left out as already launched, per language. The plan leaves out an ad whose every file is skipped in every language.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "A media file in one language that a Lane left out as already launched.",
+                    "properties": {
+                      "media_file_id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "locale": {
+                        "maxLength": 35,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "media_file_id",
+                      "locale"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 10000,
+                  "type": "array"
                 }
               },
               "required": [
@@ -1930,7 +1956,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_submit
 
-Submit a launch. It is stored as given and starts now (status running) or at scheduled_at (status scheduled); poll launcher_launches_get. The same request_key with the same request returns the same launch; with another request it is refused. Preview first with launcher_launches_preview. request is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null: start now) and settings. settings holds the launch's own copy of the values: template_id (the Template the values came from, or null for custom settings), template (name and config, as launcher_templates_get returns them; change any value for this launch only), destinations (each with destination_id or null and values, as launcher_destinations_get returns them; each values.kind must be in template.config.destination_kinds), source (kind creatives with creative_ids, filter with a filter, or media with media_file_ids and media_intake), languages.locales (empty: every language) and copy (kind creative: each Creative's copy; kind written: by_locale per language or "*" for all languages, and cta; kind library: saved_copy_id, the Copy library entry's current copy). A later edit of the Template or a Destination never changes the launch. The plan is built when the launch starts (now, or at scheduled_at), from the Creatives and media as they are then; it checks the account limits then. All or nothing: when any Meta write fails, the launch deletes what it made in Meta and ends failed; a failed launch is never retried, so start a new launch. Any Creative may be launched again at any time; there is no usage rule.
+Submit a launch. It is stored as given and starts now (status running) or at scheduled_at (status scheduled); poll launcher_launches_get. The same request_key with the same request returns the same launch; with another request it is refused. Preview first with launcher_launches_preview. The result is a compact receipt (id, status, lock_version, scheduled_at, cancel_requested_at, cleanup_requested_at, error code and message, object_counts, activity_id); launcher_launches_get returns the settings. request is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null: start now) and settings. settings holds the launch's own copy of the values: template_id (the Template the values came from, or null for custom settings), template (name and config, as launcher_templates_get returns them; change any value for this launch only), destinations (each with destination_id or null and values, as launcher_destinations_get returns them; each values.kind must be in template.config.destination_kinds), source (kind creatives with creative_ids, filter with a filter, or media with media_file_ids and media_intake), languages.locales (empty: every language) and copy (kind creative: each Creative's copy; kind written: by_locale per language or "*" for all languages, and cta; kind library: saved_copy_id, the Copy library entry's current copy). A later edit of the Template or a Destination never changes the launch. The plan is built when the launch starts (now, or at scheduled_at), from the Creatives and media as they are then; it checks the account limits then. All or nothing: when any Meta write fails, the launch deletes what it made in Meta and ends failed; a failed launch is never retried, so start a new launch. Any Creative may be launched again at any time; there is no usage rule.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3081,7 +3107,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "source": {
               "additionalProperties": false,
-              "description": "What a launch takes: chosen Creatives, media files, or library content by a filter.\n\n- ``creatives``: the Creatives in ``creative_ids``.\n- ``filter``: the library Creatives that match ``filter``; ``creative_ids`` (when\n  set) keeps only those Creatives.\n- ``media``: the files in ``media_file_ids``, grouped into Creatives by\n  ``media_intake``. Without file IDs, the library files that match ``filter`` (tags\n  and name), or every file when ``all_files`` is set (a Lane).",
+              "description": "What a launch takes: chosen Creatives, media files, or library content by a filter.\n\n- ``creatives``: the Creatives in ``creative_ids``.\n- ``filter``: the library Creatives that match ``filter``; ``creative_ids`` (when\n  set) keeps only those Creatives.\n- ``media``: the files in ``media_file_ids``, grouped into Creatives by\n  ``media_intake``. Without file IDs, the library files that match ``filter`` (tags\n  and name), or every file when ``all_files`` is set (a Lane). ``skipped_files``\n  (a Lane run's launch only) leaves out an ad when each of its files is skipped in\n  each of its languages.",
               "properties": {
                 "kind": {
                   "enum": [
@@ -3504,6 +3530,32 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null
+                },
+                "skipped_files": {
+                  "default": [],
+                  "description": "Media only: the files a Lane run left out as already launched, per language. The plan leaves out an ad whose every file is skipped in every language.",
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "A media file in one language that a Lane left out as already launched.",
+                    "properties": {
+                      "media_file_id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "locale": {
+                        "maxLength": 35,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "media_file_id",
+                      "locale"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 10000,
+                  "type": "array"
                 }
               },
               "required": [
@@ -4019,7 +4071,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_change_status
 
-Give a scheduled launch a new future time (scheduled_at, with an offset) or start it now (run_now true). Only a scheduled launch can change; there is no hold. To stop it, use launcher_launches_cancel. expected_version is the launch's lock_version.
+Give a scheduled launch a new future time (scheduled_at, with an offset) or start it now (run_now true). Only a scheduled launch can change; there is no hold. To stop it, use launcher_launches_cancel. expected_version is the launch's lock_version. The result is a compact receipt; launcher_launches_get returns the whole launch.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -4087,7 +4139,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_cancel
 
-Cancel a scheduled or running launch. A scheduled launch ends cancelled at once. A running launch stays running with cancel_requested_at set: it makes no further write, deletes what it already made in Meta, and then ends cancelled (finished_at is set when the clean-up ends), or failed with cleanup_failed when some objects could not be deleted. A finished launch cannot be cancelled.
+Cancel a scheduled or running launch. A scheduled launch ends cancelled at once. A running launch stays running with cancel_requested_at set: it makes no further write, deletes what it already made in Meta, and then ends cancelled (finished_at is set when the clean-up ends), or failed with cleanup_failed when some objects could not be deleted. A finished launch cannot be cancelled. The result is a compact receipt.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -4133,7 +4185,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_cleanup
 
-Try clean-up again: delete what a failed launch left in Meta. Only for a failed launch with error code cleanup_failed. The launch keeps status failed; when everything is deleted its error goes back to the first failure, else cleanup_failed lists what is still in Meta. expected_version is the launch's lock_version.
+Try clean-up again: delete what a failed launch left in Meta. Only for a failed launch with error code cleanup_failed. The launch keeps status failed; when everything is deleted its error goes back to the first failure, else cleanup_failed lists what is still in Meta. While cleanup_requested_at is set a second request is refused (launcher_cleanup_running). expected_version is the launch's lock_version. The result is a compact receipt; launcher_launches_objects lists what is still in Meta.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
