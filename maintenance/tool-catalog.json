@@ -32163,7 +32163,7 @@
   {
     "name": "brands_update",
     "title": "Update brand",
-    "description": "Update mutable fields on one writable brand.\n\nSupply a fresh request_id UUID and at least one field. Reuse the request_id\nwith the same brand and payload to safely retry; changed payloads conflict.\nEmpty markets or languages clear those lists. Use kit to partially update\nmessaging, voice, colors, or typography; a changed kit creates an immutable\nversion. kit.positioning is required when no active kit exists.",
+    "description": "Update mutable fields on one writable brand.\n\nSupply a fresh request_id UUID and at least one field. Reuse the request_id\nwith the same brand and payload to safely retry; changed payloads conflict.\nEmpty markets or languages clear those lists. Use kit to partially update\nmessaging, voice, colors, or typography; a changed kit creates an immutable\nversion. kit.positioning is optional; an empty string clears it.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -32275,7 +32275,6 @@
                       "anyOf": [
                         {
                           "maxLength": 300,
-                          "minLength": 1,
                           "type": "string"
                         },
                         {
@@ -32538,8 +32537,8 @@
                 },
                 "positioning": {
                   "maxLength": 300,
-                  "minLength": 1,
-                  "type": "string"
+                  "type": "string",
+                  "default": ""
                 },
                 "tagline": {
                   "anyOf": [
@@ -32653,9 +32652,6 @@
                   "type": "array"
                 }
               },
-              "required": [
-                "positioning"
-              ],
               "type": "object"
             },
             {
@@ -32788,8 +32784,8 @@
                 },
                 "positioning": {
                   "maxLength": 300,
-                  "minLength": 1,
-                  "type": "string"
+                  "type": "string",
+                  "default": ""
                 },
                 "tagline": {
                   "anyOf": [
@@ -32903,9 +32899,6 @@
                   "type": "array"
                 }
               },
-              "required": [
-                "positioning"
-              ],
               "type": "object"
             },
             {

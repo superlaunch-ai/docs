@@ -2357,14 +2357,13 @@ Then run `codex mcp login superlaunch`. See the [Codex MCP guide](https://learn.
 
 ## Grok Bot
 
-Add Superlaunch as a custom MCP server in Grok Bot.
+Add Superlaunch as a custom connector in Grok.
 
-1. Open Plugins at grok.com/bot, or in the Grok Bot app, and add a custom MCP server.
-2. Paste this URL: `https://mcp.superlaunch.pro/mcp`
-3. Sign in to Superlaunch in the window that opens, choose your workspace and approve the access.
-4. In a Bot's chat, type `@` and choose **Superlaunch**.
-
-For Grok chat, add a custom connector at [grok.com/connectors](https://grok.com/connectors) with the same URL.
+1. In Grok, open **Connect apps** in the sidebar, or open [grok.com/connectors](https://grok.com/connectors).
+2. Select **Add a custom connector** (or **New Connector → Custom**).
+3. Enter a name, such as Superlaunch, and paste this URL: `https://mcp.superlaunch.pro/mcp`
+4. Add no headers and no token. Superlaunch uses OAuth sign-in. Save the connector.
+5. Find Superlaunch in your connected tools. If it shows as not signed in, click **Authenticate**, sign in to Superlaunch, choose your workspace and approve the access.
 
 Note: Grok accepts a public HTTPS address only. Superlaunch uses a public HTTPS address, so no tunnel is needed.
 
@@ -3159,7 +3158,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## brands_update
 
-Update mutable fields on one writable brand. Supply a fresh request_id UUID and at least one field. Reuse the request_id with the same brand and payload to safely retry; changed payloads conflict. Empty markets or languages clear those lists. Use kit to partially update messaging, voice, colors, or typography; a changed kit creates an immutable version. kit.positioning is required when no active kit exists.
+Update mutable fields on one writable brand. Supply a fresh request_id UUID and at least one field. Reuse the request_id with the same brand and payload to safely retry; changed payloads conflict. Empty markets or languages clear those lists. Use kit to partially update messaging, voice, colors, or typography; a changed kit creates an immutable version. kit.positioning is optional; an empty string clears it.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -3284,7 +3283,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "maxLength": 300,
-                      "minLength": 1,
                       "type": "string"
                     },
                     {
