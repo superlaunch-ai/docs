@@ -18,11 +18,18 @@ def type_label(schema):
     return ' or '.join(value) if isinstance(value, list) else value
 
 
+def escape_prose(text):
+    """Escape < outside inline code so MDX does not read placeholders such as <name> as JSX tags."""
+    parts = text.split('`')
+    return '`'.join(part.replace('<', '&lt;') if index % 2 == 0 else part for index, part in enumerate(parts))
+
+
 def render_tool(tool):
     name = tool['name']
     schema = tool['inputSchema']
     access = '`mcp:read`' if tool['annotations']['readOnlyHint'] else '`mcp:read` and `mcp:write`'
     description = re.sub(r'\s+', ' ', tool.get('description', '')).strip().replace('``', '`')
+    description = escape_prose(description)
     lines = [f'<span id="{name.replace("_", "-")}" />', '', f'## {name}', '', description, '', f'**Access:** {access}. Workspace and target permissions also apply.', '']
     properties = schema.get('properties', {})
     if properties:
@@ -57,7 +64,7 @@ def outputs():
         for name in names:
             tool = tools[name]
             access = 'Read' if tool['annotations']['readOnlyHint'] else 'Write'
-            purpose = re.sub(r'\s+', ' ', tool['description']).strip().split('. ')[0].rstrip('.') + '.'
+            purpose = escape_prose(re.sub(r'\s+', ' ', tool['description']).strip().split('. ')[0].rstrip('.') + '.')
             rows.append(f'| [`{name}`](/{page}#{name.replace("_", "-")}) | {access} | {purpose.replace("|", " / ")} |')
         rows.append('')
     result['mcp/tools.mdx'] = f'''---

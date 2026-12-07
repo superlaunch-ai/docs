@@ -151,7 +151,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_lanes_change_status`](/mcp/reference/launcher-schedules#launcher-lanes-change-status) | Write | Pause or resume a Lane. |
 | [`launcher_lanes_create`](/mcp/reference/launcher-schedules#launcher-lanes-create) | Write | Create an active Lane in data.ad_account_id. |
 | [`launcher_lanes_delete`](/mcp/reference/launcher-schedules#launcher-lanes-delete) | Write | Archive a Lane: it stops future runs. |
-| [`launcher_lanes_duplicate`](/mcp/reference/launcher-schedules#launcher-lanes-duplicate) | Write | Copy a Lane into a new paused Lane named "Copy of <name>". |
+| [`launcher_lanes_duplicate`](/mcp/reference/launcher-schedules#launcher-lanes-duplicate) | Write | Copy a Lane into a new paused Lane named "Copy of &lt;name>". |
 | [`launcher_lanes_get`](/mcp/reference/launcher-schedules#launcher-lanes-get) | Read | Read one Lane: its values, status, lock_version, next_run_at, last_launch, archived_destination_ids, and template_changes and destination_changes: how its values differ from its Template and Destinations as they are now (by Destination ID; empty when they are the same or the preset is gone). |
 | [`launcher_lanes_history`](/mcp/reference/launcher-schedules#launcher-lanes-history) | Read | Read who changed a Lane and what changed, newest first. |
 | [`launcher_lanes_list`](/mcp/reference/launcher-schedules#launcher-lanes-list) | Read | List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch, archived_destination_ids and lock_version. |
