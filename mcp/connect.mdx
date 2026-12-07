@@ -1,61 +1,160 @@
 ---
-title: "Connect an MCP client"
-description: "Set up Superlaunch in ChatGPT, Claude, Codex, or another OAuth client."
+title: "Connect an AI agent"
+description: "Connect Superlaunch to Claude, ChatGPT, Claude Code, Codex, Grok Bot, or another MCP client."
 ---
 
-You need a Superlaunch workspace and an AI client that supports remote MCP with OAuth. Use this server URL:
+Connect Superlaunch to your AI client so the agent can read and work in your workspace. Use the one-click path for Claude or ChatGPT. Use the command or the manual steps for other clients.
 
-```text
-https://mcp.superlaunch.pro/mcp
-```
+## Before you start
 
+You need:
 
-## ChatGPT Work
+- A Superlaunch account with access to a workspace.
+- An AI client account that supports the connection method in its section below.
+- Access to **Connections → Ad platforms** if you want the agent to read ad accounts. Connect Meta first. See [Connect ad platforms](/workspace/connections).
 
-1. Open the **Plugins** directory in ChatGPT.
-2. Select **+ → Add custom MCP server**.
-3. Name it **Superlaunch** and enter the server URL.
-4. Choose **OAuth** with dynamic client registration. Leave client ID and secret empty.
-5. Review the access notice, create the plugin, and install it from your personal plugins.
-6. Sign in to Superlaunch, choose a workspace, and approve access.
-7. Start a **Work** chat. Type `@` and select Superlaunch.
+Server URL, transport, and sign-in:
 
-See the [official plugin connection guide](https://developers.openai.com/plugins/quickstart). If your ChatGPT workspace uses the Apps interface, use **Apps → Create**, enable developer mode where required, enter the same OAuth server, and complete the tool scan. Availability and admin controls depend on the ChatGPT plan; check the [official MCP app guide](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt).
+| Setting | Value |
+| --- | --- |
+| Server URL | `https://mcp.superlaunch.pro/mcp` |
+| Transport | Streamable HTTP |
+| Sign-in | OAuth, with automatic client registration |
+
+Adding the URL alone does not authorize access. You sign in to Superlaunch, choose a workspace, and approve access.
+
+## What the agent can do
+
+After you connect, the agent can:
+
+- Read ad accounts, brands, assets, and insights that you can access.
+- Create and manage rules, and inspect rule runs.
+- Prepare Launcher content and launches.
+- Save approved facts to memory and retrieve them.
+- Review activity and operation results.
+
+The agent uses your team permissions and the ad accounts connected to the workspace. It cannot use an account or action that you cannot use in Superlaunch. Guardrails still check each action. See [Authentication and access](/mcp/authentication).
 
 ## Claude
 
-1. Open **Customize → Connectors**.
-2. Select **+ Add → Add custom connector**.
-3. Name it **Superlaunch**, enter the URL, and continue.
-4. Choose sign-in authentication and **Register automatically** for the OAuth client.
-5. Add the connector, sign in to Superlaunch, choose a workspace, and approve access.
-6. In the conversation, open **+ → Connectors** and enable Superlaunch.
+Use the Superlaunch connector from the Claude directory.
 
-A Team or Enterprise organization may require an owner to add the connector first. See [Claude's remote connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+1. Open **Plugins** in claude.ai or the Claude desktop app, then choose **Connectors**.
+2. Search for **Superlaunch**. Select the listing by Superlaunch.
+3. Select **Add** for Superlaunch.
+4. Sign in to Superlaunch when Claude opens the sign-in page. Choose your workspace.
+5. Review the access. Choose what to allow, then approve.
+6. In a conversation, open **+ → Connectors** and turn on **Superlaunch**.
+7. Verify. Ask Claude to list your ad accounts.
 
-## Codex CLI
+If the directory listing is not available, add a custom connector by URL:
 
-```bash
-codex mcp add superlaunch --url https://mcp.superlaunch.pro/mcp
-codex mcp login superlaunch
-```
+1. Open **Plugins**, then choose **Connectors**. Select **+ Add**, then **Add custom connector**.
+2. Enter `https://mcp.superlaunch.pro/mcp` and continue.
+3. Set the sign-in method to **OAuth**. For the OAuth client, select **Automatic registration (DCR)**.
+4. Add the connector and complete sign-in.
 
-Complete authorization in the browser. Start a new session and use `/mcp` to check the connection. Run `codex mcp list` to inspect configured servers. See the [official MCP guide](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
+On a Team or Enterprise plan, an organization owner adds the connector first. Members then connect it from **Plugins → Connectors**. See [Claude's remote connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+## ChatGPT
+
+Use the Superlaunch app from the ChatGPT plugin directory.
+
+1. Open **Plugins** on chatgpt.com.
+2. Search for **Superlaunch**. Select the app by Superlaunch.
+3. Select the option to connect the app.
+4. Sign in to Superlaunch with your Superlaunch account. Choose your workspace and approve access.
+5. Start a chat. Select **Try in chat**, or type `@` and select Superlaunch.
+
+If the app is not available in your ChatGPT account, add a custom MCP server:
+
+1. Open **Plugins**. Select **+**, then **Add custom MCP server**.
+2. Enter a name, then enter `https://mcp.superlaunch.pro/mcp` as the server URL.
+3. Choose OAuth. If ChatGPT offers automatic client registration, choose it.
+4. Review the risk notice, then select **Create as a plugin**.
+5. Open your personal plugins, install Superlaunch, and sign in.
+
+Workspace admins can limit custom plugins. Ask an admin to allow Superlaunch if the option is missing. See the [OpenAI plugin quickstart](https://developers.openai.com/plugins/quickstart) and the [developer mode and MCP apps guide](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt).
 
 ## Claude Code
 
-```bash
-claude mcp add --transport http superlaunch https://mcp.superlaunch.pro/mcp
+Add Superlaunch as a remote HTTP server, then sign in from inside Claude Code.
+
+1. Run this command in your terminal:
+
+   ```bash
+   claude mcp add --transport http superlaunch https://mcp.superlaunch.pro/mcp
+   ```
+
+2. Start Claude Code and run `/mcp`.
+3. Select **superlaunch** and complete the sign-in in your browser.
+4. Choose your workspace and approve access.
+5. Verify. Ask Claude Code to list your ad accounts.
+
+To sign in from the shell, run `claude mcp login superlaunch`.
+
+To share the server with a project, add `--scope project` to the command. Claude Code writes this entry to `.mcp.json` at the project root:
+
+```json
+{
+  "mcpServers": {
+    "superlaunch": {
+      "type": "http",
+      "url": "https://mcp.superlaunch.pro/mcp"
+    }
+  }
+}
 ```
 
-Start Claude Code, run `/mcp`, and complete OAuth authentication. See the [official Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
+Claude Code asks you to approve project servers in an interactive session. The file contains no token. See the [Claude Code MCP guide](https://code.claude.com/docs/en/mcp).
 
-## Other clients
+## Codex CLI
 
-Add a remote Streamable HTTP server, enter the URL, and choose OAuth with automatic registration. Complete browser authorization and enable the connection. Ask the client to list the available tools, then run `ad_accounts_list`.
+Add Superlaunch as a remote MCP server, then sign in.
+
+1. Run these commands in your terminal:
+
+   ```bash
+   codex mcp add superlaunch --url https://mcp.superlaunch.pro/mcp
+   codex mcp login superlaunch
+   ```
+
+2. Complete the sign-in in your browser. Choose your workspace and approve access.
+3. Verify. Run `codex mcp list` and confirm that **superlaunch** appears.
+
+If you prefer to edit the configuration, add this entry to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.superlaunch]
+url = "https://mcp.superlaunch.pro/mcp"
+```
+
+Then run `codex mcp login superlaunch`. See the [Codex MCP guide](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
+
+## Grok Bot
+
+Add Superlaunch as a custom MCP server in Grok Bot.
+
+1. Open Plugins at grok.com/bot, or in the Grok Bot app, and add a custom MCP server.
+2. Paste this URL: `https://mcp.superlaunch.pro/mcp`
+3. Sign in to Superlaunch in the window that opens, choose your workspace and approve the access.
+4. In a Bot's chat, type `@` and choose **Superlaunch**.
+
+For Grok chat, add a custom connector at [grok.com/connectors](https://grok.com/connectors) with the same URL.
+
+Note: Grok accepts a public HTTPS address only. Superlaunch uses a public HTTPS address, so no tunnel is needed.
+
+## Other MCP clients
+
+Use these settings in any client that supports remote MCP over Streamable HTTP with OAuth.
+
+1. Add a remote Streamable HTTP server. Enter `https://mcp.superlaunch.pro/mcp` as the URL.
+2. Choose OAuth with automatic client registration. Do not enter a client ID or secret.
+3. Complete the sign-in in your browser. Choose your workspace and approve access.
+4. Enable the connection. Ask the client to list the available tools, then run `ad_accounts_list`.
 
 ## Verify and disconnect
 
-Open **Connections → AI agents** in Superlaunch. Check that the connection appears and that a tool call updates its activity.
+Open **Connections → AI agents** in Superlaunch. Check that the agent appears. Run a read tool, then check that the activity updates.
 
-Select **Disconnect** to revoke it. Reconnect through your client when you want to authorize it again.
+To remove access, open **Connections → AI agents**, then select **Disconnect** next to the agent. Removing the connector from your client does not revoke the Superlaunch connection. Use both steps to remove access. To authorize again, connect through your client.

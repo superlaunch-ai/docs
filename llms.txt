@@ -51,7 +51,7 @@
 ## MCP
 
 - [Superlaunch MCP](https://docs.superlaunch.pro/mcp/overview.md): Connect an AI client to your workspace's advertising data and operations.
-- [Connect an MCP client](https://docs.superlaunch.pro/mcp/connect.md): Set up Superlaunch in ChatGPT, Claude, Codex, or another OAuth client.
+- [Connect an AI agent](https://docs.superlaunch.pro/mcp/connect.md): Connect Superlaunch to Claude, ChatGPT, Claude Code, Codex, Grok Bot, or another MCP client.
 - [Authentication and access](https://docs.superlaunch.pro/mcp/authentication.md): Understand OAuth scopes, workspace selection, and revocation.
 - [Your first MCP workflow](https://docs.superlaunch.pro/mcp/first-workflow.md): Verify access and ask your agent for a read-only performance check.
 - [MCP workflows](https://docs.superlaunch.pro/mcp/workflows.md): Use discovery, validation, writes, and result checks in the right order.
