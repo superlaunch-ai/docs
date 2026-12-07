@@ -386,21 +386,6 @@
             "null"
           ]
         },
-        "app_tag": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "archived": {
           "default": false,
           "type": "boolean"
@@ -449,7 +434,7 @@
   {
     "name": "launcher_destinations_get",
     "title": "Read a destination",
-    "description": "Read one Destination as it is now: its values (kind, url or app\nfields, dataset_id, event, url_tags), lock_version, app_tag_id and\nlaunch_count and lane_count (in ad_account_id only, when given). Send\nlock_version back as expected_version when you update it. A launch or Lane\nholds its own copy of the values, so a Destination edit never changes them.",
+    "description": "Read one Destination as it is now: its values (kind, url or app\nfields, dataset_id, event, custom_conversion_id for a website custom\nconversion, custom_event_str for an app custom event, url_tags),\nlock_version, launch_count and\nlane_count (in ad_account_id only, when given). Send lock_version back\nas expected_version when you update it. A launch or Lane holds its own\ncopy of the values, so a Destination edit never changes them.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -533,7 +518,7 @@
   {
     "name": "launcher_destinations_create",
     "title": "Create a destination",
-    "description": "Save a new Destination: where an ad sends people (a website, a web\nfunnel, web2app, an app store or a deep link) and its tracking IDs. It is\na preset: a launch or Lane copies its values. Reuse request_key when\nretrying the same create so it returns the saved Destination. The result is\nthe compact Destination (id, name, status, lock_version).",
+    "description": "Save a new Destination: where an ad sends people (a website, a web\nfunnel, web2app, an app store or a deep link) and its tracking IDs. It is\na preset: a launch or Lane copies its values. Reuse request_key when\nretrying the same create so it returns the saved Destination. The result is\nthe compact Destination (id, name, status, lock_version). A website\nDestination converts on a standard event (event) or on a custom conversion\n(custom_conversion_id, with dataset_id, and event set to that conversion's\ntype). An app Destination converts on a standard event or on a custom app\nevent (custom_event_str, not together with event).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -638,17 +623,27 @@
                   "type": "null"
                 }
               ],
-              "default": null
+              "default": null,
+              "description": "A standard event, or for a website custom conversion its custom_event_type."
             },
-            "url_tags": {
-              "default": "",
-              "maxLength": 2048,
-              "type": "string"
-            },
-            "app_tag": {
+            "custom_conversion_id": {
               "anyOf": [
                 {
-                  "maxLength": 1000,
+                  "maxLength": 100,
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A website custom conversion of the ad account."
+            },
+            "custom_event_str": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
                   "minLength": 1,
                   "type": "string"
                 },
@@ -656,7 +651,13 @@
                   "type": "null"
                 }
               ],
-              "default": null
+              "default": null,
+              "description": "An app custom event name (app Destinations only)."
+            },
+            "url_tags": {
+              "default": "",
+              "maxLength": 2048,
+              "type": "string"
             }
           },
           "required": [
@@ -807,17 +808,27 @@
                   "type": "null"
                 }
               ],
-              "default": null
+              "default": null,
+              "description": "A standard event, or for a website custom conversion its custom_event_type."
             },
-            "url_tags": {
-              "default": "",
-              "maxLength": 2048,
-              "type": "string"
-            },
-            "app_tag": {
+            "custom_conversion_id": {
               "anyOf": [
                 {
-                  "maxLength": 1000,
+                  "maxLength": 100,
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A website custom conversion of the ad account."
+            },
+            "custom_event_str": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
                   "minLength": 1,
                   "type": "string"
                 },
@@ -825,7 +836,13 @@
                   "type": "null"
                 }
               ],
-              "default": null
+              "default": null,
+              "description": "An app custom event name (app Destinations only)."
+            },
+            "url_tags": {
+              "default": "",
+              "maxLength": 2048,
+              "type": "string"
             }
           },
           "required": [
@@ -867,7 +884,7 @@
   {
     "name": "launcher_destinations_archive",
     "title": "Preview or archive a destination",
-    "description": "Archive a Destination. Launches and Lanes keep their own copies of its\nvalues. dry_run saves nothing and lists the affected_lanes made with it;\narchived Lanes are left out. expected_version (the lock_version) is required\nto archive and may be left out for a dry run. The result is the compact\nDestination (id, name, status, lock_version).",
+    "description": "Archive a Destination. Each active Lane that holds a copy of it is paused\n(paused_lanes); launches and other Lanes keep their own copies of its values.\ndry_run saves nothing and lists the affected_lanes made with it and the\npaused_lanes it would pause; archived Lanes are left out.\nexpected_version (the lock_version) is required to archive and may be left\nout for a dry run. The result is the compact\nDestination (id, name, status, lock_version).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4350,6 +4367,47 @@
                       "default": false,
                       "type": "boolean"
                     },
+                    "conversion_event": {
+                      "anyOf": [
+                        {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                    },
+                    "custom_conversion_id": {
+                      "anyOf": [
+                        {
+                          "pattern": "^[0-9]{1,100}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                    },
+                    "custom_event_str": {
+                      "anyOf": [
+                        {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                    },
                     "beneficiary": {
                       "anyOf": [
                         {
@@ -5316,6 +5374,47 @@
                     "skadnetwork_attribution": {
                       "default": false,
                       "type": "boolean"
+                    },
+                    "conversion_event": {
+                      "anyOf": [
+                        {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                    },
+                    "custom_conversion_id": {
+                      "anyOf": [
+                        {
+                          "pattern": "^[0-9]{1,100}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                    },
+                    "custom_event_str": {
+                      "anyOf": [
+                        {
+                          "maxLength": 100,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
                     },
                     "beneficiary": {
                       "anyOf": [
@@ -6461,6 +6560,47 @@
                               "default": false,
                               "type": "boolean"
                             },
+                            "conversion_event": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                            },
+                            "custom_conversion_id": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[0-9]{1,100}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                            },
+                            "custom_event_str": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                            },
                             "beneficiary": {
                               "anyOf": [
                                 {
@@ -6850,17 +6990,27 @@
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "A standard event, or for a website custom conversion its custom_event_type."
                           },
-                          "url_tags": {
-                            "default": "",
-                            "maxLength": 2048,
-                            "type": "string"
-                          },
-                          "app_tag": {
+                          "custom_conversion_id": {
                             "anyOf": [
                               {
-                                "maxLength": 1000,
+                                "maxLength": 100,
+                                "pattern": "^[0-9]+$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null,
+                            "description": "A website custom conversion of the ad account."
+                          },
+                          "custom_event_str": {
+                            "anyOf": [
+                              {
+                                "maxLength": 100,
                                 "minLength": 1,
                                 "type": "string"
                               },
@@ -6868,7 +7018,13 @@
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "An app custom event name (app Destinations only)."
+                          },
+                          "url_tags": {
+                            "default": "",
+                            "maxLength": 2048,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -7477,6 +7633,63 @@
                     }
                   ],
                   "description": "\"creative\": each Creative's copy; \"written\": copy written here; \"library\": a Copy library entry (its current text)."
+                },
+                "missing_copy": {
+                  "default": "skip",
+                  "description": "A Lane with \"creative\" copy: \"skip\" leaves out a Creative without copy for a language; \"lane_copy\" uses fallback_copy for that language.",
+                  "enum": [
+                    "skip",
+                    "lane_copy"
+                  ],
+                  "type": "string"
+                },
+                "fallback_copy": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "description": "Copy for one language, written for a launch or Lane; a set field wins.",
+                    "properties": {
+                      "headline": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "primary_text": {
+                        "anyOf": [
+                          {
+                            "maxLength": 10000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "description": "The Lane's fallback text per language (``*`` for all languages), used only when missing_copy is lane_copy and the copy choice is creative.",
+                  "maxProperties": 100,
+                  "type": "object"
                 }
               },
               "required": [
@@ -8295,6 +8508,47 @@
                               "default": false,
                               "type": "boolean"
                             },
+                            "conversion_event": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                            },
+                            "custom_conversion_id": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[0-9]{1,100}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                            },
+                            "custom_event_str": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                            },
                             "beneficiary": {
                               "anyOf": [
                                 {
@@ -8684,17 +8938,27 @@
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "A standard event, or for a website custom conversion its custom_event_type."
                           },
-                          "url_tags": {
-                            "default": "",
-                            "maxLength": 2048,
-                            "type": "string"
-                          },
-                          "app_tag": {
+                          "custom_conversion_id": {
                             "anyOf": [
                               {
-                                "maxLength": 1000,
+                                "maxLength": 100,
+                                "pattern": "^[0-9]+$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null,
+                            "description": "A website custom conversion of the ad account."
+                          },
+                          "custom_event_str": {
+                            "anyOf": [
+                              {
+                                "maxLength": 100,
                                 "minLength": 1,
                                 "type": "string"
                               },
@@ -8702,7 +8966,13 @@
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "An app custom event name (app Destinations only)."
+                          },
+                          "url_tags": {
+                            "default": "",
+                            "maxLength": 2048,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -9311,6 +9581,63 @@
                     }
                   ],
                   "description": "\"creative\": each Creative's copy; \"written\": copy written here; \"library\": a Copy library entry (its current text)."
+                },
+                "missing_copy": {
+                  "default": "skip",
+                  "description": "A Lane with \"creative\" copy: \"skip\" leaves out a Creative without copy for a language; \"lane_copy\" uses fallback_copy for that language.",
+                  "enum": [
+                    "skip",
+                    "lane_copy"
+                  ],
+                  "type": "string"
+                },
+                "fallback_copy": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "description": "Copy for one language, written for a launch or Lane; a set field wins.",
+                    "properties": {
+                      "headline": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "primary_text": {
+                        "anyOf": [
+                          {
+                            "maxLength": 10000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "description": "The Lane's fallback text per language (``*`` for all languages), used only when missing_copy is lane_copy and the copy choice is creative.",
+                  "maxProperties": 100,
+                  "type": "object"
                 }
               },
               "required": [
@@ -9836,7 +10163,7 @@
   {
     "name": "launcher_lanes_list",
     "title": "List account Lanes",
-    "description": "List the Lanes of one ad account as summary rows: id, name, status,\ntrigger_kind, template_id, destination_ids, next_run_at, last_launch and\nlock_version. template_id and destination_id keep Lanes whose settings came\nfrom that preset. archived false leaves archived Lanes out, true lists only\nthem; leaving it out lists every status. Read launcher_lanes_get for the\nvalues.",
+    "description": "List the Lanes of one ad account as summary rows: id, name, status,\ntrigger_kind, template_id, destination_ids, next_run_at, last_launch,\narchived_destination_ids and lock_version. archived_destination_ids lists the\nDestinations the Lane links that are archived; a Lane with any is paused and\nstays paused until it links another Destination or the Destination is restored.\ntemplate_id and destination_id keep Lanes whose settings came from that\npreset. archived false leaves archived Lanes out, true lists only them;\nleaving it out lists every status. Read launcher_lanes_get for the values.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -9973,7 +10300,7 @@
   {
     "name": "launcher_lanes_get",
     "title": "Read a Lane",
-    "description": "Read one Lane: its values, status, lock_version, next_run_at and\nlast_launch, and template_changes and destination_changes: how its values\ndiffer from its Template and Destinations as they are now (by Destination\nID; empty when they are the same or the preset is gone). Send lock_version\nback as expected_version when you update it. A large Lane is paged: send\nnext_detail_cursor as detail_cursor until it is absent.",
+    "description": "Read one Lane: its values, status, lock_version, next_run_at,\nlast_launch, archived_destination_ids, and template_changes and\ndestination_changes: how its values differ from its Template and\nDestinations as they are now (by Destination ID; empty when they are the\nsame or the preset is gone). Send lock_version back as expected_version\nwhen you update it. A large Lane is paged: send\nnext_detail_cursor as detail_cursor until it is absent.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -10816,6 +11143,47 @@
                               "default": false,
                               "type": "boolean"
                             },
+                            "conversion_event": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                            },
+                            "custom_conversion_id": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[0-9]{1,100}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                            },
+                            "custom_event_str": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                            },
                             "beneficiary": {
                               "anyOf": [
                                 {
@@ -11205,17 +11573,27 @@
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "A standard event, or for a website custom conversion its custom_event_type."
                           },
-                          "url_tags": {
-                            "default": "",
-                            "maxLength": 2048,
-                            "type": "string"
-                          },
-                          "app_tag": {
+                          "custom_conversion_id": {
                             "anyOf": [
                               {
-                                "maxLength": 1000,
+                                "maxLength": 100,
+                                "pattern": "^[0-9]+$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null,
+                            "description": "A website custom conversion of the ad account."
+                          },
+                          "custom_event_str": {
+                            "anyOf": [
+                              {
+                                "maxLength": 100,
                                 "minLength": 1,
                                 "type": "string"
                               },
@@ -11223,7 +11601,13 @@
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "An app custom event name (app Destinations only)."
+                          },
+                          "url_tags": {
+                            "default": "",
+                            "maxLength": 2048,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -11832,6 +12216,63 @@
                     }
                   ],
                   "description": "\"creative\": each Creative's copy; \"written\": copy written here; \"library\": a Copy library entry (its current text)."
+                },
+                "missing_copy": {
+                  "default": "skip",
+                  "description": "A Lane with \"creative\" copy: \"skip\" leaves out a Creative without copy for a language; \"lane_copy\" uses fallback_copy for that language.",
+                  "enum": [
+                    "skip",
+                    "lane_copy"
+                  ],
+                  "type": "string"
+                },
+                "fallback_copy": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "description": "Copy for one language, written for a launch or Lane; a set field wins.",
+                    "properties": {
+                      "headline": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "primary_text": {
+                        "anyOf": [
+                          {
+                            "maxLength": 10000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "description": "The Lane's fallback text per language (``*`` for all languages), used only when missing_copy is lane_copy and the copy choice is creative.",
+                  "maxProperties": 100,
+                  "type": "object"
                 }
               },
               "required": [
@@ -12675,6 +13116,47 @@
                               "default": false,
                               "type": "boolean"
                             },
+                            "conversion_event": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                            },
+                            "custom_conversion_id": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[0-9]{1,100}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                            },
+                            "custom_event_str": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                            },
                             "beneficiary": {
                               "anyOf": [
                                 {
@@ -13064,17 +13546,27 @@
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "A standard event, or for a website custom conversion its custom_event_type."
                           },
-                          "url_tags": {
-                            "default": "",
-                            "maxLength": 2048,
-                            "type": "string"
-                          },
-                          "app_tag": {
+                          "custom_conversion_id": {
                             "anyOf": [
                               {
-                                "maxLength": 1000,
+                                "maxLength": 100,
+                                "pattern": "^[0-9]+$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null,
+                            "description": "A website custom conversion of the ad account."
+                          },
+                          "custom_event_str": {
+                            "anyOf": [
+                              {
+                                "maxLength": 100,
                                 "minLength": 1,
                                 "type": "string"
                               },
@@ -13082,7 +13574,13 @@
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "An app custom event name (app Destinations only)."
+                          },
+                          "url_tags": {
+                            "default": "",
+                            "maxLength": 2048,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -13691,6 +14189,63 @@
                     }
                   ],
                   "description": "\"creative\": each Creative's copy; \"written\": copy written here; \"library\": a Copy library entry (its current text)."
+                },
+                "missing_copy": {
+                  "default": "skip",
+                  "description": "A Lane with \"creative\" copy: \"skip\" leaves out a Creative without copy for a language; \"lane_copy\" uses fallback_copy for that language.",
+                  "enum": [
+                    "skip",
+                    "lane_copy"
+                  ],
+                  "type": "string"
+                },
+                "fallback_copy": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "description": "Copy for one language, written for a launch or Lane; a set field wins.",
+                    "properties": {
+                      "headline": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "primary_text": {
+                        "anyOf": [
+                          {
+                            "maxLength": 10000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "description": "The Lane's fallback text per language (``*`` for all languages), used only when missing_copy is lane_copy and the copy choice is creative.",
+                  "maxProperties": 100,
+                  "type": "object"
                 }
               },
               "required": [
@@ -13874,7 +14429,7 @@
   {
     "name": "launcher_lanes_queue",
     "title": "Read the current Lane queue",
-    "description": "Read what the Lane's next run would launch now; nothing is saved.\n\nready says whether the next run launches: it waits until batch.minimum_ready\nitems are ready and takes at most batch.maximum (selected_count of\neligible_count). The result also has structure (campaigns[{name, adsets[{name,\nads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No <tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is\nseparate (one ad per language) or dlo (one ad with all languages). Each item's\ncopy_sources names, per language and field, where the copy came from: shared\n(Lane copy for this language), shared_all (Lane copy for all languages), card,\nvariation, creative, variation_default or creative_default (the default\nlanguage); cta is shared, creative or destination_default (the Destination's\nbutton). Each exclusion has reason_text in plain words: \"no German file\", \"no\ncopy\", \"already launched\", \"blocked: multilingual video\" (null when only reason\napplies). Follow next_cursor with the same section and queue_group; a changed\nqueue refuses an old cursor.",
+    "description": "Read what the Lane's next run would launch now; nothing is saved.\n\nready says whether the next run launches: it waits until batch.minimum_ready\nitems are ready and takes at most batch.maximum (selected_count of\neligible_count). The result also has structure (campaigns[{name, adsets[{name,\nads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the\nselected ads, listed A to Z with the No <tag> bucket last; ad_names are the names\na run gives the ad set's ads, empty when a naming value is missing) and\neligible_languages (distinct languages). Each item also has creative_number and\ncreative_custom_id (null for media files and for creatives without them) and\nad_name (the name a run gives its ad, with the date shown as its format; null\nwhen it cannot be made yet). language_mode is\nseparate (one ad per language) or dlo (one ad with all languages). Each item's\ncopy_sources names, per language and field, where the copy came from: shared\n(Lane copy for this language), shared_all (Lane copy for all languages), card,\nvariation, creative, variation_default or creative_default (the default\nlanguage); cta is shared, creative or destination_default (the Destination's\nbutton). Each exclusion has reason_text in plain words: \"no German file\", \"no\ncopy\", \"already launched\", \"blocked: multilingual video\" (null when only reason\napplies). Follow next_cursor with the same section and queue_group; a changed\nqueue refuses an old cursor.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -14122,7 +14677,7 @@
   {
     "name": "launcher_lanes_preview",
     "title": "Preview an unsaved or saved Lane",
-    "description": "Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. Give one of them.\n\nready says whether the next run launches: it waits until batch.minimum_ready\nitems are ready and takes at most batch.maximum (selected_count of\neligible_count). The result also has structure (campaigns[{name, adsets[{name,\nads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No <tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is\nseparate (one ad per language) or dlo (one ad with all languages). Each item's\ncopy_sources names, per language and field, where the copy came from: shared\n(Lane copy for this language), shared_all (Lane copy for all languages), card,\nvariation, creative, variation_default or creative_default (the default\nlanguage); cta is shared, creative or destination_default (the Destination's\nbutton). Each exclusion has reason_text in plain words: \"no German file\", \"no\ncopy\", \"already launched\", \"blocked: multilingual video\" (null when only reason\napplies). Follow next_cursor with the same section and queue_group; a changed\nqueue refuses an old cursor.",
+    "description": "Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. Give one of them.\n\nready says whether the next run launches: it waits until batch.minimum_ready\nitems are ready and takes at most batch.maximum (selected_count of\neligible_count). The result also has structure (campaigns[{name, adsets[{name,\nads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the\nselected ads, listed A to Z with the No <tag> bucket last; ad_names are the names\na run gives the ad set's ads, empty when a naming value is missing) and\neligible_languages (distinct languages). Each item also has creative_number and\ncreative_custom_id (null for media files and for creatives without them) and\nad_name (the name a run gives its ad, with the date shown as its format; null\nwhen it cannot be made yet). language_mode is\nseparate (one ad per language) or dlo (one ad with all languages). Each item's\ncopy_sources names, per language and field, where the copy came from: shared\n(Lane copy for this language), shared_all (Lane copy for all languages), card,\nvariation, creative, variation_default or creative_default (the default\nlanguage); cta is shared, creative or destination_default (the Destination's\nbutton). Each exclusion has reason_text in plain words: \"no German file\", \"no\ncopy\", \"already launched\", \"blocked: multilingual video\" (null when only reason\napplies). Follow next_cursor with the same section and queue_group; a changed\nqueue refuses an old cursor.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -14833,6 +15388,47 @@
                                   "default": false,
                                   "type": "boolean"
                                 },
+                                "conversion_event": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 100,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "default": null,
+                                  "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                                },
+                                "custom_conversion_id": {
+                                  "anyOf": [
+                                    {
+                                      "pattern": "^[0-9]{1,100}$",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "default": null,
+                                  "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                                },
+                                "custom_event_str": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 100,
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "default": null,
+                                  "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                                },
                                 "beneficiary": {
                                   "anyOf": [
                                     {
@@ -15222,17 +15818,27 @@
                                     "type": "null"
                                   }
                                 ],
-                                "default": null
+                                "default": null,
+                                "description": "A standard event, or for a website custom conversion its custom_event_type."
                               },
-                              "url_tags": {
-                                "default": "",
-                                "maxLength": 2048,
-                                "type": "string"
-                              },
-                              "app_tag": {
+                              "custom_conversion_id": {
                                 "anyOf": [
                                   {
-                                    "maxLength": 1000,
+                                    "maxLength": 100,
+                                    "pattern": "^[0-9]+$",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "default": null,
+                                "description": "A website custom conversion of the ad account."
+                              },
+                              "custom_event_str": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 100,
                                     "minLength": 1,
                                     "type": "string"
                                   },
@@ -15240,7 +15846,13 @@
                                     "type": "null"
                                   }
                                 ],
-                                "default": null
+                                "default": null,
+                                "description": "An app custom event name (app Destinations only)."
+                              },
+                              "url_tags": {
+                                "default": "",
+                                "maxLength": 2048,
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -15849,6 +16461,63 @@
                         }
                       ],
                       "description": "\"creative\": each Creative's copy; \"written\": copy written here; \"library\": a Copy library entry (its current text)."
+                    },
+                    "missing_copy": {
+                      "default": "skip",
+                      "description": "A Lane with \"creative\" copy: \"skip\" leaves out a Creative without copy for a language; \"lane_copy\" uses fallback_copy for that language.",
+                      "enum": [
+                        "skip",
+                        "lane_copy"
+                      ],
+                      "type": "string"
+                    },
+                    "fallback_copy": {
+                      "additionalProperties": {
+                        "additionalProperties": false,
+                        "description": "Copy for one language, written for a launch or Lane; a set field wins.",
+                        "properties": {
+                          "headline": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "primary_text": {
+                            "anyOf": [
+                              {
+                                "maxLength": 10000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          },
+                          "description": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "description": "The Lane's fallback text per language (``*`` for all languages), used only when missing_copy is lane_copy and the copy choice is creative.",
+                      "maxProperties": 100,
+                      "type": "object"
                     }
                   },
                   "required": [
@@ -17507,7 +18176,8 @@
             "lead_forms",
             "product_catalogs",
             "product_sets",
-            "custom_audiences"
+            "custom_audiences",
+            "custom_conversions"
           ],
           "type": "string"
         },
@@ -30355,7 +31025,7 @@
         },
         "LaunchedObjectView": {
           "additionalProperties": false,
-          "description": "One campaign, ad set or ad that a launch made in Meta.\n\n``name`` is the name the launch sent; ``status`` is the delivery status from the last\nMeta sync (None until the first sync; see ``with_delivery``).",
+          "description": "One campaign, ad set or ad that a launch made in Meta.\n\n``name`` is the name the launch sent; ``status`` is the delivery status from the last\nMeta sync (None until the first sync; see ``with_delivery``). For an ad, ``media_file_id``\nis its first media file (null for a Creative without files) and ``locales`` are its\nlanguages: one, or several for a DLO ad. Both are null or empty for a campaign or ad set.",
           "properties": {
             "object_type": {
               "$ref": "#/$defs/ObjectType"
@@ -30396,6 +31066,25 @@
             },
             "ads_manager_url": {
               "type": "string"
+            },
+            "media_file_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "locales": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           "required": [
@@ -31054,7 +31743,7 @@
         },
         "LaunchedObjectView": {
           "additionalProperties": false,
-          "description": "One campaign, ad set or ad that a launch made in Meta.\n\n``name`` is the name the launch sent; ``status`` is the delivery status from the last\nMeta sync (None until the first sync; see ``with_delivery``).",
+          "description": "One campaign, ad set or ad that a launch made in Meta.\n\n``name`` is the name the launch sent; ``status`` is the delivery status from the last\nMeta sync (None until the first sync; see ``with_delivery``). For an ad, ``media_file_id``\nis its first media file (null for a Creative without files) and ``locales`` are its\nlanguages: one, or several for a DLO ad. Both are null or empty for a campaign or ad set.",
           "properties": {
             "object_type": {
               "$ref": "#/$defs/ObjectType"
@@ -31095,6 +31784,25 @@
             },
             "ads_manager_url": {
               "type": "string"
+            },
+            "media_file_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "locales": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           "required": [
@@ -34566,12 +35274,13 @@
         },
         "MetricTimeframeInput": {
           "additionalProperties": false,
-          "description": "Today or bounded rolling-day window.",
+          "description": "Today, a bounded rolling-day window, or the lifetime total.",
           "properties": {
             "kind": {
               "enum": [
                 "today",
-                "rolling_days"
+                "rolling_days",
+                "lifetime"
               ],
               "type": "string"
             },
@@ -35358,12 +36067,13 @@
         },
         "MetricTimeframeInput": {
           "additionalProperties": false,
-          "description": "Today or bounded rolling-day window.",
+          "description": "Today, a bounded rolling-day window, or the lifetime total.",
           "properties": {
             "kind": {
               "enum": [
                 "today",
-                "rolling_days"
+                "rolling_days",
+                "lifetime"
               ],
               "type": "string"
             },

@@ -890,6 +890,47 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                           "default": false,
                           "type": "boolean"
                         },
+                        "conversion_event": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                        },
+                        "custom_conversion_id": {
+                          "anyOf": [
+                            {
+                              "pattern": "^[0-9]{1,100}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                        },
+                        "custom_event_str": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                        },
                         "beneficiary": {
                           "anyOf": [
                             {
@@ -1279,17 +1320,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             "type": "null"
                           }
                         ],
-                        "default": null
+                        "default": null,
+                        "description": "A standard event, or for a website custom conversion its custom_event_type."
                       },
-                      "url_tags": {
-                        "default": "",
-                        "maxLength": 2048,
-                        "type": "string"
-                      },
-                      "app_tag": {
+                      "custom_conversion_id": {
                         "anyOf": [
                           {
-                            "maxLength": 1000,
+                            "maxLength": 100,
+                            "pattern": "^[0-9]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "A website custom conversion of the ad account."
+                      },
+                      "custom_event_str": {
+                        "anyOf": [
+                          {
+                            "maxLength": 100,
                             "minLength": 1,
                             "type": "string"
                           },
@@ -1297,7 +1348,13 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             "type": "null"
                           }
                         ],
-                        "default": null
+                        "default": null,
+                        "description": "An app custom event name (app Destinations only)."
+                      },
+                      "url_tags": {
+                        "default": "",
+                        "maxLength": 2048,
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -1906,6 +1963,63 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "description": "\"creative\": each Creative's copy; \"written\": copy written here; \"library\": a Copy library entry (its current text)."
+            },
+            "missing_copy": {
+              "default": "skip",
+              "description": "A Lane with \"creative\" copy: \"skip\" leaves out a Creative without copy for a language; \"lane_copy\" uses fallback_copy for that language.",
+              "enum": [
+                "skip",
+                "lane_copy"
+              ],
+              "type": "string"
+            },
+            "fallback_copy": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "description": "Copy for one language, written for a launch or Lane; a set field wins.",
+                "properties": {
+                  "headline": {
+                    "anyOf": [
+                      {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "primary_text": {
+                    "anyOf": [
+                      {
+                        "maxLength": 10000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  }
+                },
+                "type": "object"
+              },
+              "description": "The Lane's fallback text per language (``*`` for all languages), used only when missing_copy is lane_copy and the copy choice is creative.",
+              "maxProperties": 100,
+              "type": "object"
             }
           },
           "required": [
@@ -2129,7 +2243,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_get
 
-Read one Lane: its values, status, lock_version, next_run_at and last_launch, and template_changes and destination_changes: how its values differ from its Template and Destinations as they are now (by Destination ID; empty when they are the same or the preset is gone). Send lock_version back as expected_version when you update it. A large Lane is paged: send next_detail_cursor as detail_cursor until it is absent.
+Read one Lane: its values, status, lock_version, next_run_at, last_launch, archived_destination_ids, and template_changes and destination_changes: how its values differ from its Template and Destinations as they are now (by Destination ID; empty when they are the same or the preset is gone). Send lock_version back as expected_version when you update it. A large Lane is paged: send next_detail_cursor as detail_cursor until it is absent.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -2225,7 +2339,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_list
 
-List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch and lock_version. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status. Read launcher_lanes_get for the values.
+List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch, archived_destination_ids and lock_version. archived_destination_ids lists the Destinations the Lane links that are archived; a Lane with any is paused and stays paused until it links another Destination or the Destination is restored. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status. Read launcher_lanes_get for the values.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -3099,6 +3213,47 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                               "default": false,
                               "type": "boolean"
                             },
+                            "conversion_event": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                            },
+                            "custom_conversion_id": {
+                              "anyOf": [
+                                {
+                                  "pattern": "^[0-9]{1,100}$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                            },
+                            "custom_event_str": {
+                              "anyOf": [
+                                {
+                                  "maxLength": 100,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "default": null,
+                              "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                            },
                             "beneficiary": {
                               "anyOf": [
                                 {
@@ -3488,17 +3643,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "A standard event, or for a website custom conversion its custom_event_type."
                           },
-                          "url_tags": {
-                            "default": "",
-                            "maxLength": 2048,
-                            "type": "string"
-                          },
-                          "app_tag": {
+                          "custom_conversion_id": {
                             "anyOf": [
                               {
-                                "maxLength": 1000,
+                                "maxLength": 100,
+                                "pattern": "^[0-9]+$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "default": null,
+                            "description": "A website custom conversion of the ad account."
+                          },
+                          "custom_event_str": {
+                            "anyOf": [
+                              {
+                                "maxLength": 100,
                                 "minLength": 1,
                                 "type": "string"
                               },
@@ -3506,7 +3671,13 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                                 "type": "null"
                               }
                             ],
-                            "default": null
+                            "default": null,
+                            "description": "An app custom event name (app Destinations only)."
+                          },
+                          "url_tags": {
+                            "default": "",
+                            "maxLength": 2048,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -4115,6 +4286,63 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "description": "\"creative\": each Creative's copy; \"written\": copy written here; \"library\": a Copy library entry (its current text)."
+                },
+                "missing_copy": {
+                  "default": "skip",
+                  "description": "A Lane with \"creative\" copy: \"skip\" leaves out a Creative without copy for a language; \"lane_copy\" uses fallback_copy for that language.",
+                  "enum": [
+                    "skip",
+                    "lane_copy"
+                  ],
+                  "type": "string"
+                },
+                "fallback_copy": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "description": "Copy for one language, written for a launch or Lane; a set field wins.",
+                    "properties": {
+                      "headline": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "primary_text": {
+                        "anyOf": [
+                          {
+                            "maxLength": 10000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "maxLength": 1000,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "description": "The Lane's fallback text per language (``*`` for all languages), used only when missing_copy is lane_copy and the copy choice is creative.",
+                  "maxProperties": 100,
+                  "type": "object"
                 }
               },
               "required": [
@@ -5274,6 +5502,47 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                           "default": false,
                           "type": "boolean"
                         },
+                        "conversion_event": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                        },
+                        "custom_conversion_id": {
+                          "anyOf": [
+                            {
+                              "pattern": "^[0-9]{1,100}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                        },
+                        "custom_event_str": {
+                          "anyOf": [
+                            {
+                              "maxLength": 100,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                        },
                         "beneficiary": {
                           "anyOf": [
                             {
@@ -5663,17 +5932,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             "type": "null"
                           }
                         ],
-                        "default": null
+                        "default": null,
+                        "description": "A standard event, or for a website custom conversion its custom_event_type."
                       },
-                      "url_tags": {
-                        "default": "",
-                        "maxLength": 2048,
-                        "type": "string"
-                      },
-                      "app_tag": {
+                      "custom_conversion_id": {
                         "anyOf": [
                           {
-                            "maxLength": 1000,
+                            "maxLength": 100,
+                            "pattern": "^[0-9]+$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "A website custom conversion of the ad account."
+                      },
+                      "custom_event_str": {
+                        "anyOf": [
+                          {
+                            "maxLength": 100,
                             "minLength": 1,
                             "type": "string"
                           },
@@ -5681,7 +5960,13 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             "type": "null"
                           }
                         ],
-                        "default": null
+                        "default": null,
+                        "description": "An app custom event name (app Destinations only)."
+                      },
+                      "url_tags": {
+                        "default": "",
+                        "maxLength": 2048,
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -6290,6 +6575,63 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 }
               ],
               "description": "\"creative\": each Creative's copy; \"written\": copy written here; \"library\": a Copy library entry (its current text)."
+            },
+            "missing_copy": {
+              "default": "skip",
+              "description": "A Lane with \"creative\" copy: \"skip\" leaves out a Creative without copy for a language; \"lane_copy\" uses fallback_copy for that language.",
+              "enum": [
+                "skip",
+                "lane_copy"
+              ],
+              "type": "string"
+            },
+            "fallback_copy": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "description": "Copy for one language, written for a launch or Lane; a set field wins.",
+                "properties": {
+                  "headline": {
+                    "anyOf": [
+                      {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "primary_text": {
+                    "anyOf": [
+                      {
+                        "maxLength": 10000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "maxLength": 1000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  }
+                },
+                "type": "object"
+              },
+              "description": "The Lane's fallback text per language (``*`` for all languages), used only when missing_copy is lane_copy and the copy choice is creative.",
+              "maxProperties": 100,
+              "type": "object"
             }
           },
           "required": [

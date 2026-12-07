@@ -24,6 +24,6 @@ When you save, Superlaunch checks that nobody else saved the Destination after y
 
 **History** shows each save, newest first: who saved it (a person or an agent), when, and what changed, with the old and the new value.
 
-**Used in** shows how many launches and Lanes copied this Destination. Archive a Destination that you do not use. Launches and Lanes keep their copies of its values. Before you archive it, Superlaunch lists the Lanes that were made with it.
+**Used in** shows how many launches and Lanes copied this Destination. Archive a Destination that you do not use. Launches keep their copies of its values. Each active Lane that holds a copy is paused. Before you archive it, Superlaunch lists the Lanes that were made with it and the Lanes it would pause. Restore the Destination, or link another one, to run a paused Lane again.
 
 Through MCP, read the Destination with `launcher_destinations_get`. Send its `lock_version` as `expected_version` to `launcher_destinations_update` with the whole Destination. Read the changes with `launcher_destinations_history`.

@@ -392,12 +392,13 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     },
     "MetricTimeframeInput": {
       "additionalProperties": false,
-      "description": "Today or bounded rolling-day window.",
+      "description": "Today, a bounded rolling-day window, or the lifetime total.",
       "properties": {
         "kind": {
           "enum": [
             "today",
-            "rolling_days"
+            "rolling_days",
+            "lifetime"
           ],
           "type": "string"
         },
@@ -1185,12 +1186,13 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
     },
     "MetricTimeframeInput": {
       "additionalProperties": false,
-      "description": "Today or bounded rolling-day window.",
+      "description": "Today, a bounded rolling-day window, or the lifetime total.",
       "properties": {
         "kind": {
           "enum": [
             "today",
-            "rolling_days"
+            "rolling_days",
+            "lifetime"
           ],
           "type": "string"
         },

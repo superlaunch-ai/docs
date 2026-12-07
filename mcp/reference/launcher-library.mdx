@@ -2181,6 +2181,47 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "default": false,
                   "type": "boolean"
                 },
+                "conversion_event": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                },
+                "custom_conversion_id": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[0-9]{1,100}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                },
+                "custom_event_str": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
+                },
                 "beneficiary": {
                   "anyOf": [
                     {
@@ -4001,7 +4042,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_destinations_archive
 
-Archive a Destination. Launches and Lanes keep their own copies of its values. dry_run saves nothing and lists the affected_lanes made with it; archived Lanes are left out. expected_version (the lock_version) is required to archive and may be left out for a dry run. The result is the compact Destination (id, name, status, lock_version).
+Archive a Destination. Each active Lane that holds a copy of it is paused (paused_lanes); launches and other Lanes keep their own copies of its values. dry_run saves nothing and lists the affected_lanes made with it and the paused_lanes it would pause; archived Lanes are left out. expected_version (the lock_version) is required to archive and may be left out for a dry run. The result is the compact Destination (id, name, status, lock_version).
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -4057,7 +4098,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_destinations_create
 
-Save a new Destination: where an ad sends people (a website, a web funnel, web2app, an app store or a deep link) and its tracking IDs. It is a preset: a launch or Lane copies its values. Reuse request_key when retrying the same create so it returns the saved Destination. The result is the compact Destination (id, name, status, lock_version).
+Save a new Destination: where an ad sends people (a website, a web funnel, web2app, an app store or a deep link) and its tracking IDs. It is a preset: a launch or Lane copies its values. Reuse request_key when retrying the same create so it returns the saved Destination. The result is the compact Destination (id, name, status, lock_version). A website Destination converts on a standard event (event) or on a custom conversion (custom_conversion_id, with dataset_id, and event set to that conversion's type). An app Destination converts on a standard event or on a custom app event (custom_event_str, not together with event).
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -4175,17 +4216,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "A standard event, or for a website custom conversion its custom_event_type."
         },
-        "url_tags": {
-          "default": "",
-          "maxLength": 2048,
-          "type": "string"
-        },
-        "app_tag": {
+        "custom_conversion_id": {
           "anyOf": [
             {
-              "maxLength": 1000,
+              "maxLength": 100,
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A website custom conversion of the ad account."
+        },
+        "custom_event_str": {
+          "anyOf": [
+            {
+              "maxLength": 100,
               "minLength": 1,
               "type": "string"
             },
@@ -4193,7 +4244,13 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "An app custom event name (app Destinations only)."
+        },
+        "url_tags": {
+          "default": "",
+          "maxLength": 2048,
+          "type": "string"
         }
       },
       "required": [
@@ -4223,7 +4280,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_destinations_get
 
-Read one Destination as it is now: its values (kind, url or app fields, dataset_id, event, url_tags), lock_version, app_tag_id and launch_count and lane_count (in ad_account_id only, when given). Send lock_version back as expected_version when you update it. A launch or Lane holds its own copy of the values, so a Destination edit never changes them.
+Read one Destination as it is now: its values (kind, url or app fields, dataset_id, event, custom_conversion_id for a website custom conversion, custom_event_str for an app custom event, url_tags), lock_version, launch_count and lane_count (in ad_account_id only, when given). Send lock_version back as expected_version when you update it. A launch or Lane holds its own copy of the values, so a Destination edit never changes them.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -4316,7 +4373,6 @@ List matching destinations with a workspace-bound cursor.
 | --- | --- | --- |
 | `q` | string or null | `null` |
 | `kind` | website, web_funnel, web2app, app_store, deep_link or null | `null` |
-| `app_tag` | string or null | `null` |
 | `archived` | boolean | `false` |
 | `limit` | integer | `50` |
 | `cursor` | string or null | `null` |
@@ -4354,21 +4410,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "app_store",
             "deep_link"
           ],
-          "type": "string"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "app_tag": {
-      "anyOf": [
-        {
           "type": "string"
         },
         {
@@ -4580,17 +4621,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "A standard event, or for a website custom conversion its custom_event_type."
         },
-        "url_tags": {
-          "default": "",
-          "maxLength": 2048,
-          "type": "string"
-        },
-        "app_tag": {
+        "custom_conversion_id": {
           "anyOf": [
             {
-              "maxLength": 1000,
+              "maxLength": 100,
+              "pattern": "^[0-9]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A website custom conversion of the ad account."
+        },
+        "custom_event_str": {
+          "anyOf": [
+            {
+              "maxLength": 100,
               "minLength": 1,
               "type": "string"
             },
@@ -4598,7 +4649,13 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "An app custom event name (app Destinations only)."
+        },
+        "url_tags": {
+          "default": "",
+          "maxLength": 2048,
+          "type": "string"
         }
       },
       "required": [
@@ -6301,6 +6358,47 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "skadnetwork_attribution": {
                   "default": false,
                   "type": "boolean"
+                },
+                "conversion_event": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "The conversion event the ad sets optimize for, such as PURCHASE. It replaces each Destination's event; None uses the Destination's event. With custom_conversion_id it is the custom conversion's custom_event_type."
+                },
+                "custom_conversion_id": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[0-9]{1,100}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "A website custom conversion of the ad account that replaces each website Destination's conversion. Needs conversion_event; not for app Destinations."
+                },
+                "custom_event_str": {
+                  "anyOf": [
+                    {
+                      "maxLength": 100,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "A custom app event name that replaces each app Destination's conversion. Not with conversion_event or custom_conversion_id; not for website Destinations."
                 },
                 "beneficiary": {
                   "anyOf": [
