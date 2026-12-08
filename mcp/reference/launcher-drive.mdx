@@ -9,7 +9,7 @@ Check capabilities and current access before a write. Use the exact tool argumen
 
 ## launcher_drive_folders_list
 
-List saved workspace folders. Connect Google Drive in Superlaunch first.
+List saved workspace folders. Connect Google Drive in Superlaunch first. connection_id is the ID of a Google Drive connection the person made in Superlaunch (Launcher, Imports tab: /app/launchers?tab=imports). No MCP tool lists these connections; ask the person for the ID.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -43,7 +43,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_drive_folders_save
 
-Save a folder selected in Superlaunch's Google Picker with drive.file. Folder selection grants no access to its children. Select each new media batch in Google Picker, then refresh the folder list. No automatic import starts.
+Save a folder selected in Superlaunch's Google Picker with drive.file. Folder selection grants no access to its children. Select each new media batch in Google Picker, then refresh the folder list. No automatic import starts. connection_id is the ID of a Google Drive connection the person made in Superlaunch (Launcher, Imports tab: /app/launchers?tab=imports). No MCP tool lists these connections; ask the person for the ID.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -100,7 +100,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_drive_folder_files_list
 
-List up to 100 selected media files and folders with drive.file. This is a selected subset: an empty page does not mean the folder is empty. Select each new batch in Superlaunch's Google Picker, then refresh this tool. Follow next_page_token for more authorized items; no complete-folder claim or automatic monitoring is made. Child navigation verifies saved-root ancestry. Protected references expire after one hour. Files are not downloaded.
+List up to 100 selected media files and folders with drive.file. This is a selected subset: an empty page does not mean the folder is empty. Select each new batch in Superlaunch's Google Picker, then refresh this tool. Follow next_page_token for more authorized items; no complete-folder claim or automatic monitoring is made. Child navigation verifies saved-root ancestry. Protected references expire after one hour. Files are not downloaded. connection_id is the ID of a Google Drive connection the person made in Superlaunch (Launcher, Imports tab: /app/launchers?tab=imports). No MCP tool lists these connections; ask the person for the ID.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 

@@ -9,7 +9,7 @@ Check capabilities and current access before a write. Use the exact tool argumen
 
 ## launcher_account_limits_get
 
-Read configured account-wide campaign and budget admission ceilings.
+Read configured account-wide campaign and budget admission ceilings, and exposure: what the account has open and committed now, as of the last account scan (observed_at). exposure has open_campaigns, committed_daily_minor and committed_lifetime_minor (with currency), scanned (false: no scan yet, numbers null) and current (false: the scan is older than a launch start accepts, so the start scans again). A launch fails with account_limit when exposure plus the launch goes over a limit.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -188,7 +188,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_create
 
-Create an active Lane in data.ad_account_id. Reuse request_key when retrying the same create so it returns the saved Lane. Its ads start PAUSED or ACTIVE as settings.template.config.requested_status says. The result is the compact Lane (id, status, lock_version and its preset references); launcher_lanes_get returns the values. data is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch and repeats. settings is the Lane's own copy of the launch values, the same shape as a launch's settings (template_id and template, destinations with destination_id and values, source, languages.locales and copy); the language mode is settings.template.config.creative_policy.language_mode (separate or dlo). copy kind written has by_locale (per language, or "*" for all languages) and cta; copy kind library has saved_copy_id. A later edit of the Template or a Destination never changes the Lane. To update from a preset, read the Template or Destination, put its values into settings and save; launcher_lanes_get lists the differences first. trigger is kind schedule (cron_expression with five fields and an IANA timezone) or kind manual (only launcher_lanes_run_now). starts_from is the Content choice: leave it out for "Only new content" (the save time), give a time with an offset for "Content since", or null for "All matching content"; only the creation time of a Creative or media file counts. batch.minimum_ready and batch.maximum set how many items a run waits for and takes. repeats.skip_launched ("Exclude already launched", on by default) leaves out Creatives (creatives or filter source) or files (media source, same file and language) that a completed, scheduled or running launch in this ad account already launched; off launches them again. copy kind library links a Copy library entry: the Lane launches the entry's current text from its next launch. A run that has nothing to launch makes no launch.
+Create an active Lane in data.ad_account_id. Reuse request_key when retrying the same create so it returns the saved Lane. Its ads start PAUSED or ACTIVE as settings.template.config.requested_status says. The result is the compact Lane (id, status, lock_version and its preset references); launcher_lanes_get returns the values. data is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch and repeats. name is also the name of each launch a run makes, so the campaign names (the workspace naming scheme, launcher_naming_get) take it as {launch.code}; the Template's config.naming is not used. settings is the Lane's own copy of the launch values, the same shape as a launch's settings (template_id and template, destinations with destination_id and values, source, languages.locales and copy); the language mode is settings.template.config.creative_policy.language_mode (separate or dlo). copy kind written has by_locale (per language, or "*" for all languages) and cta (a value of launcher_capabilities call_to_action.types); copy kind library has saved_copy_id: each language uses the entry's text for that language, else the Creative's own copy, else the entry's default language (copy_sources shared_default). A save is refused when the template values, the written CTA or a tag split cannot launch, with every reason. A later edit of the Template or a Destination never changes the Lane. To update from a preset, read the Template or Destination, put its values into settings and save; launcher_lanes_get lists the differences first. trigger is kind schedule (cron_expression with five fields and an IANA timezone) or kind manual (only launcher_lanes_run_now). starts_from is the Content choice: leave it out for "Only new content" (the save time), give a time with an offset for "Content since", or null for "All matching content"; only the creation time of a Creative or media file counts. batch.minimum_ready and batch.maximum set how many items a run waits for and takes. repeats.skip_launched ("Exclude already launched", on by default) leaves out Creatives (creatives or filter source) or files (media source, same file and language) that a completed, scheduled or running launch in this ad account already launched; off launches them again. copy kind library links a Copy library entry: the Lane launches the entry's current text from its next launch. A run that has nothing to launch makes no launch.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -1028,29 +1028,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     },
                     "naming": {
                       "additionalProperties": false,
-                      "description": "Patterns are expanded and collision-checked before admission.",
+                      "description": "Not used for launch names: launches name campaigns, ad sets and ads with the workspace naming scheme (launcher_naming_get, launcher_naming_preview). Optional; placeholders: {launch}, {workspace}, {brand}, {account}, {account_code}, {template}, {date}, {timezone}, {index}, {concept}, {creative}.",
                       "properties": {
                         "campaign": {
+                          "default": "{launch}",
                           "maxLength": 200,
                           "minLength": 1,
                           "type": "string"
                         },
                         "adset": {
+                          "default": "{launch} {index}",
                           "maxLength": 200,
                           "minLength": 1,
                           "type": "string"
                         },
                         "ad": {
+                          "default": "{creative} {index}",
                           "maxLength": 200,
                           "minLength": 1,
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "campaign",
-                        "adset",
-                        "ad"
-                      ],
                       "type": "object"
                     },
                     "structure": {
@@ -1098,7 +1096,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": "none",
-                          "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\" or \"tag:concept\"). Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
+                          "description": "Ad sets inside each campaign: everything together (\"none\"), by creative, per variation or per language. \"creative\" keeps the ads of one creative together and fills each ad set up to max_ads_per_adset, so several creatives share an ad set; for one ad set per creative, set max_ads_per_adset to the number of ads of one creative. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\" or \"tag:concept\"). Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                         },
                         "min_ads_per_adset": {
                           "default": 1,
@@ -1190,8 +1188,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     "campaign",
                     "budget",
                     "adset",
-                    "creative_policy",
-                    "naming"
+                    "creative_policy"
                   ],
                   "type": "object"
                 }
@@ -2483,7 +2480,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_preview
 
-Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. Give one of them. ready says whether the next run launches: it waits until batch.minimum_ready items are ready and takes at most batch.maximum (selected_count of eligible_count). The result also has structure (campaigns[{name, adsets[{name, ads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No &lt;tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, variation_default or creative_default (the default language); cta is shared, creative or destination_default (the Destination's button). Each exclusion has reason_text in plain words: "no German file", "no copy", "already launched", "blocked: multilingual video" (null when only reason applies). Follow next_cursor with the same section and queue_group; a changed queue refuses an old cursor.
+Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. Give one of them. ready says whether the next run launches: it waits until batch.minimum_ready items are ready and takes at most batch.maximum (selected_count of eligible_count). The result also has structure (campaigns[{name, adsets[{name, ads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No &lt;tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). Each item also has ad_text (per language: the headline, primary_text and description the ad sends if the Lane runs now) and cta (the button it sends). Each exclusion has reason_text in plain words: "no German file", "no copy", "already launched", "blocked: multilingual video" (null when only reason applies). section chooses the list that cursor and next_cursor page (items or exclusions); the other list shows only its first rows. Follow next_cursor with the same section and queue_group; a changed queue refuses an old cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's launch starts with. problems lists what makes a run fail (template values, the written CTA, the budget currency): fix them first; the run is not offered then. warnings lists what to check that does not block a run (ACTIVE status, EU beneficiary and payor, ads that use the default language's text); with warnings, launcher_lanes_get comes first. nothing_to_launch is true when the next run would launch nothing (not ready).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -3351,29 +3348,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         },
                         "naming": {
                           "additionalProperties": false,
-                          "description": "Patterns are expanded and collision-checked before admission.",
+                          "description": "Not used for launch names: launches name campaigns, ad sets and ads with the workspace naming scheme (launcher_naming_get, launcher_naming_preview). Optional; placeholders: {launch}, {workspace}, {brand}, {account}, {account_code}, {template}, {date}, {timezone}, {index}, {concept}, {creative}.",
                           "properties": {
                             "campaign": {
+                              "default": "{launch}",
                               "maxLength": 200,
                               "minLength": 1,
                               "type": "string"
                             },
                             "adset": {
+                              "default": "{launch} {index}",
                               "maxLength": 200,
                               "minLength": 1,
                               "type": "string"
                             },
                             "ad": {
+                              "default": "{creative} {index}",
                               "maxLength": 200,
                               "minLength": 1,
                               "type": "string"
                             }
                           },
-                          "required": [
-                            "campaign",
-                            "adset",
-                            "ad"
-                          ],
                           "type": "object"
                         },
                         "structure": {
@@ -3421,7 +3416,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                                 }
                               ],
                               "default": "none",
-                              "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\" or \"tag:concept\"). Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
+                              "description": "Ad sets inside each campaign: everything together (\"none\"), by creative, per variation or per language. \"creative\" keeps the ads of one creative together and fills each ad set up to max_ads_per_adset, so several creatives share an ad set; for one ad set per creative, set max_ads_per_adset to the number of ads of one creative. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\" or \"tag:concept\"). Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                             },
                             "min_ads_per_adset": {
                               "default": 1,
@@ -3513,8 +3508,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         "campaign",
                         "budget",
                         "adset",
-                        "creative_policy",
-                        "naming"
+                        "creative_policy"
                       ],
                       "type": "object"
                     }
@@ -4545,7 +4539,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_queue
 
-Read what the Lane's next run would launch now; nothing is saved. ready says whether the next run launches: it waits until batch.minimum_ready items are ready and takes at most batch.maximum (selected_count of eligible_count). The result also has structure (campaigns[{name, adsets[{name, ads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No &lt;tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, variation_default or creative_default (the default language); cta is shared, creative or destination_default (the Destination's button). Each exclusion has reason_text in plain words: "no German file", "no copy", "already launched", "blocked: multilingual video" (null when only reason applies). Follow next_cursor with the same section and queue_group; a changed queue refuses an old cursor.
+Read what the Lane's next run would launch now; nothing is saved. ready says whether the next run launches: it waits until batch.minimum_ready items are ready and takes at most batch.maximum (selected_count of eligible_count). The result also has structure (campaigns[{name, adsets[{name, ads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No &lt;tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). Each item also has ad_text (per language: the headline, primary_text and description the ad sends if the Lane runs now) and cta (the button it sends). Each exclusion has reason_text in plain words: "no German file", "no copy", "already launched", "blocked: multilingual video" (null when only reason applies). section chooses the list that cursor and next_cursor page (items or exclusions); the other list shows only its first rows. Follow next_cursor with the same section and queue_group; a changed queue refuses an old cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's launch starts with. problems lists what makes a run fail (template values, the written CTA, the budget currency): fix them first; the run is not offered then. warnings lists what to check that does not block a run (ACTIVE status, EU beneficiary and payor, ads that use the default language's text); with warnings, launcher_lanes_get comes first. nothing_to_launch is true when the next run would launch nothing (not ready).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -4722,7 +4716,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_runs
 
-List a Lane's finished runs from the Activity log, newest first. Each run has activity_id, trigger (schedule or manual), outcome (launched, nothing_to_launch or failed), reason_text (why nothing launched or the run failed, such as "Minimum 3 ready, 1 found"), launch_id and launch_status (null when nothing launched), eligible_count, selected_count and started_at. Pass next_cursor as before for older runs.
+List a Lane's finished runs from the Activity log, newest first. Each run has activity_id, trigger (schedule or manual), outcome (launched, nothing_to_launch or failed; failed also when the run's launch failed), reason_text (why nothing launched or the run failed, such as "Minimum 3 ready, 1 found" or "The launch failed: ..."), launch_id and launch_status (null when nothing launched), eligible_count, selected_count, started_at and set_up_by (who saved the Lane version the run used: kind user or agent, user_id, mcp_connection_id and mcp_tool_name; a scheduled run acts for the person who created the Lane). Pass next_cursor as before for older runs.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -4786,7 +4780,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_update
 
-Save the whole Lane: send data as launcher_lanes_get returns it, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_lanes_history as an agent change. The result is the compact Lane (lock_version included); launcher_lanes_get returns the values. data is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch and repeats. settings is the Lane's own copy of the launch values, the same shape as a launch's settings (template_id and template, destinations with destination_id and values, source, languages.locales and copy); the language mode is settings.template.config.creative_policy.language_mode (separate or dlo). copy kind written has by_locale (per language, or "*" for all languages) and cta; copy kind library has saved_copy_id. A later edit of the Template or a Destination never changes the Lane. To update from a preset, read the Template or Destination, put its values into settings and save; launcher_lanes_get lists the differences first. trigger is kind schedule (cron_expression with five fields and an IANA timezone) or kind manual (only launcher_lanes_run_now). starts_from is the Content choice: leave it out for "Only new content" (the save time), give a time with an offset for "Content since", or null for "All matching content"; only the creation time of a Creative or media file counts. batch.minimum_ready and batch.maximum set how many items a run waits for and takes. repeats.skip_launched ("Exclude already launched", on by default) leaves out Creatives (creatives or filter source) or files (media source, same file and language) that a completed, scheduled or running launch in this ad account already launched; off launches them again. copy kind library links a Copy library entry: the Lane launches the entry's current text from its next launch. A run that has nothing to launch makes no launch.
+Save the whole Lane: send data as launcher_lanes_get returns it, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_lanes_history as an agent change. The result is the compact Lane (lock_version included); launcher_lanes_get returns the values. data is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch and repeats. name is also the name of each launch a run makes, so the campaign names (the workspace naming scheme, launcher_naming_get) take it as {launch.code}; the Template's config.naming is not used. settings is the Lane's own copy of the launch values, the same shape as a launch's settings (template_id and template, destinations with destination_id and values, source, languages.locales and copy); the language mode is settings.template.config.creative_policy.language_mode (separate or dlo). copy kind written has by_locale (per language, or "*" for all languages) and cta (a value of launcher_capabilities call_to_action.types); copy kind library has saved_copy_id: each language uses the entry's text for that language, else the Creative's own copy, else the entry's default language (copy_sources shared_default). A save is refused when the template values, the written CTA or a tag split cannot launch, with every reason. A later edit of the Template or a Destination never changes the Lane. To update from a preset, read the Template or Destination, put its values into settings and save; launcher_lanes_get lists the differences first. trigger is kind schedule (cron_expression with five fields and an IANA timezone) or kind manual (only launcher_lanes_run_now). starts_from is the Content choice: leave it out for "Only new content" (the save time), give a time with an offset for "Content since", or null for "All matching content"; only the creation time of a Creative or media file counts. batch.minimum_ready and batch.maximum set how many items a run waits for and takes. repeats.skip_launched ("Exclude already launched", on by default) leaves out Creatives (creatives or filter source) or files (media source, same file and language) that a completed, scheduled or running launch in this ad account already launched; off launches them again. copy kind library links a Copy library entry: the Lane launches the entry's current text from its next launch. A run that has nothing to launch makes no launch.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -5640,29 +5634,27 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     },
                     "naming": {
                       "additionalProperties": false,
-                      "description": "Patterns are expanded and collision-checked before admission.",
+                      "description": "Not used for launch names: launches name campaigns, ad sets and ads with the workspace naming scheme (launcher_naming_get, launcher_naming_preview). Optional; placeholders: {launch}, {workspace}, {brand}, {account}, {account_code}, {template}, {date}, {timezone}, {index}, {concept}, {creative}.",
                       "properties": {
                         "campaign": {
+                          "default": "{launch}",
                           "maxLength": 200,
                           "minLength": 1,
                           "type": "string"
                         },
                         "adset": {
+                          "default": "{launch} {index}",
                           "maxLength": 200,
                           "minLength": 1,
                           "type": "string"
                         },
                         "ad": {
+                          "default": "{creative} {index}",
                           "maxLength": 200,
                           "minLength": 1,
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "campaign",
-                        "adset",
-                        "ad"
-                      ],
                       "type": "object"
                     },
                     "structure": {
@@ -5710,7 +5702,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": "none",
-                          "description": "Ad sets inside each campaign: everything together (\"none\"), per creative, per variation or per language. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\" or \"tag:concept\"). Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
+                          "description": "Ad sets inside each campaign: everything together (\"none\"), by creative, per variation or per language. \"creative\" keeps the ads of one creative together and fills each ad set up to max_ads_per_adset, so several creatives share an ad set; for one ad set per creative, set max_ads_per_adset to the number of ads of one creative. \"tag:<group>\" splits by the value each creative has in that tag group (the group key as on the Tags page, for example \"tag:hook\" or \"tag:concept\"). Creatives without a value in the group share one bucket named \"No <tag name>\"; a creative with several values in the group goes by the first in A to Z order of the value names. An unknown tag group stops the plan with an error."
                         },
                         "min_ads_per_adset": {
                           "default": 1,
@@ -5802,8 +5794,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     "campaign",
                     "budget",
                     "adset",
-                    "creative_policy",
-                    "naming"
+                    "creative_policy"
                   ],
                   "type": "object"
                 }
@@ -6759,7 +6750,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_own_copy
 
-Make my own copy: replace the Lane's Copy library link (copy kind library) with the entry's current text and CTA as the Lane's own copy (kind written); the entry's default-language text becomes the "*" (all languages) text. Later edits of the entry no longer change this Lane. expected_version is the Lane's lock_version.
+Make my own copy: replace the Lane's Copy library link (copy kind library) with the entry's current text and CTA as the Lane's own copy (kind written) with each of the entry's languages; other languages use the Creative's copy. Later edits of the entry no longer change this Lane. expected_version is the Lane's lock_version.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 

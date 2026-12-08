@@ -9,7 +9,7 @@ Check capabilities and current access before a write. Use the exact tool argumen
 
 ## activity_list
 
-Search the complete authorized tool, action, and rule-run log. Use exact filters for known fields or `query` for case-insensitive text search across tool, action, member, target, request, and error metadata. Follow `next_cursor` until `complete` is true. A launch_run entry has `launch`: its summary (id, name, status, error_code, cancel_requested_at, cleanup_requested_at and object_counts); activity_get gives who started it, its objects and its rollback. A lane_run entry has `lane_run` (trigger, outcome, reason_text and the launch it made).
+Search the complete authorized tool, action, and rule-run log. Use exact filters for known fields or `query` for case-insensitive text search across tool, action, member, target, request, and error metadata, the names of ad accounts, rules, connections and launches, and the result summary of a tool call (such as 'Created Template "Spring"'). `launch_id` lists a launch's run, its Meta writes and the submit call that made it. `next_cursor` is a string: pass it back as `cursor` unchanged until `complete` is true; pages never repeat an entry. A page keeps the entries that fit 64 KB, so it can hold fewer than `limit`. A launch_run entry has `launch`: its summary (id, name, status, error_code, cancel_requested_at, cleanup_requested_at and object_counts); activity_get gives who started it, its objects and its rollback. A lane_run entry has `lane_run` (trigger, outcome, reason_text and the launch it made).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -252,10 +252,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "type": "integer"
         },
         "cursor": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          ],
           "default": 0,
-          "maximum": 4294967295,
-          "minimum": 0,
-          "type": "integer"
+          "description": "next_cursor of the previous page; leave it out for the first page. A page never shows entries that started after the first page was read, so following next_cursor never repeats or skips an entry."
         }
       },
       "type": "object"

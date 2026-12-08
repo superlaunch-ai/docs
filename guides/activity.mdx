@@ -9,13 +9,15 @@ Open **Activity** to review operations in your workspace. Use it after an agent 
 
 Filter by member, tool, action, account, rule, or status. A request or run ID helps you find a specific operation. Open the record to inspect its parameters, result, timing, and error code.
 
+A Launcher write by an agent records safe parameters only: IDs, names, keys, versions, counts, and budget numbers. It never records ad text, URLs, or file data. The record names its target, such as the Template it changed or made. Its result has a short summary, such as `Created Template "Spring"`. A refused call is **Failed** with its error code, for example `tag_in_use` or `custom_id_taken`. It changed nothing.
+
 An accepted request can still be pending. Report a provider change as successful only after its result confirms that change.
 
 ## Through MCP
 
-Use `activity_list` to search the unified log. Exact filters work for known fields; `query` searches text across tool, action, member, target, request, and error metadata.
+Use `activity_list` to search the unified log. Exact filters work for known fields. `query` searches text across tool, action, member, target, request, and error metadata. It also searches the names of ad accounts, rules, connections, launches, and Lanes (a Lane name finds its runs and its tool calls), and the result summary of a tool call. Upload, archive, and bulk save summaries name each file or Creative with its ID (up to ten), so a file name or a `media_asset_id` finds the upload. A signed upload (`media_uploads_create` and its PUT) has a second entry when the file arrives, with the file name and `media_asset_id`. `launch_id` lists a launch's run, its Meta writes, and the submit call that made it.
 
-Use `activity_get` for one complete record and `activity_summary` to count the complete filtered result set. Follow `next_cursor` until `complete` is true when you need the full list.
+Use `activity_get` for one complete record and `activity_summary` to count the complete filtered result set. `next_cursor` is a string. Send it back as `cursor` without changes until `complete` is true. Pages do not repeat an entry. A page holds the entries that fit 64 KB, so it can hold fewer than `limit`.
 
 The `rule_activity_*` tools return rule-specific activity. They do not replace the unified log for all tool and action operations.
 

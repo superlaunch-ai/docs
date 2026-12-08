@@ -87,7 +87,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 
 | Tool | Access | Purpose |
 | --- | --- | --- |
-| [`launcher_discover`](/mcp/reference/launcher-library#launcher-discover) | Read | Discover the Launcher journey, exact IDs, limits, access and browser intake handoff. |
+| [`launcher_discover`](/mcp/reference/launcher-library#launcher-discover) | Read | Discover the Launcher journey, its limits, how to add media and the tools you may use. |
 | [`launcher_creatives_list`](/mcp/reference/launcher-library#launcher-creatives-list) | Read | List a bounded page of active Creatives inside the currently authorized workspace. |
 | [`launcher_creatives_usage`](/mcp/reference/launcher-library#launcher-creatives-usage) | Read | List the completed launches that launched one Creative in one ad account, newest first: launch_id, launch_name, lane_id (null for a manual or agent launch), activity_id, created_at, finished_at, ad_count, the variation_ids, locales and media_file_ids it used, and the Creative's lock_version when the plan was built. |
 | [`launcher_creatives_get`](/mcp/reference/launcher-library#launcher-creatives-get) | Read | Read one Creative as it is now. |
@@ -97,7 +97,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_creatives_update`](/mcp/reference/launcher-library#launcher-creatives-update) | Write | Save the whole Creative: send the write fields (name, custom_id, tags, format, default_locale, cta, copy and variations) as launcher_creatives_get returns them, with your changes. |
 | [`launcher_creatives_archive`](/mcp/reference/launcher-library#launcher-creatives-archive) | Write | Archive a Creative. |
 | [`launcher_creatives_restore`](/mcp/reference/launcher-library#launcher-creatives-restore) | Write | Restore an archived Creative. |
-| [`launcher_templates_list`](/mcp/reference/launcher-library#launcher-templates-list) | Read | List Templates of the workspace, as summary rows: id, name, archived_at, lock_version, destination_kinds, fits and problems for the selected destination_ids, and launch_count and lane_count: how many launches and Lanes hold a copy of it (in ad_account_id only, when given). |
+| [`launcher_templates_list`](/mcp/reference/launcher-library#launcher-templates-list) | Read | List Templates of the workspace, as summary rows: id, name, archived_at, lock_version, destination_kinds, fits and problems for the selected destination_ids, can_launch and launch_problems (values a launch preview refuses, as in a Template saved before a rule existed), and launch_count and lane_count: how many launches and Lanes hold a copy of it (in ad_account_id only, when given). |
 | [`launcher_templates_get`](/mcp/reference/launcher-library#launcher-templates-get) | Read | Read one Template as it is now: name, config, lock_version, and the lane_count and launch_count that hold a copy of it (the same counts as the list). |
 | [`launcher_templates_history`](/mcp/reference/launcher-library#launcher-templates-history) | Read | Read who changed a Template and what changed, newest first. |
 | [`launcher_templates_create`](/mcp/reference/launcher-library#launcher-templates-create) | Write | Save a new Template without a provider effect. |
@@ -106,7 +106,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_media_get`](/mcp/reference/launcher-library#launcher-media-get) | Read | Read imported media metadata without private URLs or object keys. |
 | [`launcher_media_delete`](/mcp/reference/launcher-library#launcher-media-delete) | Write | Archive unused media and queue storage cleanup. |
 | [`launcher_media_retry_thumbnail`](/mcp/reference/launcher-library#launcher-media-retry-thumbnail) | Write | Queue a thumbnail attempt for media in the currently authorized workspace. |
-| [`launcher_capabilities`](/mcp/reference/launcher-library#launcher-capabilities) | Read | Read the objectives, goals, billing events, bid strategies and placements a template may use. |
+| [`launcher_capabilities`](/mcp/reference/launcher-library#launcher-capabilities) | Read | Read the values a Template, Destination and Creative may use, from the same rules the checks use: per objective the Destination kinds and the optimization goals, per goal the billing events and bid strategies; placements and which file ratio each one shows; Destination kinds; CTA values; tag colours; limits; naming and copy rules. |
 | [`launcher_languages_list`](/mcp/reference/launcher-library#launcher-languages-list) | Read | List every supported language identity; launch preview rechecks Meta. |
 | [`launcher_copy_library_list`](/mcp/reference/launcher-library#launcher-copy-library-list) | Read | List saved copies of the Copy library, A to Z by name. |
 | [`launcher_copy_library_get`](/mcp/reference/launcher-library#launcher-copy-library-get) | Read | Read one saved copy: copy per language, CTA, tags and lock_version. |
@@ -134,7 +134,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_account_naming_code_get`](/mcp/reference/launcher-library#launcher-account-naming-code-get) | Read | Read the selected account's naming code. |
 | [`launcher_account_naming_code_update`](/mcp/reference/launcher-library#launcher-account-naming-code-update) | Write | Set or clear the naming code against its reviewed value. |
 | [`launcher_tags_assign`](/mcp/reference/launcher-library#launcher-tags-assign) | Write | Add or remove tags (by key, such as hook:question) on media files or Creatives in one step. |
-| [`launcher_tags_create`](/mcp/reference/launcher-library#launcher-tags-create) | Write | Create a tag group or a value. |
+| [`launcher_tags_create`](/mcp/reference/launcher-library#launcher-tags-create) | Write | Create a tag group, or a value in a group (the group is made when it is missing). |
 | [`launcher_tags_delete`](/mcp/reference/launcher-library#launcher-tags-delete) | Write | Delete an unused group or value. |
 | [`launcher_tags_list`](/mcp/reference/launcher-library#launcher-tags-list) | Read | List canonical workspace tag groups and values. |
 | [`launcher_tags_update`](/mcp/reference/launcher-library#launcher-tags-update) | Write | Update tag presentation. |
@@ -146,7 +146,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 
 | Tool | Access | Purpose |
 | --- | --- | --- |
-| [`launcher_account_limits_get`](/mcp/reference/launcher-schedules#launcher-account-limits-get) | Read | Read configured account-wide campaign and budget admission ceilings. |
+| [`launcher_account_limits_get`](/mcp/reference/launcher-schedules#launcher-account-limits-get) | Read | Read configured account-wide campaign and budget admission ceilings, and exposure: what the account has open and committed now, as of the last account scan (observed_at). |
 | [`launcher_account_limits_update`](/mcp/reference/launcher-schedules#launcher-account-limits-update) | Write | Set account ceilings; omit expected version only on initial configuration. |
 | [`launcher_lanes_change_status`](/mcp/reference/launcher-schedules#launcher-lanes-change-status) | Write | Pause or resume a Lane. |
 | [`launcher_lanes_create`](/mcp/reference/launcher-schedules#launcher-lanes-create) | Write | Create an active Lane in data.ad_account_id. |
@@ -160,7 +160,7 @@ Read the [argument examples](/mcp/examples) and [IDs and retries](/concepts/ids-
 | [`launcher_lanes_run_now`](/mcp/reference/launcher-schedules#launcher-lanes-run-now) | Write | Run an active Lane once now, also when it runs on a schedule. |
 | [`launcher_lanes_runs`](/mcp/reference/launcher-schedules#launcher-lanes-runs) | Read | List a Lane's finished runs from the Activity log, newest first. |
 | [`launcher_lanes_update`](/mcp/reference/launcher-schedules#launcher-lanes-update) | Write | Save the whole Lane: send data as launcher_lanes_get returns it, with your changes. |
-| [`launcher_lanes_own_copy`](/mcp/reference/launcher-schedules#launcher-lanes-own-copy) | Write | Make my own copy: replace the Lane's Copy library link (copy kind library) with the entry's current text and CTA as the Lane's own copy (kind written); the entry's default-language text becomes the "*" (all languages) text. |
+| [`launcher_lanes_own_copy`](/mcp/reference/launcher-schedules#launcher-lanes-own-copy) | Write | Make my own copy: replace the Lane's Copy library link (copy kind library) with the entry's current text and CTA as the Lane's own copy (kind written) with each of the entry's languages; other languages use the Creative's copy. |
 
 ## Memory tools
 

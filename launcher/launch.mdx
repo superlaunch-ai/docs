@@ -81,4 +81,16 @@ Each Meta write is a child entry of the launch entry. The entry links to the lau
 3. Read the launch with `launcher_launches_get` until it is completed, failed or cancelled.
 4. Read the created objects with `launcher_launches_objects`.
 
+The preview has `problems` and `warnings`. A problem blocks the launch, and `submittable` is false. Correct the values and preview again. A warning does not block the launch. Examples are ACTIVE status, EU ad sets without a beneficiary and payor, ads that use the default language's text, and the account limits as of the last account scan. Check the warnings before you submit.
+
 For a scheduled launch, use `launcher_launches_change_status` with a new `scheduled_at` or with `run_now`. Use `launcher_launches_cancel` to cancel or stop a launch.
+
+## Check how launches perform
+
+After a launch, read its results through MCP:
+
+- `launcher_launch_results_list` lists the campaigns, ad sets, and ads of all launches in an ad account.
+- `launcher_performance_query` reports delivery and results for launched objects. Set `request.unit` to group it by ad, ad set, campaign, launch, creative, variation, or media file. Filter it with `request.conditions` and sort it with `request.order_by`.
+- `launcher_performance_preview` takes the same request. It also shows every candidate and the reason it is in the report or not.
+
+The numbers come from the last Meta sync. A creative, variation, or media file appears in the report only after a sync links its ads.

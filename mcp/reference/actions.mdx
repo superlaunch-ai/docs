@@ -31,7 +31,7 @@ List configured direct Meta actions, including partial updates.
 
 ## media_uploads_create
 
-Upload media to the current workspace library without requiring an account. Open a picker for up to ten files (64 MiB total by default), or supply metadata for one signed PUT grant. A successful PUT confirms library persistence. Use media_asset_id with Launcher library tools; media_id retains compatibility with creatives_create. Uploads do not contact Meta.
+Upload media to the current workspace library without requiring an account. Open a picker for up to ten files (64 MiB total by default), or supply metadata for one signed PUT grant. A successful PUT confirms library persistence. Use media_asset_id with Launcher library tools; media_id retains compatibility with creatives_create. Uploads do not contact Meta. request_id is a UUID. One file can be at most 30 MiB for an image and 1 GiB for a video (default limits). The picker is a UI only: an agent without a UI sends the file metadata, or uses media_uploads_complete.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -49,7 +49,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
   "properties": {
     "payload": {
       "additionalProperties": false,
-      "description": "Open the media picker or create one bounded signed upload grant.",
+      "description": "request_id must be a UUID: a new one per upload, the same one to retry it. filename, mime_type, byte_size and checksum_sha256 (lowercase SHA-256 hex) go together. byte_size limit: images 30 MiB, videos 1024 MiB.",
       "properties": {
         "tag_ids": {
           "default": [],
@@ -61,8 +61,16 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "type": "array"
         },
         "include_filename_tags": {
-          "default": false,
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Add the tags the naming scheme reads from each filename. Null (default) does what the browser upload does: on when an enabled filename pattern maps filename parts to tags, else off."
         },
         "duplicate_policy": {
           "default": "allow",
@@ -73,6 +81,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "type": "string"
         },
         "request_id": {
+          "description": "A new UUID for this upload; send the same one to retry it.",
           "format": "uuid",
           "type": "string"
         },
@@ -164,7 +173,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## media_uploads_complete
 
-Upload up to ten files into the current workspace media library. The total interactive limit is 64 MiB by default, shared across all files. Use returned media_asset_id with Launcher library tools. The legacy media_id remains compatible with creatives_create. Retry the same request_id and files to retain exact per-file receipts, including after a partial batch failure.
+Upload up to ten files into the current workspace media library. The total interactive limit is 64 MiB by default, shared across all files. Use returned media_asset_id with Launcher library tools. The legacy media_id remains compatible with creatives_create. Retry the same request_id and files to retain exact per-file receipts, including after a partial batch failure. Send request_id (a UUID) to upload files directly, or media_id (from media_uploads_create) with one file to finish that signed upload; never both. size is the byte count before base64.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -286,8 +295,16 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "type": "array"
             },
             "include_filename_tags": {
-              "default": false,
-              "type": "boolean"
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Add the tags the naming scheme reads from each filename. Null (default) does what the browser upload does: on when an enabled filename pattern maps filename parts to tags, else off."
             },
             "duplicate_policy": {
               "default": "allow",

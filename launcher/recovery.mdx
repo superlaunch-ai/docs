@@ -17,7 +17,7 @@ The launch page and the Activity entry show the error message in plain words. Ea
 | `cleanup_failed` | The clean-up could not delete all objects |
 | `cancelled_by_user` | Somebody cancelled or stopped the launch |
 | `nothing_to_launch` | The plan had no ad. The message says what was left out |
-| `account_limit` | The launch was more than the account limits when it started |
+| `account_limit` | The launch was more than the account limits when it started. The details have the limit, its value, the current use, and the part of this launch |
 | `delivery_window_expired` | The delivery window ended before the launch started |
 | `settings_invalid` | The settings were not valid when the launch started, for example because a Copy library entry was removed |
 | `internal_error` | An error in Superlaunch |
@@ -41,6 +41,10 @@ A failed launch stays failed. To launch the same content again:
 3. Check the review and confirm the new launch.
 
 Superlaunch does not link the new launch to the failed launch. A Lane tries the content of a failed launch again at its next run.
+
+Through MCP, there is no **Copy settings** tool. Read the failed launch with `launcher_launches_get`. Use its `launch.settings` in a new request. Preview it with `launcher_launches_preview`. Then submit it with `launcher_launches_submit` and a new `request_key`. A request key that was already used returns the first launch.
+
+For `account_limit`, read `launcher_account_limits_get`. Its `exposure` shows the open campaigns and the committed budget as of the last account scan. Change the limits or make the launch smaller.
 
 ## Check the result
 

@@ -5,13 +5,16 @@ description: "See where each copy field of an ad comes from, and send languages 
 
 Each ad gets its headline, primary text and description one field at a time. For each ad, language and field, the first source that has text wins:
 
-1. The copy change of the Launch or Lane for this language.
+1. The copy change of the Launch or Lane for this language, or the linked library entry's copy for this language.
 2. The copy change of the Launch or Lane for all languages.
 3. The carousel card's copy for this language (headline and description only).
 4. The variation's own copy for this language.
 5. The Creative's copy for this language.
-6. The variation's own copy for the default language.
-7. The Creative's copy for the default language.
+6. With **Use from library**: the entry's copy for its default language.
+7. The variation's own copy for the default language.
+8. The Creative's copy for the default language.
+
+Sources 6 to 8 use the text of another language. The review lists these ads as warnings, so you can add the missing text before you submit.
 
 The call to action comes from the Launch or Lane when it sets one. Otherwise each carousel card uses its own call to action, then the Creative's. A Creative has one call to action for all languages. **No button** sends the ad without a button. **Destination's button** uses the button that fits the Destination the ad launches to, such as **Learn more** for a website; Creatives made from uploads and Google Drive imports start with it.
 
@@ -25,7 +28,7 @@ The copy step of a Launch or Lane has three choices:
 - **Write for this launch** (in a Lane, **Write for this Lane**) sets text for one language or for all languages. Write only the fields you want to replace; an empty field keeps the Creative's text. You can also set one call to action. When the launch makes Creatives from media, this choice is **Write the copy**.
 - **Use from library** links an entry of the [Copy library](/launcher/copy-library). The Lane shows **Copy: from library** with the entry's name.
 
-A Lane that uses library copy launches the entry's current text from its next launch. Ads that already launched keep their copy. Choose **Make my own copy** to turn the link into the Lane's own text; later edits of the entry then no longer change this Lane. The Lane keeps launching the same copy: the entry's default-language text becomes the Lane's text for all languages, and each other language of the entry keeps its own text.
+A Lane that uses library copy launches the entry's current text from its next launch. The entry's text wins in the entry's own languages. In other languages, the Creative's own copy comes first, then the entry's default language. Ads that already launched keep their copy. Choose **Make my own copy** to turn the link into the Lane's own text; later edits of the entry then no longer change this Lane. Each language of the entry keeps its own text. Other languages use each Creative's copy.
 
 ## Languages
 
