@@ -3724,7 +3724,7 @@
   {
     "name": "launcher_templates_create",
     "title": "Create a Launcher template",
-    "description": "Save a new Template without a provider effect. It is a preset: a launch or Lane copies its values. Reuse request_key when retrying the same create so it returns the saved Template; the result is the compact Template (id, name, status and record_status: the record's active or archived state, not ad delivery; lock_version).\n\nconfig.destination_kinds lists the Destination kinds the template launches\nto (website, web_funnel, web2app, app_store, deep_link); a launch or Lane with a\nDestination of another kind is refused. config.identity is the Facebook Page\n(page_id) and the optional Instagram account (instagram_actor_id) the ads run\nas; find them with launcher_assets_list. config.budget.level is campaign or\nadset. The Destination gives the click target, the promoted object and the\ndestination type. Ask the user whether campaigns start PAUSED or ACTIVE and\nset config.requested_status. config.structure.campaigns_by and group_by also\naccept \"tag:<group>\" to split by a tag group's value, for example \"tag:hook\".\nconfig.creative_policy.language_mode is separate (one ad per language) or dlo\n(one ad with all languages). config.tracking.extra_pixel_ids adds up to 25\npixels (digits, no duplicates) that every ad also reports to.",
+    "description": "Save a new Template without a provider effect. It is a preset: a launch or Lane copies its values. Reuse request_key when retrying the same create so it returns the saved Template; the result is the compact Template (id, name, status and record_status: the record's active or archived state, not ad delivery; lock_version).\n\nconfig.destination_kinds lists the Destination kinds the template launches to\n(website, web_funnel, web2app, app_store, deep_link); a launch or Lane with a\nDestination of another kind is refused. config.identity is the Facebook Page\n(page_id) and the optional Instagram account (instagram_actor_id) the ads run\nas; find them with launcher_assets_list. To use the Facebook Page as the\nInstagram account, set identity.page_backed_instagram true and leave\ninstagram_actor_id null (launcher_capabilities identity). config.budget.level\nis campaign or adset. The Destination gives the click target, the promoted\nobject and the destination type. Ask the user whether campaigns start PAUSED\nor ACTIVE and set config.requested_status. config.structure.campaigns_by and\ngroup_by also accept \"tag:<group>\" to split by a tag group's value, for\nexample \"tag:hook\". config.creative_policy.language_mode is separate (one ad\nper language) or dlo (one ad with all languages).\nconfig.tracking.extra_pixel_ids adds up to 25 pixels (digits, no duplicates)\nthat every ad also reports to.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -3758,7 +3758,7 @@
                 },
                 "identity": {
                   "additionalProperties": false,
-                  "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                  "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                   "properties": {
                     "page_id": {
                       "maxLength": 300,
@@ -3777,6 +3777,11 @@
                         }
                       ],
                       "default": null
+                    },
+                    "page_backed_instagram": {
+                      "default": false,
+                      "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -4725,7 +4730,7 @@
   {
     "name": "launcher_templates_update",
     "title": "Update a Launcher template",
-    "description": "Save the whole Template: send name and config as launcher_templates_get returns them, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_templates_history as an agent change. Launches and Lanes keep their own copies.\n\nconfig.destination_kinds lists the Destination kinds the template launches\nto (website, web_funnel, web2app, app_store, deep_link); a launch or Lane with a\nDestination of another kind is refused. config.identity is the Facebook Page\n(page_id) and the optional Instagram account (instagram_actor_id) the ads run\nas; find them with launcher_assets_list. config.budget.level is campaign or\nadset. The Destination gives the click target, the promoted object and the\ndestination type. Ask the user whether campaigns start PAUSED or ACTIVE and\nset config.requested_status. config.structure.campaigns_by and group_by also\naccept \"tag:<group>\" to split by a tag group's value, for example \"tag:hook\".\nconfig.creative_policy.language_mode is separate (one ad per language) or dlo\n(one ad with all languages). config.tracking.extra_pixel_ids adds up to 25\npixels (digits, no duplicates) that every ad also reports to.",
+    "description": "Save the whole Template: send name and config as launcher_templates_get returns them, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_templates_history as an agent change. Launches and Lanes keep their own copies.\n\nconfig.destination_kinds lists the Destination kinds the template launches to\n(website, web_funnel, web2app, app_store, deep_link); a launch or Lane with a\nDestination of another kind is refused. config.identity is the Facebook Page\n(page_id) and the optional Instagram account (instagram_actor_id) the ads run\nas; find them with launcher_assets_list. To use the Facebook Page as the\nInstagram account, set identity.page_backed_instagram true and leave\ninstagram_actor_id null (launcher_capabilities identity). config.budget.level\nis campaign or adset. The Destination gives the click target, the promoted\nobject and the destination type. Ask the user whether campaigns start PAUSED\nor ACTIVE and set config.requested_status. config.structure.campaigns_by and\ngroup_by also accept \"tag:<group>\" to split by a tag group's value, for\nexample \"tag:hook\". config.creative_policy.language_mode is separate (one ad\nper language) or dlo (one ad with all languages).\nconfig.tracking.extra_pixel_ids adds up to 25 pixels (digits, no duplicates)\nthat every ad also reports to.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -4763,7 +4768,7 @@
                 },
                 "identity": {
                   "additionalProperties": false,
-                  "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                  "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                   "properties": {
                     "page_id": {
                       "maxLength": 300,
@@ -4782,6 +4787,11 @@
                         }
                       ],
                       "default": null
+                    },
+                    "page_backed_instagram": {
+                      "default": false,
+                      "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -5862,7 +5872,7 @@
   {
     "name": "launcher_launches_preview",
     "title": "Preview a launch",
-    "description": "Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. section pages the planned campaigns, ad_sets, ads, ad_content (one ad's full content: pass its node_id) or exclusions; follow next_cursor with the same request. Each exclusion has reason_text in plain words (\"no German file\", \"no copy\", \"blocked: multilingual video\"). language_mode is the template copy's mode (separate: one ad per language; dlo: one ad per variation with all its languages) and default_language its DLO default (null: each Creative's own); in dlo mode a video or carousel variation with several languages is blocked. In ads, source.copy_sources names per language and field where the copy came from: shared (this language), shared_all (all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). problems lists what blocks the launch; then submittable is false and submit would be refused: fix the values and preview again. warnings lists what to check before submit that does not block it: ACTIVE status (the ads spend at once), EU beneficiary and payor, ads that use the default language's text, and the account limits as of the last account scan; with warnings, next_actions offers preview before submit. When no ad is planned, nothing_to_launch is true, problems says why nothing will launch and exclusion_reasons counts the reasons of the exclusions page. The submitted launch plans again when it starts, so the result can differ when Creatives change.\n\nrequest is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null:\nstart now) and settings. settings holds the launch's own copy of the values:\ntemplate_id (the Template the values came from, or null for custom settings),\ntemplate (name and config, as launcher_templates_get returns them; change any\nvalue for this launch only), destinations (each with destination_id or null\nand values, as launcher_destinations_get returns them; each values.kind must be\nin template.config.destination_kinds), source (kind creatives with\ncreative_ids, filter with a filter, or media with media_file_ids and\nmedia_intake), languages.locales (empty: every language) and copy (kind\ncreative: each Creative's copy; kind written: by_locale per language or \"*\"\nfor all languages, and cta, a value of launcher_capabilities\ncall_to_action.types; kind library: saved_copy_id, the Copy library entry's\ncurrent copy; a language the entry has no text for uses the Creative's own\ncopy, then the entry's default language). A later edit of the Template or a\nDestination never changes the launch.\n\nThe plan is built when the launch starts (now, or at scheduled_at), from the\nCreatives and media as they are then; it checks the account limits then. All\nor nothing: when any Meta write fails, the launch deletes what it made in Meta\nand ends failed; a failed launch is never retried, so start a new launch. Any\nCreative may be launched again at any time; there is no usage rule.",
+    "description": "Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. section pages the planned campaigns, ad_sets, ads, ad_content (one ad's full content: pass its node_id) or exclusions; follow next_cursor with the same request. Each exclusion has reason_text in plain words (\"no German file\", \"no copy\", \"blocked: multilingual video\"). language_mode is the template copy's mode (separate: one ad per language; dlo: one ad per variation with all its languages) and default_language its DLO default (null: each Creative's own); in dlo mode a video or carousel variation with several languages is blocked. In ads, source.copy_sources names per language and field where the copy came from: shared (this language), shared_all (all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). problems lists what blocks the launch; then submittable is false and submit would be refused: fix the values and preview again. warnings lists what to check before submit that does not block it: ACTIVE status (the ads spend at once), EU beneficiary and payor, ads that use the default language's text, and the account limits as of the last account scan; with warnings, next_actions offers preview before submit. When no ad is planned, nothing_to_launch is true, problems says why nothing will launch and exclusion_reasons counts the reasons of the exclusions page. The submitted launch plans again when it starts, so the result can differ when Creatives change.\n\nrequest is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null:\nstart now) and settings. settings holds the launch's own copy of the values:\ntemplate_id (the Template the values came from, or null for custom settings),\ntemplate (name and config, as launcher_templates_get returns them; change any\nvalue for this launch only), destinations (each with destination_id or null\nand values, as launcher_destinations_get returns them; each values.kind must be\nin template.config.destination_kinds), source (kind creatives with\ncreative_ids, filter with a filter, or media with media_file_ids and\nmedia_intake), languages.locales (empty: every language) and copy (kind\ncreative: each Creative's copy; kind written: by_locale per language or \"*\"\nfor all languages, and cta, a value of launcher_capabilities\ncall_to_action.types; kind library: saved_copy_id, the Copy library entry's\ncurrent copy; a language the entry has no text for uses the Creative's own\ncopy, then the entry's default language). A later edit of the Template or a\nDestination never changes the launch.\n\nThe plan is built when the launch starts (now, or at scheduled_at), from the\nCreatives and media as they are then; it checks the account limits then. All\nor nothing: when any Meta write fails, the launch deletes what it made in Meta\nand ends failed; a failed launch is never retried, so start a new launch. Any\nCreative may be launched again at any time; there is no usage rule. Each Meta\nwrite of a launch (upload, ad creative, campaign, ad set, ad, status change)\nuses one billing usage unit; deletes are free. Only a completed launch keeps its\nunits: a launch that ends failed or cancelled gives them all back\n(launcher_launches_get usage_given_back). After a failed clean-up, the objects\nstill in Meta stay counted until launcher_launches_cleanup deletes them. A\nPage-backed Instagram account the launch made stays on the Page.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -5945,7 +5955,7 @@
                         },
                         "identity": {
                           "additionalProperties": false,
-                          "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                          "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                           "properties": {
                             "page_id": {
                               "maxLength": 300,
@@ -5964,6 +5974,11 @@
                                 }
                               ],
                               "default": null
+                            },
+                            "page_backed_instagram": {
+                              "default": false,
+                              "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -7807,7 +7822,7 @@
   {
     "name": "launcher_launches_submit",
     "title": "Submit a launch",
-    "description": "Submit a launch. It is stored as given and starts now (status running) or at scheduled_at (status scheduled); poll launcher_launches_get. The same request_key with the same request returns the same launch; with another request it is refused. Preview first with launcher_launches_preview. The result is a compact receipt (id, status, lock_version, scheduled_at, cancel_requested_at, cleanup_requested_at, error code and message, object_counts, activity_id); launcher_launches_get returns the settings.\n\nrequest is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null:\nstart now) and settings. settings holds the launch's own copy of the values:\ntemplate_id (the Template the values came from, or null for custom settings),\ntemplate (name and config, as launcher_templates_get returns them; change any\nvalue for this launch only), destinations (each with destination_id or null\nand values, as launcher_destinations_get returns them; each values.kind must be\nin template.config.destination_kinds), source (kind creatives with\ncreative_ids, filter with a filter, or media with media_file_ids and\nmedia_intake), languages.locales (empty: every language) and copy (kind\ncreative: each Creative's copy; kind written: by_locale per language or \"*\"\nfor all languages, and cta, a value of launcher_capabilities\ncall_to_action.types; kind library: saved_copy_id, the Copy library entry's\ncurrent copy; a language the entry has no text for uses the Creative's own\ncopy, then the entry's default language). A later edit of the Template or a\nDestination never changes the launch.\n\nThe plan is built when the launch starts (now, or at scheduled_at), from the\nCreatives and media as they are then; it checks the account limits then. All\nor nothing: when any Meta write fails, the launch deletes what it made in Meta\nand ends failed; a failed launch is never retried, so start a new launch. Any\nCreative may be launched again at any time; there is no usage rule.",
+    "description": "Submit a launch. It is stored as given and starts now (status running) or at scheduled_at (status scheduled); poll launcher_launches_get. The same request_key with the same request returns the same launch; with another request it is refused. Preview first with launcher_launches_preview. The result is a compact receipt (id, status, lock_version, scheduled_at, cancel_requested_at, cleanup_requested_at, error code and message, object_counts, activity_id); launcher_launches_get returns the settings.\n\nrequest is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null:\nstart now) and settings. settings holds the launch's own copy of the values:\ntemplate_id (the Template the values came from, or null for custom settings),\ntemplate (name and config, as launcher_templates_get returns them; change any\nvalue for this launch only), destinations (each with destination_id or null\nand values, as launcher_destinations_get returns them; each values.kind must be\nin template.config.destination_kinds), source (kind creatives with\ncreative_ids, filter with a filter, or media with media_file_ids and\nmedia_intake), languages.locales (empty: every language) and copy (kind\ncreative: each Creative's copy; kind written: by_locale per language or \"*\"\nfor all languages, and cta, a value of launcher_capabilities\ncall_to_action.types; kind library: saved_copy_id, the Copy library entry's\ncurrent copy; a language the entry has no text for uses the Creative's own\ncopy, then the entry's default language). A later edit of the Template or a\nDestination never changes the launch.\n\nThe plan is built when the launch starts (now, or at scheduled_at), from the\nCreatives and media as they are then; it checks the account limits then. All\nor nothing: when any Meta write fails, the launch deletes what it made in Meta\nand ends failed; a failed launch is never retried, so start a new launch. Any\nCreative may be launched again at any time; there is no usage rule. Each Meta\nwrite of a launch (upload, ad creative, campaign, ad set, ad, status change)\nuses one billing usage unit; deletes are free. Only a completed launch keeps its\nunits: a launch that ends failed or cancelled gives them all back\n(launcher_launches_get usage_given_back). After a failed clean-up, the objects\nstill in Meta stay counted until launcher_launches_cleanup deletes them. A\nPage-backed Instagram account the launch made stays on the Page.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7890,7 +7905,7 @@
                         },
                         "identity": {
                           "additionalProperties": false,
-                          "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                          "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                           "properties": {
                             "page_id": {
                               "maxLength": 300,
@@ -7909,6 +7924,11 @@
                                 }
                               ],
                               "default": null
+                            },
+                            "page_backed_instagram": {
+                              "default": false,
+                              "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -9881,7 +9901,7 @@
   {
     "name": "launcher_launches_get",
     "title": "Get a launch",
-    "description": "Read one launch: its settings (the values it launches with), status,\nerror (code and a plain message: meta_refused, cleanup_failed,\ncancelled_by_user, nothing_to_launch, account_limit,\ndelivery_window_expired, settings_invalid or internal_error), times,\ncancel_requested_at, activity_id, object_counts, template_changes and\ndestination_changes (what it changed from its Template and Destinations at\nsubmit, by Destination ID), and summary.exclusions: a page of what the plan\nleft out (follow summary.next_cursor as cursor). A failed launch with\ncleanup_failed still has objects in Meta: see error.details.left_in_meta and\nlauncher_launches_cleanup. next_actions fit the launch's status; a failed\nlaunch also has recovery (what to do next). For a large launch, repeat the\ncall with next_detail_cursor as detail_cursor.",
+    "description": "Read one launch: its settings (the values it launches with), status,\nerror (code and a plain message: meta_refused, cleanup_failed,\ncancelled_by_user, nothing_to_launch, account_limit,\ndelivery_window_expired, settings_invalid or internal_error), times,\ncancel_requested_at, activity_id, object_counts, template_changes and\ndestination_changes (what it changed from its Template and Destinations at\nsubmit, by Destination ID), and summary.exclusions: a page of what the plan\nleft out (follow summary.next_cursor as cursor). A failed launch with\ncleanup_failed still has objects in Meta: see error.details.left_in_meta and\nlauncher_launches_cleanup. next_actions fit the launch's status; a failed\nlaunch also has recovery (what to do next). A failed or cancelled launch\nhas usage_given_back: the billing usage units it gave back (0 when it made\nno Meta write; a completed launch keeps its units and has no such field).\nFor a large launch, repeat the call with next_detail_cursor as\ndetail_cursor.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -10305,7 +10325,7 @@
   {
     "name": "launcher_lanes_get",
     "title": "Read a Lane",
-    "description": "Read one Lane: its values, status, lock_version, next_run_at,\nlast_launch, archived_destination_ids, and template_changes and\ndestination_changes: how its values differ from its Template and\nDestinations as they are now (by Destination ID; empty when they are the\nsame or the preset is gone). Send lock_version back as expected_version\nwhen you update it. A large Lane is paged: send\nnext_detail_cursor as detail_cursor until it is absent.",
+    "description": "Read one Lane: its values, status, lock_version, next_run_at,\nlast_launch, archived_destination_ids, warnings (for example a schedule\nsaved before the 15-minute rule that runs more often), and template_changes and\ndestination_changes: how its values differ from its Template and\nDestinations as they are now (by Destination ID; empty when they are the\nsame or the preset is gone). Send lock_version back as expected_version\nwhen you update it. A large Lane is paged: send\nnext_detail_cursor as detail_cursor until it is absent.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -10459,7 +10479,7 @@
   {
     "name": "launcher_lanes_create",
     "title": "Create a Lane",
-    "description": "Create an active Lane in data.ad_account_id. Reuse request_key when retrying the same create so it returns the saved Lane. Its ads start PAUSED or ACTIVE as settings.template.config.requested_status says. The result is the compact Lane (id, status, lock_version and its preset references); launcher_lanes_get returns the values.\n\ndata is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch\nand repeats. name is also the name of each launch a run makes, so the\ncampaign names (the workspace naming scheme, launcher_naming_get) take it as\n{launch.code}; the Template's config.naming is not used. settings is the\nLane's own copy of the launch values, the same\nshape as a launch's settings (template_id and template, destinations with\ndestination_id and values, source, languages.locales and copy); the language\nmode is settings.template.config.creative_policy.language_mode (separate or\ndlo). copy kind written has by_locale (per language, or \"*\" for all\nlanguages) and cta (a value of launcher_capabilities call_to_action.types);\ncopy kind library has saved_copy_id: each language uses the entry's text for\nthat language, else the Creative's own copy, else the entry's default language\n(copy_sources shared_default). A save is refused when the template values,\nthe written CTA or a tag split cannot launch, with every reason. A later edit\nof the Template or a Destination never changes the Lane. To update from a\npreset, read the Template or Destination, put its values into settings and\nsave; launcher_lanes_get lists the differences first. trigger is kind\nschedule (cron_expression with five fields and an IANA timezone) or kind\nmanual (only launcher_lanes_run_now). starts_from is the Content choice:\nleave it out for \"Only new content\" (the save time), give a time with an\noffset for \"Content since\", or null for \"All matching content\"; only the\ncreation time of a Creative or media file counts. batch.minimum_ready and\nbatch.maximum set how many items a run waits for and takes.\nrepeats.skip_launched (\"Exclude already launched\", on by default) leaves out\nCreatives (creatives or filter source) or files (media source, same file and\nlanguage) that a completed, scheduled or running launch in this ad account\nalready launched; off launches them again. copy kind library links a Copy\nlibrary entry: the Lane launches the entry's current text from its next\nlaunch. A run that has nothing to launch makes no launch.",
+    "description": "Create an active Lane in data.ad_account_id. Reuse request_key when retrying the same create so it returns the saved Lane. Its ads start PAUSED or ACTIVE as settings.template.config.requested_status says. The result is the compact Lane (id, status, lock_version and its preset references); launcher_lanes_get returns the values.\n\ndata is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch\nand repeats. name is also the name of each launch a run makes, so the\ncampaign names (the workspace naming scheme, launcher_naming_get) take it as\n{launch.code}; the Template's config.naming is not used. settings is the\nLane's own copy of the launch values, the same\nshape as a launch's settings (template_id and template, destinations with\ndestination_id and values, source, languages.locales and copy); the language\nmode is settings.template.config.creative_policy.language_mode (separate or\ndlo). copy kind written has by_locale (per language, or \"*\" for all\nlanguages) and cta (a value of launcher_capabilities call_to_action.types);\ncopy kind library has saved_copy_id: each language uses the entry's text for\nthat language, else the Creative's own copy, else the entry's default language\n(copy_sources shared_default). A save is refused when the template values,\nthe written CTA or a tag split cannot launch, with every reason. A later edit\nof the Template or a Destination never changes the Lane. To update from a\npreset, read the Template or Destination, put its values into settings and\nsave; launcher_lanes_get lists the differences first. trigger is kind\nschedule (cron_expression with five fields and an IANA timezone) or kind\nmanual (only launcher_lanes_run_now). A Lane runs at most once every 15 minutes (launcher_capabilities limits.lane_schedule_min_interval_minutes): a save with a new or changed schedule is refused when two runs can be closer, also on a day the clocks change in its timezone (for example */5 * * * * or 0,10 * * * *; */15 * * * *, 0,30 * * * * and 0 9 * * * pass). The refusal names data.trigger.cron_expression and says how often the schedule runs. A Lane saved before this rule with a shorter schedule keeps it: it runs, loads and saves other fields, and its warnings say so; a change of its schedule, or a resume after a pause, needs the rule. Run now and delayed launches are not limited. starts_from is the Content choice:\nleave it out for \"Only new content\" (the save time), give a time with an\noffset for \"Content since\", or null for \"All matching content\"; only the\ncreation time of a Creative or media file counts. batch.minimum_ready and\nbatch.maximum set how many items a run waits for and takes.\nrepeats.skip_launched (\"Exclude already launched\", on by default) leaves out\nCreatives (creatives or filter source) or files (media source, same file and\nlanguage) that a completed, scheduled or running launch in this ad account\nalready launched; off launches them again. copy kind library links a Copy\nlibrary entry: the Lane launches the entry's current text from its next\nlaunch. A run that has nothing to launch makes no launch.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -10522,7 +10542,7 @@
                         },
                         "identity": {
                           "additionalProperties": false,
-                          "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                          "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                           "properties": {
                             "page_id": {
                               "maxLength": 300,
@@ -10541,6 +10561,11 @@
                                 }
                               ],
                               "default": null
+                            },
+                            "page_backed_instagram": {
+                              "default": false,
+                              "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -12289,7 +12314,7 @@
               "oneOf": [
                 {
                   "additionalProperties": false,
-                  "description": "UI \"On a schedule\": run at each cron time in the time zone.",
+                  "description": "UI \"On a schedule\": run at each cron time in the time zone.\n\nA save needs at least 15 minutes between two runs. The Lane save checks this, not\nthis value: a Lane saved before the rule still loads with its shorter schedule.",
                   "properties": {
                     "kind": {
                       "const": "schedule",
@@ -12297,7 +12322,7 @@
                       "type": "string"
                     },
                     "cron_expression": {
-                      "description": "Five cron fields, e.g. \"0 9 * * 1\".",
+                      "description": "Five cron fields, e.g. \"0 9 * * 1\". A Lane runs at most once every 15 minutes: a save is refused when two runs can be closer, also on a day when the clocks change.",
                       "maxLength": 100,
                       "minLength": 1,
                       "type": "string"
@@ -12417,7 +12442,7 @@
   {
     "name": "launcher_lanes_update",
     "title": "Update Lane settings",
-    "description": "Save the whole Lane: send data as launcher_lanes_get returns it, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_lanes_history as an agent change. The result is the compact Lane (lock_version included); launcher_lanes_get returns the values.\n\ndata is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch\nand repeats. name is also the name of each launch a run makes, so the\ncampaign names (the workspace naming scheme, launcher_naming_get) take it as\n{launch.code}; the Template's config.naming is not used. settings is the\nLane's own copy of the launch values, the same\nshape as a launch's settings (template_id and template, destinations with\ndestination_id and values, source, languages.locales and copy); the language\nmode is settings.template.config.creative_policy.language_mode (separate or\ndlo). copy kind written has by_locale (per language, or \"*\" for all\nlanguages) and cta (a value of launcher_capabilities call_to_action.types);\ncopy kind library has saved_copy_id: each language uses the entry's text for\nthat language, else the Creative's own copy, else the entry's default language\n(copy_sources shared_default). A save is refused when the template values,\nthe written CTA or a tag split cannot launch, with every reason. A later edit\nof the Template or a Destination never changes the Lane. To update from a\npreset, read the Template or Destination, put its values into settings and\nsave; launcher_lanes_get lists the differences first. trigger is kind\nschedule (cron_expression with five fields and an IANA timezone) or kind\nmanual (only launcher_lanes_run_now). starts_from is the Content choice:\nleave it out for \"Only new content\" (the save time), give a time with an\noffset for \"Content since\", or null for \"All matching content\"; only the\ncreation time of a Creative or media file counts. batch.minimum_ready and\nbatch.maximum set how many items a run waits for and takes.\nrepeats.skip_launched (\"Exclude already launched\", on by default) leaves out\nCreatives (creatives or filter source) or files (media source, same file and\nlanguage) that a completed, scheduled or running launch in this ad account\nalready launched; off launches them again. copy kind library links a Copy\nlibrary entry: the Lane launches the entry's current text from its next\nlaunch. A run that has nothing to launch makes no launch.",
+    "description": "Save the whole Lane: send data as launcher_lanes_get returns it, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_lanes_history as an agent change. The result is the compact Lane (lock_version included); launcher_lanes_get returns the values.\n\ndata is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch\nand repeats. name is also the name of each launch a run makes, so the\ncampaign names (the workspace naming scheme, launcher_naming_get) take it as\n{launch.code}; the Template's config.naming is not used. settings is the\nLane's own copy of the launch values, the same\nshape as a launch's settings (template_id and template, destinations with\ndestination_id and values, source, languages.locales and copy); the language\nmode is settings.template.config.creative_policy.language_mode (separate or\ndlo). copy kind written has by_locale (per language, or \"*\" for all\nlanguages) and cta (a value of launcher_capabilities call_to_action.types);\ncopy kind library has saved_copy_id: each language uses the entry's text for\nthat language, else the Creative's own copy, else the entry's default language\n(copy_sources shared_default). A save is refused when the template values,\nthe written CTA or a tag split cannot launch, with every reason. A later edit\nof the Template or a Destination never changes the Lane. To update from a\npreset, read the Template or Destination, put its values into settings and\nsave; launcher_lanes_get lists the differences first. trigger is kind\nschedule (cron_expression with five fields and an IANA timezone) or kind\nmanual (only launcher_lanes_run_now). A Lane runs at most once every 15 minutes (launcher_capabilities limits.lane_schedule_min_interval_minutes): a save with a new or changed schedule is refused when two runs can be closer, also on a day the clocks change in its timezone (for example */5 * * * * or 0,10 * * * *; */15 * * * *, 0,30 * * * * and 0 9 * * * pass). The refusal names data.trigger.cron_expression and says how often the schedule runs. A Lane saved before this rule with a shorter schedule keeps it: it runs, loads and saves other fields, and its warnings say so; a change of its schedule, or a resume after a pause, needs the rule. Run now and delayed launches are not limited. starts_from is the Content choice:\nleave it out for \"Only new content\" (the save time), give a time with an\noffset for \"Content since\", or null for \"All matching content\"; only the\ncreation time of a Creative or media file counts. batch.minimum_ready and\nbatch.maximum set how many items a run waits for and takes.\nrepeats.skip_launched (\"Exclude already launched\", on by default) leaves out\nCreatives (creatives or filter source) or files (media source, same file and\nlanguage) that a completed, scheduled or running launch in this ad account\nalready launched; off launches them again. copy kind library links a Copy\nlibrary entry: the Lane launches the entry's current text from its next\nlaunch. A run that has nothing to launch makes no launch.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -12492,7 +12517,7 @@
                         },
                         "identity": {
                           "additionalProperties": false,
-                          "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                          "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                           "properties": {
                             "page_id": {
                               "maxLength": 300,
@@ -12511,6 +12536,11 @@
                                 }
                               ],
                               "default": null
+                            },
+                            "page_backed_instagram": {
+                              "default": false,
+                              "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -14259,7 +14289,7 @@
               "oneOf": [
                 {
                   "additionalProperties": false,
-                  "description": "UI \"On a schedule\": run at each cron time in the time zone.",
+                  "description": "UI \"On a schedule\": run at each cron time in the time zone.\n\nA save needs at least 15 minutes between two runs. The Lane save checks this, not\nthis value: a Lane saved before the rule still loads with its shorter schedule.",
                   "properties": {
                     "kind": {
                       "const": "schedule",
@@ -14267,7 +14297,7 @@
                       "type": "string"
                     },
                     "cron_expression": {
-                      "description": "Five cron fields, e.g. \"0 9 * * 1\".",
+                      "description": "Five cron fields, e.g. \"0 9 * * 1\". A Lane runs at most once every 15 minutes: a save is refused when two runs can be closer, also on a day when the clocks change.",
                       "maxLength": 100,
                       "minLength": 1,
                       "type": "string"
@@ -14428,7 +14458,7 @@
   {
     "name": "launcher_lanes_queue",
     "title": "Read the current Lane queue",
-    "description": "Read what the Lane's next run would launch now; nothing is saved.\n\nready says whether the next run launches: it waits until batch.minimum_ready\nitems are ready and takes at most batch.maximum (selected_count of\neligible_count). The result also has structure (campaigns[{name, adsets[{name,\nads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the\nselected ads, listed A to Z with the No <tag> bucket last; ad_names are the names\na run gives the ad set's ads, empty when a naming value is missing) and\neligible_languages (distinct languages). Each item also has creative_number and\ncreative_custom_id (null for media files and for creatives without them) and\nad_name (the name a run gives its ad, with the date shown as its format; null\nwhen it cannot be made yet). language_mode is\nseparate (one ad per language) or dlo (one ad with all languages). Each item's\ncopy_sources names, per language and field, where the copy came from: shared\n(Lane copy for this language), shared_all (Lane copy for all languages), card,\nvariation, creative, or the default language's text when the ad's language has\nnone: shared_default (the library entry's default language), variation_default\nor creative_default; cta is shared, creative or destination_default (the\nDestination's button). Each item also has ad_text (per language: the headline,\nprimary_text and description the ad sends if the Lane runs now) and cta (the\nbutton it sends). Each exclusion has reason_text in plain words:\n\"no German file\", \"no copy\", \"already launched\", \"blocked: multilingual video\"\n(null when only reason applies). section chooses the list that cursor and\nnext_cursor page (items or exclusions); the other list shows only its first\nrows. Follow\nnext_cursor with the same section and queue_group; a changed queue refuses an\nold cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's\nlaunch starts with. problems lists what makes a run fail (template values, the\nwritten CTA, the budget currency): fix them first; the run is not offered then.\nwarnings lists what to check that does not block a run (ACTIVE status, EU\nbeneficiary and payor, ads that use the default language's text); with warnings,\nlauncher_lanes_get comes first. nothing_to_launch is true when the next run would\nlaunch nothing (not ready).",
+    "description": "Read what the Lane's next run would launch now; nothing is saved.\n\nready says whether the next run launches: it waits until batch.minimum_ready\nitems are ready and takes at most batch.maximum (selected_count of\neligible_count). The result also has structure (campaigns[{name, adsets[{name,\nads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the\nselected ads, listed A to Z with the No <tag> bucket last; ad_names are the names\na run gives the ad set's ads, empty when a naming value is missing) and\neligible_languages (distinct languages). Each item also has creative_number and\ncreative_custom_id (null for media files and for creatives without them) and\nad_name (the name a run gives its ad, with the date shown as its format; null\nwhen it cannot be made yet). language_mode is\nseparate (one ad per language) or dlo (one ad with all languages). Each item's\ncopy_sources names, per language and field, where the copy came from: shared\n(Lane copy for this language), shared_all (Lane copy for all languages), card,\nvariation, creative, or the default language's text when the ad's language has\nnone: shared_default (the library entry's default language), variation_default\nor creative_default; cta is shared, creative or destination_default (the\nDestination's button). Each item also has ad_text (per language: the headline,\nprimary_text and description the ad sends if the Lane runs now) and cta (the\nbutton it sends). Each exclusion has reason_text in plain words:\n\"no German file\", \"no copy\", \"already launched\", \"blocked: multilingual video\"\n(null when only reason applies). section chooses the list that cursor and\nnext_cursor page (items or exclusions); the other list shows only its first\nrows. Follow\nnext_cursor with the same section and queue_group; a changed queue refuses an\nold cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's\nlaunch starts with. problems lists what makes a run fail (template values, the\nwritten CTA, the budget currency, a Facebook Page whose Instagram account Meta\ndoes not let Superlaunch read when the template uses the Page as the Instagram\naccount): fix them first; the run is not offered then. warnings lists what to\ncheck that does not block a run (ACTIVE status, EU beneficiary and payor, ads\nthat use the default language's text, a Page whose Instagram account the first\nrun makes); with warnings,\nlauncher_lanes_get comes first. nothing_to_launch is true when the next run would\nlaunch nothing (not ready).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -14535,7 +14565,7 @@
   {
     "name": "launcher_lanes_duplicate",
     "title": "Duplicate a Lane",
-    "description": "Copy a Lane into a new paused Lane named \"Copy of <name>\". The copy has\nno link to the original and its Content starts now (starts_from is the\ncopy time). Reuse request_key when retrying the same copy.",
+    "description": "Copy a Lane into a new paused Lane named \"Copy of <name>\". The copy has no link to the original and its Content starts now (starts_from is the copy time). Reuse request_key when retrying the same copy. The copy keeps the schedule. A schedule that runs more often than every 15 minutes (saved before that rule) stays as it is, and the copy's warnings say so: change it with launcher_lanes_update before launcher_lanes_change_status resumes the copy.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -14624,7 +14654,7 @@
   {
     "name": "launcher_lanes_change_status",
     "title": "Change Lane status",
-    "description": "Pause or resume a Lane. A paused Lane does not run on its schedule.",
+    "description": "Pause or resume a Lane. A paused Lane does not run on its schedule. A resume applies the schedule rule: a Lane saved before it with a schedule that runs more often than every 15 minutes is refused (field data.trigger.cron_expression, with how often it runs); change the schedule with launcher_lanes_update, then resume. A pause is never refused for it.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -14676,7 +14706,7 @@
   {
     "name": "launcher_lanes_preview",
     "title": "Preview an unsaved or saved Lane",
-    "description": "Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. Give one of them.\n\nready says whether the next run launches: it waits until batch.minimum_ready\nitems are ready and takes at most batch.maximum (selected_count of\neligible_count). The result also has structure (campaigns[{name, adsets[{name,\nads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the\nselected ads, listed A to Z with the No <tag> bucket last; ad_names are the names\na run gives the ad set's ads, empty when a naming value is missing) and\neligible_languages (distinct languages). Each item also has creative_number and\ncreative_custom_id (null for media files and for creatives without them) and\nad_name (the name a run gives its ad, with the date shown as its format; null\nwhen it cannot be made yet). language_mode is\nseparate (one ad per language) or dlo (one ad with all languages). Each item's\ncopy_sources names, per language and field, where the copy came from: shared\n(Lane copy for this language), shared_all (Lane copy for all languages), card,\nvariation, creative, or the default language's text when the ad's language has\nnone: shared_default (the library entry's default language), variation_default\nor creative_default; cta is shared, creative or destination_default (the\nDestination's button). Each item also has ad_text (per language: the headline,\nprimary_text and description the ad sends if the Lane runs now) and cta (the\nbutton it sends). Each exclusion has reason_text in plain words:\n\"no German file\", \"no copy\", \"already launched\", \"blocked: multilingual video\"\n(null when only reason applies). section chooses the list that cursor and\nnext_cursor page (items or exclusions); the other list shows only its first\nrows. Follow\nnext_cursor with the same section and queue_group; a changed queue refuses an\nold cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's\nlaunch starts with. problems lists what makes a run fail (template values, the\nwritten CTA, the budget currency): fix them first; the run is not offered then.\nwarnings lists what to check that does not block a run (ACTIVE status, EU\nbeneficiary and payor, ads that use the default language's text); with warnings,\nlauncher_lanes_get comes first. nothing_to_launch is true when the next run would\nlaunch nothing (not ready).",
+    "description": "Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. Give one of them.\n\nready says whether the next run launches: it waits until batch.minimum_ready\nitems are ready and takes at most batch.maximum (selected_count of\neligible_count). The result also has structure (campaigns[{name, adsets[{name,\nads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the\nselected ads, listed A to Z with the No <tag> bucket last; ad_names are the names\na run gives the ad set's ads, empty when a naming value is missing) and\neligible_languages (distinct languages). Each item also has creative_number and\ncreative_custom_id (null for media files and for creatives without them) and\nad_name (the name a run gives its ad, with the date shown as its format; null\nwhen it cannot be made yet). language_mode is\nseparate (one ad per language) or dlo (one ad with all languages). Each item's\ncopy_sources names, per language and field, where the copy came from: shared\n(Lane copy for this language), shared_all (Lane copy for all languages), card,\nvariation, creative, or the default language's text when the ad's language has\nnone: shared_default (the library entry's default language), variation_default\nor creative_default; cta is shared, creative or destination_default (the\nDestination's button). Each item also has ad_text (per language: the headline,\nprimary_text and description the ad sends if the Lane runs now) and cta (the\nbutton it sends). Each exclusion has reason_text in plain words:\n\"no German file\", \"no copy\", \"already launched\", \"blocked: multilingual video\"\n(null when only reason applies). section chooses the list that cursor and\nnext_cursor page (items or exclusions); the other list shows only its first\nrows. Follow\nnext_cursor with the same section and queue_group; a changed queue refuses an\nold cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's\nlaunch starts with. problems lists what makes a run fail (template values, the\nwritten CTA, the budget currency, a Facebook Page whose Instagram account Meta\ndoes not let Superlaunch read when the template uses the Page as the Instagram\naccount): fix them first; the run is not offered then. warnings lists what to\ncheck that does not block a run (ACTIVE status, EU beneficiary and payor, ads\nthat use the default language's text, a Page whose Instagram account the first\nrun makes); with warnings,\nlauncher_lanes_get comes first. nothing_to_launch is true when the next run would\nlaunch nothing (not ready).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -14761,7 +14791,7 @@
                             },
                             "identity": {
                               "additionalProperties": false,
-                              "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                              "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                               "properties": {
                                 "page_id": {
                                   "maxLength": 300,
@@ -14780,6 +14810,11 @@
                                     }
                                   ],
                                   "default": null
+                                },
+                                "page_backed_instagram": {
+                                  "default": false,
+                                  "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -16528,7 +16563,7 @@
                   "oneOf": [
                     {
                       "additionalProperties": false,
-                      "description": "UI \"On a schedule\": run at each cron time in the time zone.",
+                      "description": "UI \"On a schedule\": run at each cron time in the time zone.\n\nA save needs at least 15 minutes between two runs. The Lane save checks this, not\nthis value: a Lane saved before the rule still loads with its shorter schedule.",
                       "properties": {
                         "kind": {
                           "const": "schedule",
@@ -16536,7 +16571,7 @@
                           "type": "string"
                         },
                         "cron_expression": {
-                          "description": "Five cron fields, e.g. \"0 9 * * 1\".",
+                          "description": "Five cron fields, e.g. \"0 9 * * 1\". A Lane runs at most once every 15 minutes: a save is refused when two runs can be closer, also on a day when the clocks change.",
                           "maxLength": 100,
                           "minLength": 1,
                           "type": "string"
@@ -18171,7 +18206,7 @@
   {
     "name": "launcher_assets_list",
     "title": "List Launcher assets",
-    "description": "Find named Meta assets without copying IDs from another product. Pages, apps,\npixels and audiences use the selected account. Forms, Instagram and catalogs\nrequire parent_id=Page ID. Product sets require parent_id=catalog ID plus\npage_id. Pages and Instagram accounts come from the synced ClickHouse catalog;\ninspect sync_status and synced_at for freshness. Other assets use live Meta\ndiscovery. Follow next_cursor; discovery does not guarantee launch eligibility.",
+    "description": "Find named Meta assets without copying IDs from another product. Pages, apps,\npixels and audiences use the selected account. Forms, Instagram and catalogs\nrequire parent_id=Page ID. Product sets require parent_id=catalog ID plus\npage_id. Pages and Instagram accounts come from the synced ClickHouse catalog;\ninspect sync_status and synced_at for freshness. Other assets use live Meta\ndiscovery. Follow next_cursor; discovery does not guarantee launch eligibility.\nTo use the Facebook Page as the Instagram account, set the template's\nidentity.page_backed_instagram true instead of an Instagram account ID.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {

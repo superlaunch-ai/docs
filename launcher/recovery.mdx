@@ -50,6 +50,8 @@ For `account_limit`, read `launcher_account_limits_get`. Its `exposure` shows th
 
 Open the launch page. **Created in Meta** lists the campaigns, ad sets and ads that the launch made and that are still in Meta. Open **Activity** to see each Meta write of the launch.
 
-Billing charges each write that Meta confirmed, also when the clean-up of a failed launch deletes the object later.
+Billing counts one usage unit for each write that Meta confirmed. Deletes are free. Only a completed launch keeps its units. When a launch ends **Failed** or **Cancelled**, Superlaunch gives back the units of all its writes. This includes uploads and ad creatives that stay in the Meta library. If the clean-up could not delete an object, the units of that object stay counted until **Try clean-up again** deletes it. Then they are given back too. **Billing** shows the usage after the give-back.
 
-Through MCP, read the launch with `launcher_launches_get`, then its objects with `launcher_launches_objects`. `launcher_launch_results_list` lists the objects of all launches in an ad account.
+A Page-backed Instagram account that a failed launch made stays on the Page. It is free, and the next launch uses it. See [templates](/launcher/templates).
+
+Through MCP, read the launch with `launcher_launches_get`, then its objects with `launcher_launches_objects`. For a failed or cancelled launch, `usage_given_back` is the number of units it gave back. `launcher_launch_results_list` lists the objects of all launches in an ad account.

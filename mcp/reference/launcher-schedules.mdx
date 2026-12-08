@@ -133,7 +133,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_change_status
 
-Pause or resume a Lane. A paused Lane does not run on its schedule.
+Pause or resume a Lane. A paused Lane does not run on its schedule. A resume applies the schedule rule: a Lane saved before it with a schedule that runs more often than every 15 minutes is refused (field data.trigger.cron_expression, with how often it runs); change the schedule with launcher_lanes_update, then resume. A pause is never refused for it.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -188,7 +188,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_create
 
-Create an active Lane in data.ad_account_id. Reuse request_key when retrying the same create so it returns the saved Lane. Its ads start PAUSED or ACTIVE as settings.template.config.requested_status says. The result is the compact Lane (id, status, lock_version and its preset references); launcher_lanes_get returns the values. data is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch and repeats. name is also the name of each launch a run makes, so the campaign names (the workspace naming scheme, launcher_naming_get) take it as {launch.code}; the Template's config.naming is not used. settings is the Lane's own copy of the launch values, the same shape as a launch's settings (template_id and template, destinations with destination_id and values, source, languages.locales and copy); the language mode is settings.template.config.creative_policy.language_mode (separate or dlo). copy kind written has by_locale (per language, or "*" for all languages) and cta (a value of launcher_capabilities call_to_action.types); copy kind library has saved_copy_id: each language uses the entry's text for that language, else the Creative's own copy, else the entry's default language (copy_sources shared_default). A save is refused when the template values, the written CTA or a tag split cannot launch, with every reason. A later edit of the Template or a Destination never changes the Lane. To update from a preset, read the Template or Destination, put its values into settings and save; launcher_lanes_get lists the differences first. trigger is kind schedule (cron_expression with five fields and an IANA timezone) or kind manual (only launcher_lanes_run_now). starts_from is the Content choice: leave it out for "Only new content" (the save time), give a time with an offset for "Content since", or null for "All matching content"; only the creation time of a Creative or media file counts. batch.minimum_ready and batch.maximum set how many items a run waits for and takes. repeats.skip_launched ("Exclude already launched", on by default) leaves out Creatives (creatives or filter source) or files (media source, same file and language) that a completed, scheduled or running launch in this ad account already launched; off launches them again. copy kind library links a Copy library entry: the Lane launches the entry's current text from its next launch. A run that has nothing to launch makes no launch.
+Create an active Lane in data.ad_account_id. Reuse request_key when retrying the same create so it returns the saved Lane. Its ads start PAUSED or ACTIVE as settings.template.config.requested_status says. The result is the compact Lane (id, status, lock_version and its preset references); launcher_lanes_get returns the values. data is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch and repeats. name is also the name of each launch a run makes, so the campaign names (the workspace naming scheme, launcher_naming_get) take it as {launch.code}; the Template's config.naming is not used. settings is the Lane's own copy of the launch values, the same shape as a launch's settings (template_id and template, destinations with destination_id and values, source, languages.locales and copy); the language mode is settings.template.config.creative_policy.language_mode (separate or dlo). copy kind written has by_locale (per language, or "*" for all languages) and cta (a value of launcher_capabilities call_to_action.types); copy kind library has saved_copy_id: each language uses the entry's text for that language, else the Creative's own copy, else the entry's default language (copy_sources shared_default). A save is refused when the template values, the written CTA or a tag split cannot launch, with every reason. A later edit of the Template or a Destination never changes the Lane. To update from a preset, read the Template or Destination, put its values into settings and save; launcher_lanes_get lists the differences first. trigger is kind schedule (cron_expression with five fields and an IANA timezone) or kind manual (only launcher_lanes_run_now). A Lane runs at most once every 15 minutes (launcher_capabilities limits.lane_schedule_min_interval_minutes): a save with a new or changed schedule is refused when two runs can be closer, also on a day the clocks change in its timezone (for example */5 * * * * or 0,10 * * * *; */15 * * * *, 0,30 * * * * and 0 9 * * * pass). The refusal names data.trigger.cron_expression and says how often the schedule runs. A Lane saved before this rule with a shorter schedule keeps it: it runs, loads and saves other fields, and its warnings say so; a change of its schedule, or a resume after a pause, needs the rule. Run now and delayed launches are not limited. starts_from is the Content choice: leave it out for "Only new content" (the save time), give a time with an offset for "Content since", or null for "All matching content"; only the creation time of a Creative or media file counts. batch.minimum_ready and batch.maximum set how many items a run waits for and takes. repeats.skip_launched ("Exclude already launched", on by default) leaves out Creatives (creatives or filter source) or files (media source, same file and language) that a completed, scheduled or running launch in this ad account already launched; off launches them again. copy kind library links a Copy library entry: the Lane launches the entry's current text from its next launch. A run that has nothing to launch makes no launch.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -264,7 +264,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     },
                     "identity": {
                       "additionalProperties": false,
-                      "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                      "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                       "properties": {
                         "page_id": {
                           "maxLength": 300,
@@ -283,6 +283,11 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null
+                        },
+                        "page_backed_instagram": {
+                          "default": false,
+                          "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -2031,7 +2036,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "oneOf": [
             {
               "additionalProperties": false,
-              "description": "UI \"On a schedule\": run at each cron time in the time zone.",
+              "description": "UI \"On a schedule\": run at each cron time in the time zone.\n\nA save needs at least 15 minutes between two runs. The Lane save checks this, not\nthis value: a Lane saved before the rule still loads with its shorter schedule.",
               "properties": {
                 "kind": {
                   "const": "schedule",
@@ -2039,7 +2044,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "string"
                 },
                 "cron_expression": {
-                  "description": "Five cron fields, e.g. \"0 9 * * 1\".",
+                  "description": "Five cron fields, e.g. \"0 9 * * 1\". A Lane runs at most once every 15 minutes: a save is refused when two runs can be closer, also on a day when the clocks change.",
                   "maxLength": 100,
                   "minLength": 1,
                   "type": "string"
@@ -2193,7 +2198,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_duplicate
 
-Copy a Lane into a new paused Lane named "Copy of &lt;name>". The copy has no link to the original and its Content starts now (starts_from is the copy time). Reuse request_key when retrying the same copy.
+Copy a Lane into a new paused Lane named "Copy of &lt;name>". The copy has no link to the original and its Content starts now (starts_from is the copy time). Reuse request_key when retrying the same copy. The copy keeps the schedule. A schedule that runs more often than every 15 minutes (saved before that rule) stays as it is, and the copy's warnings say so: change it with launcher_lanes_update before launcher_lanes_change_status resumes the copy.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -2240,7 +2245,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_get
 
-Read one Lane: its values, status, lock_version, next_run_at, last_launch, archived_destination_ids, and template_changes and destination_changes: how its values differ from its Template and Destinations as they are now (by Destination ID; empty when they are the same or the preset is gone). Send lock_version back as expected_version when you update it. A large Lane is paged: send next_detail_cursor as detail_cursor until it is absent.
+Read one Lane: its values, status, lock_version, next_run_at, last_launch, archived_destination_ids, warnings (for example a schedule saved before the 15-minute rule that runs more often), and template_changes and destination_changes: how its values differ from its Template and Destinations as they are now (by Destination ID; empty when they are the same or the preset is gone). Send lock_version back as expected_version when you update it. A large Lane is paged: send next_detail_cursor as detail_cursor until it is absent.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -2480,7 +2485,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_preview
 
-Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. Give one of them. ready says whether the next run launches: it waits until batch.minimum_ready items are ready and takes at most batch.maximum (selected_count of eligible_count). The result also has structure (campaigns[{name, adsets[{name, ads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No &lt;tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). Each item also has ad_text (per language: the headline, primary_text and description the ad sends if the Lane runs now) and cta (the button it sends). Each exclusion has reason_text in plain words: "no German file", "no copy", "already launched", "blocked: multilingual video" (null when only reason applies). section chooses the list that cursor and next_cursor page (items or exclusions); the other list shows only its first rows. Follow next_cursor with the same section and queue_group; a changed queue refuses an old cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's launch starts with. problems lists what makes a run fail (template values, the written CTA, the budget currency): fix them first; the run is not offered then. warnings lists what to check that does not block a run (ACTIVE status, EU beneficiary and payor, ads that use the default language's text); with warnings, launcher_lanes_get comes first. nothing_to_launch is true when the next run would launch nothing (not ready).
+Preview what a saved Lane (lane_id) or an unsaved one (definition) would launch now; nothing is saved. Give one of them. ready says whether the next run launches: it waits until batch.minimum_ready items are ready and takes at most batch.maximum (selected_count of eligible_count). The result also has structure (campaigns[{name, adsets[{name, ads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No &lt;tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). Each item also has ad_text (per language: the headline, primary_text and description the ad sends if the Lane runs now) and cta (the button it sends). Each exclusion has reason_text in plain words: "no German file", "no copy", "already launched", "blocked: multilingual video" (null when only reason applies). section chooses the list that cursor and next_cursor page (items or exclusions); the other list shows only its first rows. Follow next_cursor with the same section and queue_group; a changed queue refuses an old cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's launch starts with. problems lists what makes a run fail (template values, the written CTA, the budget currency, a Facebook Page whose Instagram account Meta does not let Superlaunch read when the template uses the Page as the Instagram account): fix them first; the run is not offered then. warnings lists what to check that does not block a run (ACTIVE status, EU beneficiary and payor, ads that use the default language's text, a Page whose Instagram account the first run makes); with warnings, launcher_lanes_get comes first. nothing_to_launch is true when the next run would launch nothing (not ready).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -2584,7 +2589,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                         },
                         "identity": {
                           "additionalProperties": false,
-                          "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                          "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                           "properties": {
                             "page_id": {
                               "maxLength": 300,
@@ -2603,6 +2608,11 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                                 }
                               ],
                               "default": null
+                            },
+                            "page_backed_instagram": {
+                              "default": false,
+                              "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -4351,7 +4361,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
               "oneOf": [
                 {
                   "additionalProperties": false,
-                  "description": "UI \"On a schedule\": run at each cron time in the time zone.",
+                  "description": "UI \"On a schedule\": run at each cron time in the time zone.\n\nA save needs at least 15 minutes between two runs. The Lane save checks this, not\nthis value: a Lane saved before the rule still loads with its shorter schedule.",
                   "properties": {
                     "kind": {
                       "const": "schedule",
@@ -4359,7 +4369,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                       "type": "string"
                     },
                     "cron_expression": {
-                      "description": "Five cron fields, e.g. \"0 9 * * 1\".",
+                      "description": "Five cron fields, e.g. \"0 9 * * 1\". A Lane runs at most once every 15 minutes: a save is refused when two runs can be closer, also on a day when the clocks change.",
                       "maxLength": 100,
                       "minLength": 1,
                       "type": "string"
@@ -4539,7 +4549,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_queue
 
-Read what the Lane's next run would launch now; nothing is saved. ready says whether the next run launches: it waits until batch.minimum_ready items are ready and takes at most batch.maximum (selected_count of eligible_count). The result also has structure (campaigns[{name, adsets[{name, ads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No &lt;tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). Each item also has ad_text (per language: the headline, primary_text and description the ad sends if the Lane runs now) and cta (the button it sends). Each exclusion has reason_text in plain words: "no German file", "no copy", "already launched", "blocked: multilingual video" (null when only reason applies). section chooses the list that cursor and next_cursor page (items or exclusions); the other list shows only its first rows. Follow next_cursor with the same section and queue_group; a changed queue refuses an old cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's launch starts with. problems lists what makes a run fail (template values, the written CTA, the budget currency): fix them first; the run is not offered then. warnings lists what to check that does not block a run (ACTIVE status, EU beneficiary and payor, ads that use the default language's text); with warnings, launcher_lanes_get comes first. nothing_to_launch is true when the next run would launch nothing (not ready).
+Read what the Lane's next run would launch now; nothing is saved. ready says whether the next run launches: it waits until batch.minimum_ready items are ready and takes at most batch.maximum (selected_count of eligible_count). The result also has structure (campaigns[{name, adsets[{name, ads, ad_names}]}] and totals{campaigns, adsets, ads}: how the template splits the selected ads, listed A to Z with the No &lt;tag> bucket last; ad_names are the names a run gives the ad set's ads, empty when a naming value is missing) and eligible_languages (distinct languages). Each item also has creative_number and creative_custom_id (null for media files and for creatives without them) and ad_name (the name a run gives its ad, with the date shown as its format; null when it cannot be made yet). language_mode is separate (one ad per language) or dlo (one ad with all languages). Each item's copy_sources names, per language and field, where the copy came from: shared (Lane copy for this language), shared_all (Lane copy for all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). Each item also has ad_text (per language: the headline, primary_text and description the ad sends if the Lane runs now) and cta (the button it sends). Each exclusion has reason_text in plain words: "no German file", "no copy", "already launched", "blocked: multilingual video" (null when only reason applies). section chooses the list that cursor and next_cursor page (items or exclusions); the other list shows only its first rows. Follow next_cursor with the same section and queue_group; a changed queue refuses an old cursor. requested_status (PAUSED or ACTIVE) and budget are what each run's launch starts with. problems lists what makes a run fail (template values, the written CTA, the budget currency, a Facebook Page whose Instagram account Meta does not let Superlaunch read when the template uses the Page as the Instagram account): fix them first; the run is not offered then. warnings lists what to check that does not block a run (ACTIVE status, EU beneficiary and payor, ads that use the default language's text, a Page whose Instagram account the first run makes); with warnings, launcher_lanes_get comes first. nothing_to_launch is true when the next run would launch nothing (not ready).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -4780,7 +4790,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_update
 
-Save the whole Lane: send data as launcher_lanes_get returns it, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_lanes_history as an agent change. The result is the compact Lane (lock_version included); launcher_lanes_get returns the values. data is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch and repeats. name is also the name of each launch a run makes, so the campaign names (the workspace naming scheme, launcher_naming_get) take it as {launch.code}; the Template's config.naming is not used. settings is the Lane's own copy of the launch values, the same shape as a launch's settings (template_id and template, destinations with destination_id and values, source, languages.locales and copy); the language mode is settings.template.config.creative_policy.language_mode (separate or dlo). copy kind written has by_locale (per language, or "*" for all languages) and cta (a value of launcher_capabilities call_to_action.types); copy kind library has saved_copy_id: each language uses the entry's text for that language, else the Creative's own copy, else the entry's default language (copy_sources shared_default). A save is refused when the template values, the written CTA or a tag split cannot launch, with every reason. A later edit of the Template or a Destination never changes the Lane. To update from a preset, read the Template or Destination, put its values into settings and save; launcher_lanes_get lists the differences first. trigger is kind schedule (cron_expression with five fields and an IANA timezone) or kind manual (only launcher_lanes_run_now). starts_from is the Content choice: leave it out for "Only new content" (the save time), give a time with an offset for "Content since", or null for "All matching content"; only the creation time of a Creative or media file counts. batch.minimum_ready and batch.maximum set how many items a run waits for and takes. repeats.skip_launched ("Exclude already launched", on by default) leaves out Creatives (creatives or filter source) or files (media source, same file and language) that a completed, scheduled or running launch in this ad account already launched; off launches them again. copy kind library links a Copy library entry: the Lane launches the entry's current text from its next launch. A run that has nothing to launch makes no launch.
+Save the whole Lane: send data as launcher_lanes_get returns it, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_lanes_history as an agent change. The result is the compact Lane (lock_version included); launcher_lanes_get returns the values. data is LaneWrite: name, ad_account_id, settings, trigger, starts_from, batch and repeats. name is also the name of each launch a run makes, so the campaign names (the workspace naming scheme, launcher_naming_get) take it as {launch.code}; the Template's config.naming is not used. settings is the Lane's own copy of the launch values, the same shape as a launch's settings (template_id and template, destinations with destination_id and values, source, languages.locales and copy); the language mode is settings.template.config.creative_policy.language_mode (separate or dlo). copy kind written has by_locale (per language, or "*" for all languages) and cta (a value of launcher_capabilities call_to_action.types); copy kind library has saved_copy_id: each language uses the entry's text for that language, else the Creative's own copy, else the entry's default language (copy_sources shared_default). A save is refused when the template values, the written CTA or a tag split cannot launch, with every reason. A later edit of the Template or a Destination never changes the Lane. To update from a preset, read the Template or Destination, put its values into settings and save; launcher_lanes_get lists the differences first. trigger is kind schedule (cron_expression with five fields and an IANA timezone) or kind manual (only launcher_lanes_run_now). A Lane runs at most once every 15 minutes (launcher_capabilities limits.lane_schedule_min_interval_minutes): a save with a new or changed schedule is refused when two runs can be closer, also on a day the clocks change in its timezone (for example */5 * * * * or 0,10 * * * *; */15 * * * *, 0,30 * * * * and 0 9 * * * pass). The refusal names data.trigger.cron_expression and says how often the schedule runs. A Lane saved before this rule with a shorter schedule keeps it: it runs, loads and saves other fields, and its warnings say so; a change of its schedule, or a resume after a pause, needs the rule. Run now and delayed launches are not limited. starts_from is the Content choice: leave it out for "Only new content" (the save time), give a time with an offset for "Content since", or null for "All matching content"; only the creation time of a Creative or media file counts. batch.minimum_ready and batch.maximum set how many items a run waits for and takes. repeats.skip_launched ("Exclude already launched", on by default) leaves out Creatives (creatives or filter source) or files (media source, same file and language) that a completed, scheduled or running launch in this ad account already launched; off launches them again. copy kind library links a Copy library entry: the Lane launches the entry's current text from its next launch. A run that has nothing to launch makes no launch.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -4870,7 +4880,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     },
                     "identity": {
                       "additionalProperties": false,
-                      "description": "The Facebook Page and the optional Instagram account the ads run as.",
+                      "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
                       "properties": {
                         "page_id": {
                           "maxLength": 300,
@@ -4889,6 +4899,11 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                             }
                           ],
                           "default": null
+                        },
+                        "page_backed_instagram": {
+                          "default": false,
+                          "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -6637,7 +6652,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "oneOf": [
             {
               "additionalProperties": false,
-              "description": "UI \"On a schedule\": run at each cron time in the time zone.",
+              "description": "UI \"On a schedule\": run at each cron time in the time zone.\n\nA save needs at least 15 minutes between two runs. The Lane save checks this, not\nthis value: a Lane saved before the rule still loads with its shorter schedule.",
               "properties": {
                 "kind": {
                   "const": "schedule",
@@ -6645,7 +6660,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "type": "string"
                 },
                 "cron_expression": {
-                  "description": "Five cron fields, e.g. \"0 9 * * 1\".",
+                  "description": "Five cron fields, e.g. \"0 9 * * 1\". A Lane runs at most once every 15 minutes: a save is refused when two runs can be closer, also on a day when the clocks change.",
                   "maxLength": 100,
                   "minLength": 1,
                   "type": "string"

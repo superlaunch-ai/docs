@@ -5,6 +5,6 @@
   "commit": "78449b05929aecf9c71ca9ea77354d07af6131bf",
   "core_repository": "superlaunch-ai/core",
   "core_commit": "7fc29bc73c99bd8dec4ba35c39514cc3e1ced648",
-  "source": "local tool registration (working tree with the uncommitted MCP test fixes on top of these commits)",
+  "source": "local tool registration (working tree with the uncommitted MCP test fixes and the FX9-FX12 changes on top of these commits)",
   "tool_count": 153
 }

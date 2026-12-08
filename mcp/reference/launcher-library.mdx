@@ -1526,7 +1526,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_create
 
-Save a new Template without a provider effect. It is a preset: a launch or Lane copies its values. Reuse request_key when retrying the same create so it returns the saved Template; the result is the compact Template (id, name, status and record_status: the record's active or archived state, not ad delivery; lock_version). config.destination_kinds lists the Destination kinds the template launches to (website, web_funnel, web2app, app_store, deep_link); a launch or Lane with a Destination of another kind is refused. config.identity is the Facebook Page (page_id) and the optional Instagram account (instagram_actor_id) the ads run as; find them with launcher_assets_list. config.budget.level is campaign or adset. The Destination gives the click target, the promoted object and the destination type. Ask the user whether campaigns start PAUSED or ACTIVE and set config.requested_status. config.structure.campaigns_by and group_by also accept "tag:&lt;group>" to split by a tag group's value, for example "tag:hook". config.creative_policy.language_mode is separate (one ad per language) or dlo (one ad with all languages). config.tracking.extra_pixel_ids adds up to 25 pixels (digits, no duplicates) that every ad also reports to.
+Save a new Template without a provider effect. It is a preset: a launch or Lane copies its values. Reuse request_key when retrying the same create so it returns the saved Template; the result is the compact Template (id, name, status and record_status: the record's active or archived state, not ad delivery; lock_version). config.destination_kinds lists the Destination kinds the template launches to (website, web_funnel, web2app, app_store, deep_link); a launch or Lane with a Destination of another kind is refused. config.identity is the Facebook Page (page_id) and the optional Instagram account (instagram_actor_id) the ads run as; find them with launcher_assets_list. To use the Facebook Page as the Instagram account, set identity.page_backed_instagram true and leave instagram_actor_id null (launcher_capabilities identity). config.budget.level is campaign or adset. The Destination gives the click target, the promoted object and the destination type. Ask the user whether campaigns start PAUSED or ACTIVE and set config.requested_status. config.structure.campaigns_by and group_by also accept "tag:&lt;group>" to split by a tag group's value, for example "tag:hook". config.creative_policy.language_mode is separate (one ad per language) or dlo (one ad with all languages). config.tracking.extra_pixel_ids adds up to 25 pixels (digits, no duplicates) that every ad also reports to.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -1573,7 +1573,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "identity": {
               "additionalProperties": false,
-              "description": "The Facebook Page and the optional Instagram account the ads run as.",
+              "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
               "properties": {
                 "page_id": {
                   "maxLength": 300,
@@ -1592,6 +1592,11 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null
+                },
+                "page_backed_instagram": {
+                  "default": false,
+                  "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -5714,7 +5719,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_templates_update
 
-Save the whole Template: send name and config as launcher_templates_get returns them, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_templates_history as an agent change. Launches and Lanes keep their own copies. config.destination_kinds lists the Destination kinds the template launches to (website, web_funnel, web2app, app_store, deep_link); a launch or Lane with a Destination of another kind is refused. config.identity is the Facebook Page (page_id) and the optional Instagram account (instagram_actor_id) the ads run as; find them with launcher_assets_list. config.budget.level is campaign or adset. The Destination gives the click target, the promoted object and the destination type. Ask the user whether campaigns start PAUSED or ACTIVE and set config.requested_status. config.structure.campaigns_by and group_by also accept "tag:&lt;group>" to split by a tag group's value, for example "tag:hook". config.creative_policy.language_mode is separate (one ad per language) or dlo (one ad with all languages). config.tracking.extra_pixel_ids adds up to 25 pixels (digits, no duplicates) that every ad also reports to.
+Save the whole Template: send name and config as launcher_templates_get returns them, with your changes. expected_version is the lock_version you read; a stale one is refused, so read again and repeat. A save that changes nothing keeps the lock_version. Every save is recorded in launcher_templates_history as an agent change. Launches and Lanes keep their own copies. config.destination_kinds lists the Destination kinds the template launches to (website, web_funnel, web2app, app_store, deep_link); a launch or Lane with a Destination of another kind is refused. config.identity is the Facebook Page (page_id) and the optional Instagram account (instagram_actor_id) the ads run as; find them with launcher_assets_list. To use the Facebook Page as the Instagram account, set identity.page_backed_instagram true and leave instagram_actor_id null (launcher_capabilities identity). config.budget.level is campaign or adset. The Destination gives the click target, the promoted object and the destination type. Ask the user whether campaigns start PAUSED or ACTIVE and set config.requested_status. config.structure.campaigns_by and group_by also accept "tag:&lt;group>" to split by a tag group's value, for example "tag:hook". config.creative_policy.language_mode is separate (one ad per language) or dlo (one ad with all languages). config.tracking.extra_pixel_ids adds up to 25 pixels (digits, no duplicates) that every ad also reports to.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -5766,7 +5771,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             },
             "identity": {
               "additionalProperties": false,
-              "description": "The Facebook Page and the optional Instagram account the ads run as.",
+              "description": "The Facebook Page and the Instagram identity the ads run as.\n\nOn Instagram the ads show one of these: an Instagram account\n(``instagram_actor_id``); the Facebook Page (``page_backed_instagram``: Meta's\nPage-backed Instagram account, with the Page's name and picture; a launch reads it,\nor makes it once for the Page); or, with neither, no Instagram account. Old\ntemplates have no ``page_backed_instagram`` and keep working as before.",
               "properties": {
                 "page_id": {
                   "maxLength": 300,
@@ -5785,6 +5790,11 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                     }
                   ],
                   "default": null
+                },
+                "page_backed_instagram": {
+                  "default": false,
+                  "description": "Use the Facebook Page as the Instagram account (Meta's Page-backed Instagram account). Leave instagram_actor_id empty when this is true.",
+                  "type": "boolean"
                 }
               },
               "required": [

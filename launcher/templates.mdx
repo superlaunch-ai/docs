@@ -17,6 +17,22 @@ The [Destination](/launcher/destinations) gives the click URL or the app, the pi
 
 In **Identity**, choose the Facebook Page and, if you want, the Instagram account. The ads run as this Page and account. Every launch and Lane copies the identity with the other template values.
 
+### Use the Facebook Page as the Instagram account
+
+If the Page has no Instagram account, choose **Use the Facebook Page as the Instagram account**. The ads then run on Instagram with the Page's name and picture. Meta calls this a Page-backed Instagram account. Nobody can log in to it, and a Page has only one.
+
+Ads with several languages (DLO) and ads with placement files run on Instagram only with an Instagram account or with this option. Without one of them, the review leaves these ads out of Instagram placements.
+
+The launch preview reads the Page in Meta:
+
+- If the Page already has the account, the launch uses it.
+- If the Page has no account yet, the preview shows a warning. The first launch makes the account before its first ad. This is free, and Meta makes it only once per Page. The account stays on the Page, also when the launch fails or you cancel it.
+- If Meta does not let Superlaunch read the Page's account, the preview shows a problem and you cannot submit. Reconnect Meta with a user who has at least the Advertiser task on the Page, or choose an Instagram account.
+
+A Lane preview shows the same warning or problem.
+
+Through MCP, set `config.identity.page_backed_instagram` to `true` and leave `instagram_actor_id` empty. A template with both is refused. `launcher_capabilities` lists the options in `identity`.
+
 You cannot restore an archived template that has no Page. Choose a Page first.
 
 ## Group ads and set a budget
