@@ -12,7 +12,7 @@ Destination revisions, retry, replacement, promotion, the hold status and the
 2. Let running launches finish. The migration cancels each launch that is still
    scheduled, held, preparing, blocked or running (code `cancelled_by_upgrade`).
 3. Pause the dispatcher for the time of the migration.
-4. Terminate the open Temporal workflows of the old shape:
+4. Terminate the open Temporal workflows of the old shape (namespace `rules`):
    - `launcher:<id>`
    - `launcher:<id>:resume:<v>`
    - `launcher-close:<id>:<v>`
@@ -31,6 +31,13 @@ Destination revisions, retry, replacement, promotion, the hold status and the
      `launcher-lane:{id}:{lock_version}`.
    - Or delete all `launcher-lane:*` Temporal Schedules and save each Lane again.
 5. Start the dispatcher again.
+
+The Launcher workers now use their own Temporal namespace, `launcher` (AutoRules keeps
+`rules`). Create it with a retention of 168 hours. Then run
+`superlaunch-launcher-migrate-namespace --dry-run` and `--apply` from the Launcher
+workers image before the workers start. It moves the Lane schedules and the waiting
+launches from `rules` to `launcher`. The deployment runbook (`LAUNCHER.md`, "Own Temporal
+namespace") has the commands, the checks and the way back.
 
 On QA, write the Lane schedule outbox rows after the migration. While the worker and
 the dispatcher stay stopped, the rows only wait in the queue.
