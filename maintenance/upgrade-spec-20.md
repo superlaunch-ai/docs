@@ -7,7 +7,8 @@ Destination revisions, retry, replacement, promotion, the hold status and the
 
 ## Before the deploy
 
-1. Release `superlaunch-core`. Bump it in `api`, `mcp` and `rules-engine-workers`.
+1. Release `superlaunch-core`. Bump it in `api`, `mcp`, `rules-engine-workers` and
+   `launcher-workers` (the Launcher workers have their own repository since 2026-12-08).
 2. Let running launches finish. The migration cancels each launch that is still
    scheduled, held, preparing, blocked or running (code `cancelled_by_upgrade`).
 3. Pause the dispatcher for the time of the migration.
