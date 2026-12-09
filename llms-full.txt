@@ -479,6 +479,8 @@ By default, a proposed budget must stay below the limit. Turn on **Allow equalit
 
 For account totals, choose active budgets or all budgets. Active means the owner's configured status and its parent campaign's configured status are `ACTIVE`. A temporary delivery restriction does not release capacity. All budgets includes paused owners and paused parent campaigns. Archived or deleted objects do not contribute.
 
+A copy takes the budget of its source. Superlaunch checks that budget. A name filter counts the copy as matching, because the copy has no name yet.
+
 ### Increase amount, percentage, or both
 
 With an amount limit of USD 20, an increase from USD 100 to USD 120 passes; USD 120.01 fails. With a 10% limit, USD 100 to USD 110 passes; USD 110.01 fails. Equality passes for increase limits.
@@ -503,7 +505,7 @@ This policy selects campaigns only, so `target_levels` must be `["campaign"]`. W
 
 Superlaunch checks only a campaign create or a campaign copy. It checks them from every source: MCP, an AutoRules copy action, and the Launcher. A status change, a delete, and ad-set or ad writes are not checked. When the account already has as many open campaigns as the limit, the new campaign is blocked with `maximum_open_campaigns_exceeded`. The decision shows `account_id`, `open_campaign_count`, and `max_open_campaigns`.
 
-When Superlaunch cannot count the open campaigns, it blocks the new campaign with `open_campaign_data_unavailable`. This happens when the account was never synced, or when the filter cannot read a campaign. For example, a name filter cannot check a campaign copy, because the copy has no name yet.
+When Superlaunch cannot count the open campaigns, it blocks the new campaign with `open_campaign_data_unavailable`. This happens only when the account was never synced. A campaign that the filter cannot read yet counts as matching. For example, a campaign copy has no name until Meta names it, so a name filter counts it. The count is never too low.
 
 A launch is checked at each campaign create. When a create goes above the limit, Superlaunch blocks that create and the launch stops. The clean-up deletes the objects that the launch made, and the launch ends **Failed** with `guardrail_blocked`. See [Failed launches](https://docs.superlaunch.pro/launcher/recovery).
 
