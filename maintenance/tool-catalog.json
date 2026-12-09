@@ -9901,7 +9901,7 @@
   {
     "name": "launcher_launches_get",
     "title": "Get a launch",
-    "description": "Read one launch: its settings (the values it launches with), status,\nerror (code and a plain message: meta_refused, cleanup_failed,\ncancelled_by_user, nothing_to_launch, account_limit,\ndelivery_window_expired, settings_invalid or internal_error), times,\ncancel_requested_at, activity_id, object_counts, template_changes and\ndestination_changes (what it changed from its Template and Destinations at\nsubmit, by Destination ID), and summary.exclusions: a page of what the plan\nleft out (follow summary.next_cursor as cursor). A failed launch with\ncleanup_failed still has objects in Meta: see error.details.left_in_meta and\nlauncher_launches_cleanup. next_actions fit the launch's status; a failed\nlaunch also has recovery (what to do next). A failed or cancelled launch\nhas usage_given_back: the billing usage units it gave back (0 when it made\nno Meta write; a completed launch keeps its units and has no such field).\nFor a large launch, repeat the call with next_detail_cursor as\ndetail_cursor.",
+    "description": "Read one launch: its settings (the values it launches with), status,\nerror (code and a plain message: meta_refused, cleanup_failed,\ncancelled_by_user, nothing_to_launch, account_limit,\ndelivery_window_expired, settings_invalid, guardrail_blocked,\noutcome_unknown or internal_error), times,\ncancel_requested_at, activity_id, object_counts, template_changes and\ndestination_changes (what it changed from its Template and Destinations at\nsubmit, by Destination ID), and summary.exclusions: a page of what the plan\nleft out (follow summary.next_cursor as cursor). A failed launch with\ncleanup_failed still has objects in Meta: see error.details.left_in_meta and\nlauncher_launches_cleanup. next_actions fit the launch's status; a failed\nlaunch also has recovery (what to do next). A failed or cancelled launch\nhas usage_given_back: the billing usage units it gave back (0 when it made\nno Meta write; a completed launch keeps its units and has no such field).\nFor a large launch, repeat the call with next_detail_cursor as\ndetail_cursor.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -24488,8 +24488,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -24529,8 +24528,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -24560,16 +24558,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -24963,8 +24951,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -25004,8 +24991,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -25035,16 +25021,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -25477,8 +25453,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -25518,8 +25493,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -25549,16 +25523,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -25864,8 +25828,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -25905,8 +25868,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -25936,16 +25898,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -26222,8 +26174,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -26263,8 +26214,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -26294,16 +26244,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -26335,7 +26275,7 @@
   {
     "name": "campaigns_update",
     "title": "Update Meta campaign",
-    "description": "Patch selected existing campaign fields. Budgets use integer\naccount minor units; ownership/type cannot change. Dry run defaults\ntrue.\n\nInspect result verification: simulation, confirmed, or reconciliation_required.",
+    "description": "Patch selected existing campaign fields. Budgets use integer\naccount minor units; ownership/type cannot change. Dry run defaults\ntrue.\n\nA dry run returns details.simulation: true and provider_mutation_sent: false.\nA live write returns details.verification: confirmed or reconciliation_required.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -26652,8 +26592,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -26693,8 +26632,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -26724,16 +26662,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -26765,7 +26693,7 @@
   {
     "name": "adsets_update",
     "title": "Update Meta adset",
-    "description": "Patch existing ad-set settings. Dates require UTC offsets; nested\nobjects merge and selected lists replace. Budgets use integer minor\nunits. Dry run defaults true.\n\nInspect result verification: simulation, confirmed, or reconciliation_required.",
+    "description": "Patch existing ad-set settings. Dates require UTC offsets; nested\nobjects merge and selected lists replace. Budgets use integer minor\nunits. Dry run defaults true.\n\nA dry run returns details.simulation: true and provider_mutation_sent: false.\nA live write returns details.verification: confirmed or reconciliation_required.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -28152,8 +28080,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -28193,8 +28120,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -28224,16 +28150,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -28265,7 +28181,7 @@
   {
     "name": "ads_update",
     "title": "Update Meta ad",
-    "description": "Patch one existing ad. Content requires creative_policy=replace.\nEdits may trigger review; new content does not retain existing post\nengagement. Never creates a new ad. Dry run defaults true.\n\nInspect result verification: simulation, confirmed, or reconciliation_required.",
+    "description": "Patch one existing ad. Content requires creative_policy=replace.\nEdits may trigger review; new content does not retain existing post\nengagement. Never creates a new ad. Dry run defaults true.\n\nA dry run returns details.simulation: true and provider_mutation_sent: false.\nA live write returns details.verification: confirmed or reconciliation_required.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -28757,8 +28673,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -28798,8 +28713,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -28829,16 +28743,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -29132,8 +29036,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -29173,8 +29076,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -29204,16 +29106,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -29491,8 +29383,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -29532,8 +29423,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -29563,16 +29453,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },
@@ -29866,8 +29746,7 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied",
-            "failed"
+            "denied"
           ],
           "title": "Status",
           "type": "string"
@@ -29907,8 +29786,7 @@
             {
               "enum": [
                 "guardrail_blocked",
-                "guardrail_evaluation_unavailable",
-                "guardrail_partial_block"
+                "guardrail_evaluation_unavailable"
               ],
               "type": "string"
             },
@@ -29938,16 +29816,6 @@
             "type": "object"
           },
           "title": "Child Results",
-          "type": "array"
-        },
-        "compensation_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Compensation Results",
           "type": "array"
         }
       },

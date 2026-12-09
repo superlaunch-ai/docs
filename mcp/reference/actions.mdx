@@ -1325,7 +1325,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## campaigns_update
 
-Patch selected existing campaign fields. Budgets use integer account minor units; ownership/type cannot change. Dry run defaults true. Inspect result verification: simulation, confirmed, or reconciliation_required.
+Patch selected existing campaign fields. Budgets use integer account minor units; ownership/type cannot change. Dry run defaults true. A dry run returns details.simulation: true and provider_mutation_sent: false. A live write returns details.verification: confirmed or reconciliation_required.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -1473,7 +1473,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## adsets_update
 
-Patch existing ad-set settings. Dates require UTC offsets; nested objects merge and selected lists replace. Budgets use integer minor units. Dry run defaults true. Inspect result verification: simulation, confirmed, or reconciliation_required.
+Patch existing ad-set settings. Dates require UTC offsets; nested objects merge and selected lists replace. Budgets use integer minor units. Dry run defaults true. A dry run returns details.simulation: true and provider_mutation_sent: false. A live write returns details.verification: confirmed or reconciliation_required.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -2691,7 +2691,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## ads_update
 
-Patch one existing ad. Content requires creative_policy=replace. Edits may trigger review; new content does not retain existing post engagement. Never creates a new ad. Dry run defaults true. Inspect result verification: simulation, confirmed, or reconciliation_required.
+Patch one existing ad. Content requires creative_policy=replace. Edits may trigger review; new content does not retain existing post engagement. Never creates a new ad. Dry run defaults true. A dry run returns details.simulation: true and provider_mutation_sent: false. A live write returns details.verification: confirmed or reconciliation_required.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 

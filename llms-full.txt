@@ -2717,7 +2717,7 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 | [`launcher_launches_preview`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-preview) | Read | Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. |
 | [`launcher_launches_submit`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-submit) | Write | Submit a launch. |
 | [`launcher_launches_list`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-list) | Read | List launches of one ad account, newest first. |
-| [`launcher_launches_get`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-get) | Read | Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). |
+| [`launcher_launches_get`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-get) | Read | Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid, guardrail_blocked, outcome_unknown or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). |
 | [`launcher_launches_objects`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-objects) | Read | List the campaigns, ad sets and ads a launch made that are still in Meta, campaigns first: object_type, object_id (Meta ID), parent_id, name (as sent to Meta), status (the delivery status from the last Meta sync) and ads_manager_url. |
 | [`launcher_launches_change_status`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-change-status) | Write | Give a scheduled launch a new future time (scheduled_at, with an offset) or start it now (run_now true). |
 | [`launcher_launches_cancel`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-cancel) | Write | Cancel a scheduled or running launch. |
@@ -10604,7 +10604,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## campaigns_update
 
-Patch selected existing campaign fields. Budgets use integer account minor units; ownership/type cannot change. Dry run defaults true. Inspect result verification: simulation, confirmed, or reconciliation_required.
+Patch selected existing campaign fields. Budgets use integer account minor units; ownership/type cannot change. Dry run defaults true. A dry run returns details.simulation: true and provider_mutation_sent: false. A live write returns details.verification: confirmed or reconciliation_required.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -10752,7 +10752,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## adsets_update
 
-Patch existing ad-set settings. Dates require UTC offsets; nested objects merge and selected lists replace. Budgets use integer minor units. Dry run defaults true. Inspect result verification: simulation, confirmed, or reconciliation_required.
+Patch existing ad-set settings. Dates require UTC offsets; nested objects merge and selected lists replace. Budgets use integer minor units. Dry run defaults true. A dry run returns details.simulation: true and provider_mutation_sent: false. A live write returns details.verification: confirmed or reconciliation_required.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -11970,7 +11970,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## ads_update
 
-Patch one existing ad. Content requires creative_policy=replace. Edits may trigger review; new content does not retain existing post engagement. Never creates a new ad. Dry run defaults true. Inspect result verification: simulation, confirmed, or reconciliation_required.
+Patch one existing ad. Content requires creative_policy=replace. Edits may trigger review; new content does not retain existing post engagement. Never creates a new ad. Dry run defaults true. A dry run returns details.simulation: true and provider_mutation_sent: false. A live write returns details.verification: confirmed or reconciliation_required.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -24439,7 +24439,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_get
 
-Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). A failed launch with cleanup_failed still has objects in Meta: see error.details.left_in_meta and launcher_launches_cleanup. next_actions fit the launch's status; a failed launch also has recovery (what to do next). A failed or cancelled launch has usage_given_back: the billing usage units it gave back (0 when it made no Meta write; a completed launch keeps its units and has no such field). For a large launch, repeat the call with next_detail_cursor as detail_cursor.
+Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid, guardrail_blocked, outcome_unknown or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). A failed launch with cleanup_failed still has objects in Meta: see error.details.left_in_meta and launcher_launches_cleanup. next_actions fit the launch's status; a failed launch also has recovery (what to do next). A failed or cancelled launch has usage_given_back: the billing usage units it gave back (0 when it made no Meta write; a completed launch keeps its units and has no such field). For a large launch, repeat the call with next_detail_cursor as detail_cursor.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
