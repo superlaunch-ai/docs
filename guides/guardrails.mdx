@@ -16,7 +16,7 @@ You need `guardrails.read` to view policies and `guardrails.manage` to create, e
 5. Review the target preview. Enable the policy and select **Create guardrail**.
 6. Test a planned action in dry-run mode. Open its [Activity record](/guides/activity) to check the decision.
 
-To edit a policy, open it, change its settings, and select **Save guardrail**. A saved edit applies to the next action check. A preview does not reserve capacity or grant permission to execute. Superlaunch checks current policies and provider facts again before a write.
+To edit a policy, open it, change its settings, and select **Save guardrail**. A saved edit applies to the next action check. A preview does not reserve capacity or grant permission to execute. Superlaunch checks current policies again before a write. The check uses synced account data and the writes that Superlaunch accepted since the last sync. A change made in Ads Manager counts after the next sync, up to about 15 minutes later.
 
 ## Choose a policy type
 
@@ -56,9 +56,9 @@ Windows and intervals range from 1 second to 30 days. These histories track Supe
 
 A campaign with campaign budget optimization (CBO) owns the budget. Its ad sets do not add the same budget to an account total again. With ad-set budget optimization (ABO), each ad set owns its budget. A campaign without its own budget adds no separate campaign budget.
 
-Choose `campaign`, `adset`, or both as needed. An ad-set-only budget selection covers ad-set-owned budgets; select campaign owners when you need CBO coverage. The ownership level and the budget type are independent: a campaign or an ad set can own a daily or lifetime budget. Budget checks resolve the actual owner, even when the action targets a child object.
+Choose `campaign`, `adset`, or both as needed. An ad-set-only budget selection covers ad-set-owned budgets; select campaign owners when you need CBO coverage. The ownership level and the budget type are independent: a campaign or an ad set can own a daily or lifetime budget. **Each budget** checks only the budget of the object that the action changes. For example, activating a campaign does not check the budgets of its ad sets. Use **Account total** to cover such changes.
 
-A pure pause or a decrease can reduce exposure and can pass budget-limit policies. A `ProtectedTarget` policy can still block it. A patch that pauses a target and changes its budget is a budget change, so a protected pause or budget-change rule can block that patch.
+A pure pause or a decrease can reduce exposure and can pass budget-limit policies. A `ProtectedTarget` policy can still block it. A patch that pauses a target and changes its budget is a budget change, so a protected pause or budget-change rule can block that patch. A patch that sends the current budget value again is not a budget change.
 
 ## Select current and future targets
 
@@ -92,7 +92,7 @@ A denied action with no provider side effect does not consume an action charge. 
 
 ## Limits
 
-Guardrails check supported actions executed through Superlaunch. They do not impose a Meta account spending limit, measure actual spend, or stop changes made outside Superlaunch. Provider changes can affect the current facts used by the next check.
+Guardrails check supported actions executed through Superlaunch. They do not impose a Meta account spending limit, measure actual spend, or stop changes made outside Superlaunch. Provider changes affect the next check after the next sync.
 
 When Superlaunch cannot obtain facts needed for an applicable policy, it blocks the write. Disabling a policy stops its future checks; it does not undo earlier provider changes. Keep Meta permissions, budget settings, and account monitoring in place.
 

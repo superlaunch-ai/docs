@@ -411,6 +411,8 @@ An import in progress or a failed import does not stop the Rule. The Rule reads 
 
 Run the current rule version with `dry_run: true`. Review which objects match and which actions the rule would take before allowing live changes.
 
+A dry run sends nothing to Meta. Each action that the rule would take has one [Activity](https://docs.superlaunch.pro/guides/activity) entry with the status **Dry run**. Its result shows the planned values before and after the change.
+
 > Draft a rule for this account that pauses active ads when spend exceeds 50 today and purchases are zero. Use dry-run mode, show the target filter and schedule, and wait for me to review before activation.
 
 Your agent should call `rules_schema` for the rule vocabulary and `rules_capabilities` for the selected account and level. Recorded event availability does not prove that Meta accepts the event for optimization. It should obtain the account ID and ask for any missing targeting or scheduling choices.
@@ -429,7 +431,7 @@ To allow scheduled live changes, set the rule to **Active** and turn off **Dry r
 
 ## Apply shared Guardrails
 
-Enabled [Guardrails](https://docs.superlaunch.pro/guides/guardrails) apply when a rule prepares a provider action. A rule can pass its performance conditions and still receive a guardrail denial. Guardrails check the resolved budget owner, current provider facts, policy limits, and trusted `rule` action source. They also apply during a dry run. Review the decision before a live run.
+Enabled [Guardrails](https://docs.superlaunch.pro/guides/guardrails) apply when a rule prepares a provider action. A rule can pass its performance conditions and still receive a guardrail denial. Guardrails check the changed object, synced account data, policy limits, and trusted `rule` action source. They also apply during a dry run. Review the decision before a live run.
 
 ## Review results
 
@@ -454,7 +456,7 @@ You need `guardrails.read` to view policies and `guardrails.manage` to create, e
 5. Review the target preview. Enable the policy and select **Create guardrail**.
 6. Test a planned action in dry-run mode. Open its [Activity record](https://docs.superlaunch.pro/guides/activity) to check the decision.
 
-To edit a policy, open it, change its settings, and select **Save guardrail**. A saved edit applies to the next action check. A preview does not reserve capacity or grant permission to execute. Superlaunch checks current policies and provider facts again before a write.
+To edit a policy, open it, change its settings, and select **Save guardrail**. A saved edit applies to the next action check. A preview does not reserve capacity or grant permission to execute. Superlaunch checks current policies again before a write. The check uses synced account data and the writes that Superlaunch accepted since the last sync. A change made in Ads Manager counts after the next sync, up to about 15 minutes later.
 
 ## Choose a policy type
 
@@ -494,9 +496,9 @@ Windows and intervals range from 1 second to 30 days. These histories track Supe
 
 A campaign with campaign budget optimization (CBO) owns the budget. Its ad sets do not add the same budget to an account total again. With ad-set budget optimization (ABO), each ad set owns its budget. A campaign without its own budget adds no separate campaign budget.
 
-Choose `campaign`, `adset`, or both as needed. An ad-set-only budget selection covers ad-set-owned budgets; select campaign owners when you need CBO coverage. The ownership level and the budget type are independent: a campaign or an ad set can own a daily or lifetime budget. Budget checks resolve the actual owner, even when the action targets a child object.
+Choose `campaign`, `adset`, or both as needed. An ad-set-only budget selection covers ad-set-owned budgets; select campaign owners when you need CBO coverage. The ownership level and the budget type are independent: a campaign or an ad set can own a daily or lifetime budget. **Each budget** checks only the budget of the object that the action changes. For example, activating a campaign does not check the budgets of its ad sets. Use **Account total** to cover such changes.
 
-A pure pause or a decrease can reduce exposure and can pass budget-limit policies. A `ProtectedTarget` policy can still block it. A patch that pauses a target and changes its budget is a budget change, so a protected pause or budget-change rule can block that patch.
+A pure pause or a decrease can reduce exposure and can pass budget-limit policies. A `ProtectedTarget` policy can still block it. A patch that pauses a target and changes its budget is a budget change, so a protected pause or budget-change rule can block that patch. A patch that sends the current budget value again is not a budget change.
 
 ## Select current and future targets
 
@@ -530,7 +532,7 @@ A denied action with no provider side effect does not consume an action charge. 
 
 ## Limits
 
-Guardrails check supported actions executed through Superlaunch. They do not impose a Meta account spending limit, measure actual spend, or stop changes made outside Superlaunch. Provider changes can affect the current facts used by the next check.
+Guardrails check supported actions executed through Superlaunch. They do not impose a Meta account spending limit, measure actual spend, or stop changes made outside Superlaunch. Provider changes affect the next check after the next sync.
 
 When Superlaunch cannot obtain facts needed for an applicable policy, it blocks the write. Disabling a policy stops its future checks; it does not undo earlier provider changes. Keep Meta permissions, budget settings, and account monitoring in place.
 
@@ -552,9 +554,36 @@ A Launcher write by an agent records safe parameters only: IDs, names, keys, ver
 
 An accepted request can still be pending. Report a provider change as successful only after its result confirms that change.
 
+## Read the status
+
+| Status | Meaning |
+| --- | --- |
+| **Running** | The operation has not finished yet |
+| **Succeeded** | Meta made the change. The result shows the object before and after the change |
+| **Failed** | Meta refused the write, or the request was not valid. Nothing changed. The result has the message and the Meta code |
+| **Denied** | A guardrail or a permission blocked the action before any write. The error code is `guardrail_blocked`, `guardrail_evaluation_unavailable` or `permission_denied` |
+| **Dry run** | A dry run of a rule or an agent request. Nothing was sent to Meta. The result shows the planned values before and after the change. The stored status is `skipped` with the error code `dry_run` |
+| **Skipped** | The action did not run, for example because its target was not active |
+| **Needs reconciliation** | Meta did not answer, so the change may or may not be in Meta. The error code is `action_outcome_unknown`. Check the object in Ads Manager before you try again |
+| **Reversed** | A later action reversed this one. That action has its own entry, which shows this entry under **Reverses activity** |
+| **Reversal failed** | The reversal did not finish. The object can still have the change |
+
+A provider error has one of these codes:
+
+| Code | Meaning |
+| --- | --- |
+| `meta_creation_failed` | Meta refused the write. Nothing was written |
+| `meta_write_rate_limited` | Meta had no capacity for the write. Nothing was written. A later try can succeed |
+| `meta_rollback_failed` | Meta did not delete an object. Superlaunch paused it instead |
+| `action_outcome_unknown` | Meta did not answer. Check the object in Meta |
+
+Budgets in the result are whole numbers in the minor unit of the account currency, for example `1000` for USD 10.00.
+
+When a failed or stopped launch deletes what it made, each delete is an entry of its own. The step that made the object shows **Reversed**. A step whose object was deleted together with its campaign or ad set also shows **Reversed**.
+
 ## Through MCP
 
-Use `activity_list` to search the unified log. Exact filters work for known fields. `query` searches text across tool, action, member, target, request, and error metadata. It also searches the names of ad accounts, rules, connections, launches, and Lanes (a Lane name finds its runs and its tool calls), and the result summary of a tool call. Upload, archive, and bulk save summaries name each file or Creative with its ID (up to ten), so a file name or a `media_asset_id` finds the upload. A signed upload (`media_uploads_create` and its PUT) has a second entry when the file arrives, with the file name and `media_asset_id`. `launch_id` lists a launch's run, its Meta writes, and the submit call that made it.
+Use `activity_list` to search the unified log. Exact filters work for known fields. `query` searches text across tool, action, member, target, request, and error metadata. It also searches the names of ad accounts, rules, connections, launches, and Lanes (a Lane name finds its runs and its tool calls), and the result summary of a tool call. Upload, archive, and bulk save summaries name each file or Creative with its ID (up to ten), so a file name or a `media_asset_id` finds the upload. A signed upload (`media_uploads_create` and its PUT) has a second entry when the file arrives, with the file name and `media_asset_id`. `launch_id` lists a launch's run, its Meta writes, and the submit call that made it. `creatives_create` records two actions: `upload_media` for the file and `create_creative` for the creative.
 
 Use `activity_get` for one complete record and `activity_summary` to count the complete filtered result set. `next_cursor` is a string. Send it back as `cursor` without changes until `complete` is true. Pages do not repeat an entry. A page holds the entries that fit 64 KB, so it can hold fewer than `limit`.
 
@@ -2174,7 +2203,7 @@ See why a launch failed, what the clean-up deleted, and how to start a new launc
 
 A launch makes everything or nothing. It makes campaigns, ad sets and ads paused. It sets the status that you chose only after Meta confirms every object. So a failed launch does not spend.
 
-If one step fails, the launch stops. The clean-up deletes the ads, ad sets and campaigns that the launch made, in reverse order. Then the launch ends **Failed**, and the message names the object and the reason from Meta. Uploaded media and ad creatives stay in the Meta media library.
+If one step fails, the launch stops. The clean-up deletes the ads, ad sets and campaigns that the launch made, in reverse order. Then the launch ends **Failed**, and the message names the object and the reason from Meta. Uploaded media and ad creatives stay in the Meta media library. Each delete has its own Activity entry, and the step that made the object shows **Reversed**.
 
 ## Why a launch failed
 
@@ -2183,6 +2212,8 @@ The launch page and the Activity entry show the error message in plain words. Ea
 | Code | Meaning |
 | --- | --- |
 | `meta_refused` | Meta refused a write. The details have the Meta code, subcode and text, and the object |
+| `guardrail_blocked` | A guardrail blocked a write of the launch. The details name the object |
+| `outcome_unknown` | Meta did not answer a write, so the object may or may not exist in Meta. The clean-up cannot delete an object that Meta did not confirm. Check Ads Manager before you start a new launch |
 | `cleanup_failed` | The clean-up could not delete all objects |
 | `cancelled_by_user` | Somebody cancelled or stopped the launch |
 | `nothing_to_launch` | The plan had no ad. The message says what was left out |
@@ -2191,11 +2222,11 @@ The launch page and the Activity entry show the error message in plain words. Ea
 | `settings_invalid` | The settings were not valid when the launch started, for example because a Copy library entry was removed |
 | `internal_error` | An error in Superlaunch |
 
-When Meta limits the rate of requests, the launch waits and sends the same write again. This is not a failure.
+When Meta limits the rate of requests, the launch waits and sends the same write again. This is not a failure. Each new try has its own Activity entry.
 
 ## When the clean-up fails
 
-The clean-up can fail, for example when Meta is not available or the connection to Meta expired. Then the launch ends **Failed** with the code `cleanup_failed`. The launch page and the Activity entry list each object that is still in Meta, with its Meta ID and a link to Ads Manager.
+The clean-up can fail, for example when Meta is not available or the connection to Meta expired. Superlaunch then pauses each object that it could not delete. Then the launch ends **Failed** with the code `cleanup_failed`. The launch page and the Activity entry list each object that is still in Meta, with its Meta ID and a link to Ads Manager.
 
 Select **Try clean-up again** on the launch page or in the Activity entry. Superlaunch tries again to delete the objects that are still in Meta. The launch stays **Failed**. When all objects are deleted, the error message shows the first failure again. You can also delete the objects in Ads Manager.
 
@@ -2554,7 +2585,7 @@ To use a setup in a different account, prepare a new launch with that account's 
 
 Use `campaigns_update`, `adsets_update`, or `ads_update` for supported partial changes. Read the current object, select only the fields you intend to change, and run a dry run first. Budget values use account-currency minor units.
 
-Ad content edits require `creative_policy: "replace"`. New creative content can trigger provider review and does not preserve the existing post engagement. Inspect the returned verification state: `simulation`, `confirmed`, or `reconciliation_required`. Read results before retrying an uncertain write.
+Ad content edits require `creative_policy: "replace"`. New creative content can trigger provider review and does not preserve the existing post engagement. A dry run returns `details.simulation: true` and the planned `before` and `after`. A live result has the verification state `confirmed` or `reconciliation_required`. Read results before retrying an uncertain write.
 
 ## Set and check Guardrails
 

@@ -50,7 +50,7 @@ To use a setup in a different account, prepare a new launch with that account's 
 
 Use `campaigns_update`, `adsets_update`, or `ads_update` for supported partial changes. Read the current object, select only the fields you intend to change, and run a dry run first. Budget values use account-currency minor units.
 
-Ad content edits require `creative_policy: "replace"`. New creative content can trigger provider review and does not preserve the existing post engagement. Inspect the returned verification state: `simulation`, `confirmed`, or `reconciliation_required`. Read results before retrying an uncertain write.
+Ad content edits require `creative_policy: "replace"`. New creative content can trigger provider review and does not preserve the existing post engagement. A dry run returns `details.simulation: true` and the planned `before` and `after`. A live result has the verification state `confirmed` or `reconciliation_required`. Read results before retrying an uncertain write.
 
 ## Set and check Guardrails
 

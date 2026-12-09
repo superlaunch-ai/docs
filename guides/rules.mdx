@@ -29,6 +29,8 @@ An import in progress or a failed import does not stop the Rule. The Rule reads 
 
 Run the current rule version with `dry_run: true`. Review which objects match and which actions the rule would take before allowing live changes.
 
+A dry run sends nothing to Meta. Each action that the rule would take has one [Activity](/guides/activity) entry with the status **Dry run**. Its result shows the planned values before and after the change.
+
 > Draft a rule for this account that pauses active ads when spend exceeds 50 today and purchases are zero. Use dry-run mode, show the target filter and schedule, and wait for me to review before activation.
 
 Your agent should call `rules_schema` for the rule vocabulary and `rules_capabilities` for the selected account and level. Recorded event availability does not prove that Meta accepts the event for optimization. It should obtain the account ID and ask for any missing targeting or scheduling choices.
@@ -47,7 +49,7 @@ To allow scheduled live changes, set the rule to **Active** and turn off **Dry r
 
 ## Apply shared Guardrails
 
-Enabled [Guardrails](/guides/guardrails) apply when a rule prepares a provider action. A rule can pass its performance conditions and still receive a guardrail denial. Guardrails check the resolved budget owner, current provider facts, policy limits, and trusted `rule` action source. They also apply during a dry run. Review the decision before a live run.
+Enabled [Guardrails](/guides/guardrails) apply when a rule prepares a provider action. A rule can pass its performance conditions and still receive a guardrail denial. Guardrails check the changed object, synced account data, policy limits, and trusted `rule` action source. They also apply during a dry run. Review the decision before a live run.
 
 ## Review results
 

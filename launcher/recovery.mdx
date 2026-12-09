@@ -5,7 +5,7 @@ description: "See why a launch failed, what the clean-up deleted, and how to sta
 
 A launch makes everything or nothing. It makes campaigns, ad sets and ads paused. It sets the status that you chose only after Meta confirms every object. So a failed launch does not spend.
 
-If one step fails, the launch stops. The clean-up deletes the ads, ad sets and campaigns that the launch made, in reverse order. Then the launch ends **Failed**, and the message names the object and the reason from Meta. Uploaded media and ad creatives stay in the Meta media library.
+If one step fails, the launch stops. The clean-up deletes the ads, ad sets and campaigns that the launch made, in reverse order. Then the launch ends **Failed**, and the message names the object and the reason from Meta. Uploaded media and ad creatives stay in the Meta media library. Each delete has its own Activity entry, and the step that made the object shows **Reversed**.
 
 ## Why a launch failed
 
@@ -14,6 +14,8 @@ The launch page and the Activity entry show the error message in plain words. Ea
 | Code | Meaning |
 | --- | --- |
 | `meta_refused` | Meta refused a write. The details have the Meta code, subcode and text, and the object |
+| `guardrail_blocked` | A guardrail blocked a write of the launch. The details name the object |
+| `outcome_unknown` | Meta did not answer a write, so the object may or may not exist in Meta. The clean-up cannot delete an object that Meta did not confirm. Check Ads Manager before you start a new launch |
 | `cleanup_failed` | The clean-up could not delete all objects |
 | `cancelled_by_user` | Somebody cancelled or stopped the launch |
 | `nothing_to_launch` | The plan had no ad. The message says what was left out |
@@ -22,11 +24,11 @@ The launch page and the Activity entry show the error message in plain words. Ea
 | `settings_invalid` | The settings were not valid when the launch started, for example because a Copy library entry was removed |
 | `internal_error` | An error in Superlaunch |
 
-When Meta limits the rate of requests, the launch waits and sends the same write again. This is not a failure.
+When Meta limits the rate of requests, the launch waits and sends the same write again. This is not a failure. Each new try has its own Activity entry.
 
 ## When the clean-up fails
 
-The clean-up can fail, for example when Meta is not available or the connection to Meta expired. Then the launch ends **Failed** with the code `cleanup_failed`. The launch page and the Activity entry list each object that is still in Meta, with its Meta ID and a link to Ads Manager.
+The clean-up can fail, for example when Meta is not available or the connection to Meta expired. Superlaunch then pauses each object that it could not delete. Then the launch ends **Failed** with the code `cleanup_failed`. The launch page and the Activity entry list each object that is still in Meta, with its Meta ID and a link to Ads Manager.
 
 Select **Try clean-up again** on the launch page or in the Activity entry. Superlaunch tries again to delete the objects that are still in Meta. The launch stays **Failed**. When all objects are deleted, the error message shows the first failure again. You can also delete the objects in Ads Manager.
 

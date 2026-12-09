@@ -13,9 +13,36 @@ A Launcher write by an agent records safe parameters only: IDs, names, keys, ver
 
 An accepted request can still be pending. Report a provider change as successful only after its result confirms that change.
 
+## Read the status
+
+| Status | Meaning |
+| --- | --- |
+| **Running** | The operation has not finished yet |
+| **Succeeded** | Meta made the change. The result shows the object before and after the change |
+| **Failed** | Meta refused the write, or the request was not valid. Nothing changed. The result has the message and the Meta code |
+| **Denied** | A guardrail or a permission blocked the action before any write. The error code is `guardrail_blocked`, `guardrail_evaluation_unavailable` or `permission_denied` |
+| **Dry run** | A dry run of a rule or an agent request. Nothing was sent to Meta. The result shows the planned values before and after the change. The stored status is `skipped` with the error code `dry_run` |
+| **Skipped** | The action did not run, for example because its target was not active |
+| **Needs reconciliation** | Meta did not answer, so the change may or may not be in Meta. The error code is `action_outcome_unknown`. Check the object in Ads Manager before you try again |
+| **Reversed** | A later action reversed this one. That action has its own entry, which shows this entry under **Reverses activity** |
+| **Reversal failed** | The reversal did not finish. The object can still have the change |
+
+A provider error has one of these codes:
+
+| Code | Meaning |
+| --- | --- |
+| `meta_creation_failed` | Meta refused the write. Nothing was written |
+| `meta_write_rate_limited` | Meta had no capacity for the write. Nothing was written. A later try can succeed |
+| `meta_rollback_failed` | Meta did not delete an object. Superlaunch paused it instead |
+| `action_outcome_unknown` | Meta did not answer. Check the object in Meta |
+
+Budgets in the result are whole numbers in the minor unit of the account currency, for example `1000` for USD 10.00.
+
+When a failed or stopped launch deletes what it made, each delete is an entry of its own. The step that made the object shows **Reversed**. A step whose object was deleted together with its campaign or ad set also shows **Reversed**.
+
 ## Through MCP
 
-Use `activity_list` to search the unified log. Exact filters work for known fields. `query` searches text across tool, action, member, target, request, and error metadata. It also searches the names of ad accounts, rules, connections, launches, and Lanes (a Lane name finds its runs and its tool calls), and the result summary of a tool call. Upload, archive, and bulk save summaries name each file or Creative with its ID (up to ten), so a file name or a `media_asset_id` finds the upload. A signed upload (`media_uploads_create` and its PUT) has a second entry when the file arrives, with the file name and `media_asset_id`. `launch_id` lists a launch's run, its Meta writes, and the submit call that made it.
+Use `activity_list` to search the unified log. Exact filters work for known fields. `query` searches text across tool, action, member, target, request, and error metadata. It also searches the names of ad accounts, rules, connections, launches, and Lanes (a Lane name finds its runs and its tool calls), and the result summary of a tool call. Upload, archive, and bulk save summaries name each file or Creative with its ID (up to ten), so a file name or a `media_asset_id` finds the upload. A signed upload (`media_uploads_create` and its PUT) has a second entry when the file arrives, with the file name and `media_asset_id`. `launch_id` lists a launch's run, its Meta writes, and the submit call that made it. `creatives_create` records two actions: `upload_media` for the file and `create_creative` for the creative.
 
 Use `activity_get` for one complete record and `activity_summary` to count the complete filtered result set. `next_cursor` is a string. Send it back as `cursor` without changes until `complete` is true. Pages do not repeat an entry. A page holds the entries that fit 64 KB, so it can hold fewer than `limit`.
 
