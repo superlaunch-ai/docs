@@ -24424,7 +24424,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -24462,10 +24463,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -24473,6 +24470,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -24877,7 +24875,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -24915,10 +24914,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -24926,6 +24921,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -25369,7 +25365,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -25407,10 +25404,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -25418,6 +25411,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -25734,7 +25728,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -25772,10 +25767,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -25783,6 +25774,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -26070,7 +26062,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -26108,10 +26101,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -26119,6 +26108,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -26478,7 +26468,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -26516,10 +26507,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -26527,6 +26514,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -27956,7 +27944,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -27994,10 +27983,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -28005,6 +27990,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -28539,7 +28525,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -28577,10 +28564,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -28588,6 +28571,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -28892,7 +28876,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -28930,10 +28915,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -28941,6 +28922,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -29229,7 +29211,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -29267,10 +29250,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -29278,6 +29257,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
@@ -29582,7 +29562,8 @@
           "enum": [
             "succeeded",
             "reconciliation_required",
-            "denied"
+            "denied",
+            "failed"
           ],
           "title": "Status",
           "type": "string"
@@ -29620,10 +29601,6 @@
         "error_code": {
           "anyOf": [
             {
-              "enum": [
-                "guardrail_blocked",
-                "guardrail_evaluation_unavailable"
-              ],
               "type": "string"
             },
             {
@@ -29631,6 +29608,7 @@
             }
           ],
           "default": null,
+          "description": "Why a denied or failed action did not run, for example guardrail_blocked or meta_write_rate_limited.",
           "title": "Error Code"
         },
         "guardrails": {
