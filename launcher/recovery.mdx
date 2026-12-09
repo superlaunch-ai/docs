@@ -5,32 +5,39 @@ description: "See why a launch failed, what the clean-up deleted, and how to sta
 
 A launch makes everything or nothing. It makes campaigns, ad sets and ads paused. It sets the status that you chose only after Meta confirms every object. So a failed launch does not spend.
 
-If one step fails, the launch stops. The clean-up deletes the ads, ad sets and campaigns that the launch made, in reverse order. Then the launch ends **Failed**, and the message names the object and the reason from Meta. Uploaded media and ad creatives stay in the Meta media library. Each delete has its own Activity entry, and the step that made the object shows **Reversed**.
+If one step fails, the launch stops. The clean-up deletes the ads, ad sets and campaigns that the launch made, in reverse order. Then the launch ends **Failed**, and the message names the object and the reason from Meta. Uploaded images and videos stay in the Meta media library. Each delete has its own Activity entry, and the step that made the object shows **Reversed**.
 
 ## Why a launch failed
 
-The launch page and the Activity entry show the error message in plain words. Each error has a code:
+The launch page and the Activity entry show the error message in plain words. Open **Details** under the message to see the code and the facts from Meta:
 
 | Code | Meaning |
 | --- | --- |
 | `meta_refused` | Meta refused a write. The details have the Meta code, subcode and text, and the object |
 | `guardrail_blocked` | A guardrail blocked a write of the launch. The details name the object |
+| `guardrail_unavailable` | The guardrail checks of a write could not be completed. Nothing was written. Try the launch again |
 | `outcome_unknown` | Meta did not answer a write, so the object may or may not exist in Meta. The clean-up cannot delete an object that Meta did not confirm. Check Ads Manager before you start a new launch |
 | `cleanup_failed` | The clean-up could not delete all objects |
-| `cancelled_by_user` | Somebody cancelled or stopped the launch |
+| `cancelled_by_user` | A person or an agent cancelled or stopped the launch |
 | `nothing_to_launch` | The plan had no ad. The message says what was left out |
 | `account_limit` | The workspace used its monthly allowance of launches and writes (billing usage) |
-| `delivery_window_expired` | The delivery window ended before the launch started |
-| `settings_invalid` | The settings were not valid when the launch started, for example because a Copy library entry was removed |
+| `delivery_window_expired` | The delivery window of the template ended before the launch could start or finish |
+| `settings_invalid` | The settings were not valid when the launch started or ran, for example because a Copy library entry was removed or a Creative was archived |
 | `internal_error` | An error in Superlaunch |
 
 When Meta limits the rate of requests, the launch waits and sends the same write again. This is not a failure. Each new try has its own Activity entry.
 
 ## When the clean-up fails
 
-The clean-up can fail, for example when Meta is not available or the connection to Meta expired. Superlaunch then pauses each object that it could not delete. Then the launch ends **Failed** with the code `cleanup_failed`. The launch page and the Activity entry list each object that is still in Meta, with its Meta ID and a link to Ads Manager.
+The clean-up can fail, for example when Meta is not available or the connection to Meta expired. Superlaunch then pauses each object that it could not delete. The launch ends **Failed** with the code `cleanup_failed`. The launch page and the Activity entry list each object that is still in Meta, with its Meta ID and a link to Ads Manager.
 
-Select **Try clean-up again** on the launch page or in the Activity entry. Superlaunch tries again to delete the objects that are still in Meta. The launch stays **Failed**. When all objects are deleted, the error message shows the first failure again. You can also delete the objects in Ads Manager.
+To delete these objects:
+
+1. Open the launch page.
+2. Select **Try clean-up again**. While it runs, the status shows **Cleaning up**.
+3. Superlaunch tries again to delete the objects that are still in Meta. The launch stays **Failed**. When all objects are deleted, the error message shows the first failure again.
+
+You can also delete the objects in Ads Manager.
 
 Through MCP, use `launcher_launches_cleanup` with the launch's `lock_version` as `expected_version`.
 
@@ -40,17 +47,23 @@ A failed launch stays failed. To launch the same content again:
 
 1. Correct the cause. For example, correct the Creative, the copy or the settings.
 2. Open the failed launch and select **Copy settings**. A new launch form opens with the same settings.
-3. Check the review and confirm the new launch.
+3. Check the review and select **Confirm launch**.
 
 Superlaunch does not link the new launch to the failed launch. A Lane tries the content of a failed launch again at its next run.
 
 Through MCP, there is no **Copy settings** tool. Read the failed launch with `launcher_launches_get`. Use its `launch.settings` in a new request. Preview it with `launcher_launches_preview`. Then submit it with `launcher_launches_submit` and a new `request_key`. A request key that was already used returns the first launch.
 
-For `account_limit`, ask the workspace owner to review the usage in **Billing** or to choose a plan. Then start a new launch.
+For `account_limit`, new launches and writes can run after the monthly reset. A person who manages billing can select **Review billing** to check the usage or choose a plan.
 
 ## Check the result
 
-Open the launch page. **Created in Meta** lists the campaigns, ad sets and ads that the launch made and that are still in Meta. Open **Activity** to see each Meta write of the launch.
+Open the launch page. After a failed or stopped launch, it shows one of these:
+
+- **Rolled back: nothing left in Meta.** The clean-up deleted every object.
+- **Nothing was made in Meta.** The launch stopped before it made an object.
+- **Clean-up failed**, with the list of objects **Still in Meta**.
+
+Select **Open in Activity** to see each Meta write of the launch.
 
 Billing counts one usage unit for each write that Meta confirmed. Deletes are free. Only a completed launch keeps its units. When a launch ends **Failed** or **Cancelled**, Superlaunch gives back the units of all its writes. This includes uploads and ad creatives that stay in the Meta library. If the clean-up could not delete an object, the units of that object stay counted until **Try clean-up again** deletes it. Then they are given back too. **Billing** shows the usage after the give-back.
 

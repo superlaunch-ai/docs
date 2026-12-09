@@ -3,26 +3,28 @@ title: "MCP troubleshooting"
 description: "Resolve connection, permission, input, and result-completeness problems."
 ---
 
-Use the symptom below to choose the next check.
+Find the symptom, then do the check.
 
 | Symptom | Check |
 | --- | --- |
-| Server asks you to sign in | Complete OAuth in the browser; the URL alone is not authorization |
-| No tools in the conversation | Enable the connector or plugin in that conversation, then refresh tool discovery |
+| Server asks you to sign in | Sign in and approve access in the browser. The URL alone gives no access |
+| No tools in the conversation | Turn on **Superlaunch** in that conversation. In Claude, use **+ → Connectors**. In ChatGPT, type `@` and select **Superlaunch** |
 | Read tools appear but writes do not | Check approved `mcp:write` scope and your client's action restrictions |
-| Account not found | Confirm workspace, account ID, provider connection, and member permissions |
-| Permission denied | Review functional and object-level access with the workspace owner |
+| Account not found | Check the workspace, the account ID, the ad platform connection, and your permissions |
+| Permission denied | Ask the workspace owner to check your permissions for that function and that ad account |
 | Version conflict | Read the current object and review changes before retrying |
 | Changed inputs rejected for a request key | Use a new key for a changed intended operation |
 | Only part of a report returned | Follow `next_cursor` with unchanged filters |
 | Launch accepted but no objects yet | Read the launch status; a launch runs in the background |
 | A Launcher tool that you used before is missing | Some Launcher tools were removed. Call `launcher_discover` and check the [tool reference](/mcp/tools). Use a [Lane](/launcher/schedules) (`launcher_lanes_*` tools) for repeated launches |
 
-## Authorization loop
+## Sign-in repeats
 
-Check the server URL, automatic OAuth client registration, browser sign-in, and workspace selection. Disconnect the stale connection in **Connections → AI agents**, then authorize again.
+1. Open **Connections → AI agents** and select **Disconnect** next to the old connection.
+2. Connect again with the steps for your agent in the [connection guide](/mcp/connect).
+3. If you added Superlaunch by URL, check the server URL and choose OAuth with automatic client registration.
 
-If your client asks for a client ID or secret, check that you selected automatic registration. Use the [connection guide](/mcp/connect) for the client-specific setting.
+If your agent asks for a client ID or secret, automatic registration is not selected.
 
 ## Tool input error
 
@@ -38,4 +40,4 @@ Look up the action, activity, rule run, or launch before submitting again. A tim
 
 ## Get help
 
-Include the client, approximate time, tool name, activity or run ID, and error code when contacting [support](https://superlaunch.pro/contact). Exclude passwords, tokens, signed upload URLs, and private campaign data.
+Contact [support](https://superlaunch.pro/contact). Give the agent name, the approximate time, the tool name, the activity or run ID, and the error code. Do not send passwords, tokens, signed upload URLs, or private campaign data.

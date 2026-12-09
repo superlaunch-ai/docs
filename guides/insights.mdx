@@ -8,29 +8,35 @@ Use **Insights** to compare advertising performance across accounts, campaigns, 
 ## Build a report
 
 1. Open **Insights** and choose the **Ad account**.
-2. Set the **Reporting period**, or enter a **Start date** and **End date**.
-3. Choose the entity level under **Show data for**.
-4. Choose daily rows or period totals under **Show results as**.
-5. Select a supported breakdown under **Break down by**.
-6. For purchase analysis, choose the **Purchase type** and attribution setting under **Count purchases**.
+2. Set the **Reporting period**: **Last 24 hours**, **Last 7 days**, or **Last 30 days**. For other dates, select **Custom range** and choose the first and last day.
+3. Under **Show data for**, choose **Campaigns**, **Ad sets**, or **Ads**.
+4. Under **Show results as**, choose **Total for date range** or **Daily results**.
+5. Under **Break down by**, choose a supported breakdown, such as **Age and gender** or **Country**.
+6. For purchase analysis, choose the **Purchase type** and the **Attribution window**.
 7. Set **Sort by** and **Order** to find the results you need.
 
-Use the same dates, conversion event, and attribution window when comparing campaigns. Check currency and time zone when comparing accounts.
+A **Total for date range** report can cover up to 365 days, including both dates. For a longer period, choose **Daily results**.
+
+Use the same dates, conversion event, and attribution window when you compare campaigns. Check the currency and time zone when you compare accounts.
 
 ## Choose report columns
 
-Use the searchable metric checklist to choose report columns. The **Custom metrics** group shows active metrics for the selected ad account. You can put custom values beside Meta values in one report. A missing value stays empty; it is not zero. Your saved column choices remain available when you reopen Insights. See [Import custom metrics](/guides/custom-metrics) for setup and CSV steps.
+1. Open **Metrics**. The button shows the number of selected metrics.
+2. Search for a metric, or browse **All metrics**. **Selected** shows your current columns.
+3. Select the metrics you need, then select **Done**. **Reset** returns to the default columns.
+
+The **Custom metrics** group shows the active metrics of the selected ad account. You can put custom values beside Meta values in one report. A missing value stays empty. It is not zero. Insights keeps your column choices for the next time you open it. See [Import custom metrics](/guides/custom-metrics) for setup and CSV steps.
 
 ## Use your agent
 
 > Compare my Meta campaigns for the last seven complete days. Use purchase ROAS with the 7-day click attribution window, exclude campaigns with less than 100 in spend, and show the five highest and lowest results. Include currency, data-through date, and any warnings.
 
-Your agent should resolve accounts, then use `insights_rank` for a compact ranking. For daily rows or breakdowns, it should call `insights_capabilities` before `insights_query`.
+Your agent should resolve the accounts, then use `insights_rank` for a short ranking. For daily rows or breakdowns, it should call `insights_capabilities` before `insights_query`.
 
-Structured metrics such as `actions` and `action_values` require explicit `action_types` and `attribution_windows`. The agent should ask you which event and window to use if the question leaves them unclear.
+Structured metrics such as `actions` and `action_values` need explicit `action_types` and `attribution_windows`. If the question does not say which event and window to use, the agent should ask you.
 
 ## Check completeness
 
-The query result includes `complete` and `next_cursor`. Follow the cursor while preserving the query filters. A page of 25 rows can be only part of the report.
+The query result includes `complete` and `next_cursor`. Follow the cursor and keep the same query filters. A page of 25 rows can be only part of the report.
 
-Use the account time zone and returned period fields when comparing dates. Check `data_through` and warnings in ranking results before treating a period as final.
+Use the account time zone and the returned period fields when you compare dates. Check `data_through` and the warnings in ranking results before you treat a period as final.

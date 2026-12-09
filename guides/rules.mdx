@@ -7,50 +7,92 @@ Use a rule to check campaign performance and apply an action on a schedule. For 
 
 ## Create a rule
 
-1. Open **Rules** and select **New rule**.
-2. Select the ad accounts and target level.
-3. Add a target filter, or choose an empty filter to cover the selected level.
-4. Add a task with at least one action. Add conditions when the action depends on performance.
-5. For each condition, set the metric, timeframe, operator, and comparison value.
-6. Choose a recurring schedule or one exact run time, then set the time zone.
-7. Save as a draft with dry-run mode enabled.
+1. Open **Rules** and select **New rule**. The **Create rule** page opens.
+2. In **Rule settings**, enter a **Rule name** of at least 3 characters.
+3. Keep **Rule status** as **Draft** and keep **Dry run** on.
+4. Select the **Ad accounts**.
+5. In **Targeting**, choose the **Target level**: **Campaigns**, **Ad sets**, or **Ads**.
+6. Optional: under **Filters**, select **Add clause** or **Add group** to narrow the items. With no filters and **Match all**, the rule covers every item at the target level.
+7. In **Tasks**, enter a task **Name**. Add at least one action under **Actions**: choose its **Type** and enter its value.
+8. Under **Conditions**, set the **Metric**, **Window**, **Operator**, and **Value** for each condition.
+9. In **Run schedule**, choose the **Schedule frequency**: **Once at an exact date and time**, **Every hour**, **Daily**, **Weekly**, or **Advanced**. Then check the **Timezone**.
+10. Select **Create rule**.
 
-Use **Active items only** to limit a task to active objects. Turn it off if you need the rule to consider paused objects too.
+A rule needs a schedule before you can save it.
 
-Budget-increase actions require a maximum daily budget; budget-decrease actions require a minimum. Absolute adjustments and rule safety bounds use major account-currency units. Direct creation tools use minor units instead.
+Each task has a switch named for the target level, such as **Active ads only**. Turn it off when the task must also check paused items.
+
+To act without metric checks, turn on **Run without checking metrics**. The task then skips its conditions. Your targeting filters still apply.
+
+Put tasks in priority order. For each item, only the first matching task runs.
+
+A budget increase needs a **Maximum budget**. A budget decrease needs a **Minimum budget**. In a rule, fixed amounts and these limits use the main unit of the account currency, such as dollars. MCP tools that create or update objects directly use minor units, such as cents.
+
+To limit repeated changes, turn on **Limit how often this rule can make the same change** under **Execution limits**. Then set **Maximum changes** and **Time period**.
 
 ## Use custom metrics
 
-Select an active custom metric for the Rule's ad account and target level. Custom metrics use closed account dates. The Rule checks that every required custom value exists before it selects a task. A missing value cannot pass through an `OR` condition or a fallback task. An explicit zero is a value.
+1. Select exactly one ad account. Custom metrics are not available when the rule has more than one ad account.
+2. In a condition, choose an active custom metric for that account and target level.
+3. Choose a window that ends before today, such as **Yesterday**. Custom metrics use closed account dates only.
 
-An import in progress or a failed import does not stop the Rule. The Rule reads current stored values, which can include some corrections from that import. Check the import task and use dry-run mode when you test a new Rule. See [Import custom metrics](/guides/custom-metrics).
+The rule checks that every required custom value exists before it selects a task. A missing value cannot pass through an `OR` condition or a fallback task. An explicit zero is a value.
+
+An import that is in progress or failed does not stop the rule. The rule reads the values that are stored now. These can include some corrections from that import. Check the import task, and test a new rule with a dry run. See [Import custom metrics](/guides/custom-metrics).
 
 ## Check a dry run
 
-Run the current rule version with `dry_run: true`. Review which objects match and which actions the rule would take before allowing live changes.
+A dry run sends nothing to Meta. It shows which items match and what the rule would change.
 
-A dry run sends nothing to Meta. Each action that the rule would take has one [Activity](/guides/activity) entry with the status **Dry run**. Its result shows the planned values before and after the change.
+To start a dry run in the app:
+
+1. Open **Rules**.
+2. In the row of a rule with dry run on, select the run button. Its label is **Run** followed by the rule name and **now as a dry run**.
+
+You can also open the rule, select **Edit**, and select **Test rule**. **Test rule** checks the saved version, so save your changes first.
+
+A draft or paused rule can run only as a dry run.
+
+The run page opens. It shows the counters **Checked**, **Matched filter**, **Conditions met**, **Would change** (**Changed** in a live run), and **Skipped**. The **Results** table has the tabs **All**, **Changed**, **Not changed**, and **Errors**. Each action that the rule would take also has one [Activity](/guides/activity) entry with the status **Dry run**. Its result shows the planned values before and after the change.
+
+Through MCP, call `rules_run` with `dry_run: true`. `rules_run` uses dry-run mode by default.
+
+You can ask your agent to draft a rule:
 
 > Draft a rule for this account that pauses active ads when spend exceeds 50 today and purchases are zero. Use dry-run mode, show the target filter and schedule, and wait for me to review before activation.
 
-Your agent should call `rules_schema` for the rule vocabulary and `rules_capabilities` for the selected account and level. Recorded event availability does not prove that Meta accepts the event for optimization. It should obtain the account ID and ask for any missing targeting or scheduling choices.
+Your agent should call `rules_schema` for the rule vocabulary and `rules_capabilities` for the selected account and level. It should get the account ID and ask you for missing targeting or schedule choices. An event that appears in reports does not prove that Meta accepts it for optimization.
 
 ## Timed actions and duplication
 
-A task can have an empty top-level condition group when you want a scheduled action without metric checks. Through MCP, use `schedule.cron` for recurring work or `schedule.run_at` for one exact time with a UTC offset. Choose one mode and supply an IANA time zone.
+Through MCP, a task with an empty top-level condition group runs without metric checks. Use `schedule.cron` for recurring runs or `schedule.run_at` for one exact time with a UTC offset. Choose one mode and supply an IANA time zone.
 
-Duplication rules can copy campaigns, ad sets, or ads. An ad-set rule can use a destination campaign in the same account and creates paused copies. An ad rule requires both destination campaign and ad-set IDs. Check the source level, destination, delivery status, and optional execution limit before activation.
+A duplication rule can copy campaigns, ad sets, or ads. It needs exactly one ad account.
+
+- An ad set rule copies matching ad sets into an existing **Destination campaign** in the same account. The copies and their ads start paused.
+- An ad rule copies matching ads into an existing **Destination campaign** and **Destination ad set**. Each copy uses the **Creation status** that you choose.
+
+For a duplication rule, the editor shows **Preview duplication** in place of **Test rule**. Save with dry run on, then preview the duplication. Check the copies in Activity before live runs. Each change to the rule needs a new preview. Also check the source level, the destination, the delivery status, and the execution limit before you activate the rule.
 
 ## Edit or activate
 
-Read the rule's current version before changing it. `rules_update` replaces the definition, so preserve fields you intend to keep.
+1. Open the rule and select **Edit**.
+2. Make your changes and select **Save changes**.
 
-To allow scheduled live changes, set the rule to **Active** and turn off **Dry run**. Review both settings before saving. A manual MCP `rules_run` defaults to dry-run mode.
+To allow live changes, set **Rule status** to **Active** and turn off **Dry run**. You can turn off **Dry run** only when the status is **Active**. Check both settings before you save.
+
+**Activate rule** on the rule page, and **Activate** in the Rules list, change only the status. The **Dry run** setting stays as it is.
+
+Through MCP, read the rule's current version before you change it. `rules_update` replaces the whole definition, so keep the fields you do not change.
 
 ## Apply shared Guardrails
 
-Enabled [Guardrails](/guides/guardrails) apply when a rule prepares a provider action. A rule can pass its performance conditions and still receive a guardrail denial. Guardrails check the changed object, synced account data, policy limits, and trusted `rule` action source. They also apply during a dry run. Review the decision before a live run.
+Enabled [Guardrails](/guides/guardrails) check each action that a rule prepares. A rule can pass its conditions and still get a guardrail denial. Guardrails check the changed object, synced account data, and policy limits. For rule actions, the action source is **Rules** (`rule`). Guardrails also apply during a dry run. Review the decision before a live run.
 
 ## Review results
 
-Open the run details or use `rule_runs_get`. Review [Activity](/guides/activity) for decisions and provider actions. `rules_delete` archives the rule.
+Open the rule to see its **Runs** table: **When**, **Started by**, **Result**, and **Mode**. A manual dry run shows **Test rule** under **Started by** and **Test · no changes** under **Mode**. **Change history** lists each change to the rule. Select **Activity** to see the rule's entries in [Activity](/guides/activity).
+
+To archive a rule, open the **More actions** menu and select **Archive rule**. The rule stops all runs. Its history stays.
+
+Through MCP, read a run with `rule_runs_get`. `rules_delete` archives the rule.

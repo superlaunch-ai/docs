@@ -5,7 +5,7 @@
 ## Start here
 
 - [Superlaunch documentation](https://docs.superlaunch.pro/index.md): Connect your accounts, work with AI agents, and manage campaigns in Superlaunch.
-- [Current product capabilities](https://docs.superlaunch.pro/reference/capabilities.md): Find reporting, AutoRules, Launcher, Meta actions, memory, team access, and their MCP discovery tools.
+- [Current product capabilities](https://docs.superlaunch.pro/reference/capabilities.md): Find reporting, Rules, Launcher, Meta actions, memory, team access, and their MCP discovery tools.
 - [Set up Superlaunch](https://docs.superlaunch.pro/quickstart.md): Connect your first Meta ad account and check a report.
 - [How Superlaunch works](https://docs.superlaunch.pro/concepts/how-it-works.md): Analyze ad performance, reuse creative work, and automate campaign tasks with your team or an AI agent.
 - [IDs, versions, and retries](https://docs.superlaunch.pro/concepts/ids-and-versions.md): Use the right identifiers and avoid duplicate operations.
@@ -20,7 +20,7 @@
 - [Analyze performance](https://docs.superlaunch.pro/guides/insights.md): Choose comparable dates, metrics, attribution, and reporting levels.
 - [Import custom metrics](https://docs.superlaunch.pro/guides/custom-metrics.md): Add daily values from a CSV file, then use them in Insights and Rules.
 - [Create and run rules](https://docs.superlaunch.pro/guides/rules.md): Define targets, conditions, actions, schedules, and dry-run checks.
-- [Set Guardrails](https://docs.superlaunch.pro/guides/guardrails.md): Set budget limits, limit open campaigns, and protect campaign or ad-set changes across MCP, AutoRules, and the Launcher.
+- [Set Guardrails](https://docs.superlaunch.pro/guides/guardrails.md): Set budget limits, limit open campaigns, and protect campaign or ad-set changes across MCP, Rules, and the Launcher.
 - [Review activity and results](https://docs.superlaunch.pro/guides/activity.md): Trace tool calls, provider actions, and rule runs to their outcomes.
 - [Brand profiles and kits](https://docs.superlaunch.pro/guides/brands.md): Give your team and agent the brand guidance they need.
 - [Save and manage memory](https://docs.superlaunch.pro/guides/memory.md): Save facts for later conversations and choose who can use them.
@@ -38,20 +38,20 @@
 - [Launcher overview](https://docs.superlaunch.pro/launcher/overview.md): Turn Creatives or media files into new Meta campaigns, now, at a set time, or again with a Lane.
 - [Upload and import media](https://docs.superlaunch.pro/launcher/media.md): Add images and videos to the shared library or import selected Drive files.
 - [Prepare creatives](https://docs.superlaunch.pro/launcher/creatives.md): Organize variations, language-specific copy and media sizes.
-- [Create launch templates](https://docs.superlaunch.pro/launcher/templates.md): Save identity, campaign, budget, ad set and naming values as a preset for launches and Lanes.
+- [Create launch templates](https://docs.superlaunch.pro/launcher/templates.md): Save goal, budget, audience, structure, identity and advanced values as a preset for launches and Lanes.
 - [Set a Destination](https://docs.superlaunch.pro/launcher/destinations.md): Save where an ad sends people and its tracking IDs, as a preset for launches and Lanes.
 - [Set copy and languages](https://docs.superlaunch.pro/launcher/copy.md): See where each copy field of an ad comes from, and send languages as separate ads or one ad.
 - [Reuse copy from the library](https://docs.superlaunch.pro/launcher/copy-library.md): Save approved copy once and use it in Creatives, Launches and Lanes.
 - [Configure naming](https://docs.superlaunch.pro/launcher/naming.md): Parse filenames and preview names for planned Meta objects.
 - [Organize workspace tags](https://docs.superlaunch.pro/launcher/tags.md): Use shared tag values for selection, structure and the Copy library.
-- [Start a launch](https://docs.superlaunch.pro/launcher/launch.md): Choose Creatives, settings and a time, then follow the launch to its result in Meta.
+- [Start a launch](https://docs.superlaunch.pro/launcher/launch.md): Choose Creatives, copy, a Destination, a template and a time, then follow the launch to its result in Meta.
 - [Run a Lane](https://docs.superlaunch.pro/launcher/schedules.md): Launch new content from the library on a schedule or when you run the Lane.
 - [Failed launches](https://docs.superlaunch.pro/launcher/recovery.md): See why a launch failed, what the clean-up deleted, and how to start a new launch with the same settings.
 
 ## MCP
 
 - [Superlaunch MCP](https://docs.superlaunch.pro/mcp/overview.md): Connect an AI client to your workspace's advertising data and operations.
-- [Connect an AI agent](https://docs.superlaunch.pro/mcp/connect.md): Connect Superlaunch to Claude, ChatGPT, Claude Code, Codex, Grok Bot, or another MCP client.
+- [Connect an AI agent](https://docs.superlaunch.pro/mcp/connect.md): Connect Superlaunch to Claude, ChatGPT, Claude Code, Codex, Grok Bot, or any MCP client.
 - [Authentication and access](https://docs.superlaunch.pro/mcp/authentication.md): Understand OAuth scopes, workspace selection, and revocation.
 - [Your first MCP workflow](https://docs.superlaunch.pro/mcp/first-workflow.md): Verify access and ask your agent for a read-only performance check.
 - [MCP workflows](https://docs.superlaunch.pro/mcp/workflows.md): Use discovery, validation, writes, and result checks in the right order.
@@ -79,7 +79,7 @@
 - [Billing and usage](https://docs.superlaunch.pro/support/billing.md): Review the workspace subscription, usage, payments, and access state.
 - [Troubleshooting](https://docs.superlaunch.pro/support/troubleshooting.md): Resolve common workspace, reporting, rule, and launch problems.
 - [Glossary](https://docs.superlaunch.pro/reference/glossary.md): Definitions for the terms used in Superlaunch and its MCP tools.
-- [Documentation for AI assistants](https://docs.superlaunch.pro/reference/ai-access.md): Read the public documentation index, full text, and page Markdown.
+- [Documentation for AI agents](https://docs.superlaunch.pro/reference/ai-access.md): Read the public documentation index, full text, and page Markdown.
 
 ## Text and workspace access
 

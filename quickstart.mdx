@@ -3,7 +3,11 @@ title: "Set up Superlaunch"
 description: "Connect your first Meta ad account and check a report."
 ---
 
-Connect a Meta ad account and check your first report. You need a Meta identity with access to that account. A workspace owner must connect it to Superlaunch.
+Connect a Meta ad account and check your first report. You need a Facebook login with access to that ad account. A workspace owner makes the connection.
+
+<Tip>
+  Superlaunch is an AI agent first platform. After step 2, [connect your AI agent](/mcp/connect) and ask it to do the task. The web app shows the same data and the result of each action.
+</Tip>
 
 ## 1. Sign in and choose a workspace
 
@@ -13,23 +17,30 @@ If you belong to more than one workspace, choose the workspace you want to use f
 
 ## 2. Connect an ad account
 
-Open **Connections → Ad platforms**. A workspace owner can select **Connect Meta**, complete the provider authorization, and choose the accounts to connect.
+1. Open **Connections → Ad platforms**.
+2. On the Meta card, select **Connect** and sign in to Facebook.
+3. Choose the businesses and ad accounts to share.
+4. In Superlaunch, tick the ad accounts to use and select **Save**.
 
-Allow time for the first data import. An account can be connected before its assets and reporting data finish loading. See [Connect ad platforms](/workspace/connections) if an account is missing.
+The first data import takes some time. An account can show as connected before its campaigns and reports load. If an account is missing, see [Connect ad platforms](/workspace/connections).
 
 ## 3. Check a report
 
-Open **Insights**, choose an ad account, and set a reporting period. Start with spend, impressions, and clicks. Confirm the account currency and date range before interpreting results.
+Open **Insights**, choose an ad account, and set a reporting period. Start with spend, impressions, and clicks. Check the account currency and the dates before you read the results.
 
-An empty report can mean that the first import is still running, that the account had no delivery in that period, or that you lack reporting access.
+An empty report has one of these causes:
 
-## 4. Connect an AI assistant (optional)
+- The first import still runs.
+- The account had no delivery in that period.
+- You do not have access to its reports.
 
-Follow [Connect an MCP client](/mcp/connect) for ChatGPT, Claude, or Codex. Approve read access for the workspace, then ask:
+## 4. Connect an AI agent (optional)
+
+Open **Connections → AI agents** and select your agent: Claude, ChatGPT, Claude Code, Codex, Grok Bot, or any MCP client. Claude and ChatGPT list Superlaunch in their directories. See [Connect an AI agent](/mcp/connect) for the steps. Then ask:
 
 > List the ad accounts I can access in Superlaunch. Show their names, currencies, and time zones.
 
-Your agent should call `ad_accounts_list` and return only accounts you can read.
+The agent calls `ad_accounts_list` and returns only the accounts that you can read.
 
 ## Next steps
 

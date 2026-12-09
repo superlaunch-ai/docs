@@ -3,65 +3,96 @@ title: "Prepare creatives"
 description: "Organize variations, language-specific copy and media sizes."
 ---
 
-A Creative is one ad idea. It has a format, a default language, one call to action and copy for each language. It holds one or more variations. A variation is one cut or treatment of the idea.
+A Creative is one ad idea. It has a format, a default language, one call to action, and copy for each language. It holds one or more variations. A variation is one cut or treatment of the idea.
 
-The format is **Single** (one image or video per ad), **Carousel** or **Flexible**. The copy of the default language is required. It is also the fallback: a field that another language leaves empty uses the default language's text. Other languages hold only the fields that differ.
+The format is **Single** (one image or video per ad), **Carousel**, or **Flexible**.
+
+The copy of the default language is required. It is also the fallback: when another language leaves a field empty, the ad uses the default language's text. Other languages hold only the fields that differ.
 
 Each variation has these parts:
 
 - A label, such as `v01` or `hook1`. Each label is unique in the Creative, ignoring case. Uploads find a variation by its label.
-- A media type, either image or video. All files of a variation have its media type, and a file of the other type is refused. One Creative can hold image variations and video variations. You can change the media type only while the variation has no files.
+- A media type: image or video. All files of a variation have its media type. A file of the other type is refused. One Creative can hold image variations and video variations. You can change the media type only while the variation has no files.
 - An optional note for your team, up to 1,000 characters. Superlaunch never sends it to Meta.
 - Its own tags, such as a hook. These tags belong to this variation only.
-- Its files. Each file has a language, or **Every language**. A file for every language serves each language that has no file of its own for that aspect ratio. Width, height and video length come from the file itself.
+- Its files. Each file has a language, or is an **Every language file**. An **Every language file** serves each language that has no file of its own for that aspect ratio. Width, height, and video length come from the file itself.
 - Optional copy that differs from the Creative's copy, for one or more languages.
-- For a carousel, 2 to 10 cards. Each card has files, and can have its own headline, description, call to action and link.
+- For a carousel, 2 to 10 cards. Each card has files, and can have its own headline, description, call to action, and link.
 
-A variation uses the Creative's copy unless you give it its own. Fields you leave empty in the variation use the Creative's copy. Copy written in a Launch or Lane wins over both. See [copy order](/launcher/copy) for the full order, and the [Copy library](/launcher/copy-library) to reuse approved text.
+## Copy order
+
+A variation uses the Creative's copy unless you give it its own. Fields that you leave empty in the variation use the Creative's copy. Copy written in a Launch or a Lane wins over both. See [copy order](/launcher/copy) for the full order. Use the [Copy library](/launcher/copy-library) to reuse approved text.
 
 For example, give one Creative English and French copy. Add variation `v01` with a vertical image for every language. Add variation `v02` with an English video and a French video. Give `v02` its own English headline. All other English and French fields of `v02` come from the Creative.
 
-A variation has the tags of the Creative plus its own tags. If both have a tag from the same tag group, the variation's tag replaces the Creative's tag. Lane filters and a template structure that splits by tag use these combined tags. A Creative matches a tag filter when its own tags or the tags of any of its variations match. A Lane then launches only the variations whose combined tags match.
+## Tags
 
-Open **Creatives**, select the Creative, and review each variation and language. Check the media type of each variation and the actual media dimensions. Resolve a missing file or a duplicate assignment before you launch.
+A variation has the tags of the Creative plus its own tags. If both have a tag from the same tag group, the variation's tag replaces the Creative's tag. Lane filters and a template structure that splits by tag use these combined tags.
 
-You can use the same file with different copy in another Creative. Archive a Creative to remove it from future active selections. To bring an archived Creative back, open it and choose **Restore** from the **⋯** menu. If another Creative has taken its Custom ID since, the restored Creative keeps its number but loses that ID.
+A Creative matches a tag filter when its own tags or the tags of any of its variations match. A Lane then launches only the variations whose combined tags match.
+
+## Review before you launch
+
+1. Open **Creatives** and select the Creative.
+2. Review each variation and each language.
+3. Check the media type of each variation and the actual media sizes.
+4. Fix a missing file or a duplicate assignment.
+
+You can use the same file with different copy in another Creative.
+
+Archive a Creative to remove it from future active selections. To bring an archived Creative back, open it and select **Restore**. **Restore** is in the notice at the top of the Creative and in the **More actions** menu. If another Creative has taken its Custom ID since, the restored Creative keeps its number but loses that ID.
 
 ## History and ads
 
-A Creative has no versions. Each save changes the Creative itself and adds one entry to its **History**: who saved it (a person, an agent, an upload or an import), when, and what changed. For text, the entry shows the old and the new value, for example **Changed headline · v02 · German**.
+A Creative has no versions. Each save changes the Creative itself and adds one entry to its **History**. The entry shows who saved it (a person, an agent, an upload, or an import), when, and what changed. For text, the entry shows the old and the new value, for example **Changed headline · v02 · German**.
 
-A Launch uses the Creative as it is when the Launch starts. If someone saves the Creative after your review, the Launch uses the saved state. Any Creative can launch again in a new Launch. Ads that already run keep the content Meta has. **Used in ads** lists the Meta ad creatives made from each variation, and whether each came from a Launch, from an ad duplicated in Meta, or from an ad edited in Ads Manager. It shows the newest 500 for each ad account; `truncated` is true when older ones were left out. Results show ads that Superlaunch did not make as **Not from Superlaunch**.
+A Launch uses the Creative as it is when the Launch starts. If someone saves the Creative after your review, the Launch uses the saved state. Any Creative can launch again in a new Launch. Ads that already run keep the content that Meta has.
+
+**Used in ads** lists the Meta ad creatives made from each variation. For each one, it shows whether it came from a Launch, from an ad duplicated in Meta, or from an ad edited in Ads Manager. It shows the newest 500 for each ad account. When older ones are left out, the list says how many it shows of the total, and `truncated` is true in the API and MCP result. Ads made in Meta without Superlaunch are not listed. Results show them as **Not from Superlaunch**.
 
 ## Find a Creative by number or Custom ID
 
-Every Creative has a number such as `#1042`. The number counts up in your workspace, never changes and is not reused after you archive a Creative. You can also give a Creative a Custom ID such as `CR101`, either from the filename or by typing it in the editor. A Custom ID is unique among your active Creatives, ignoring case. Archiving a Creative frees its Custom ID.
+Every Creative has a number such as `#1042`. The number counts up in your workspace. It never changes and is not reused after you archive a Creative.
 
-Search **Creatives** by number, with or without the `#`, or by the start of a Custom ID. Search also matches names, concepts and tags. Through MCP or the API, filter the list by `format` (`single`, `carousel` or `flexible`) and by `media_type` (`image` or `video`): a Creative matches `media_type` when one of its variations has that type. Uploaded files with a known Custom ID [join that Creative](/launcher/media) instead of making a duplicate.
+You can also give a Creative a Custom ID such as `CR101`. It can come from the filename, or you can type it in the editor. A Custom ID is unique among your active Creatives, ignoring case. Archiving a Creative frees its Custom ID.
+
+Search **Creatives** by number, with or without the `#`, or by the start of a Custom ID. Search also matches names, concepts, and tags. Uploaded files with a known Custom ID [join that Creative](/launcher/media) and do not make a duplicate.
+
+Through MCP or the API, you can filter the list by `format` (`single`, `carousel`, or `flexible`) and by `media_type` (`image` or `video`). A Creative matches `media_type` when one of its variations has that type.
 
 ## Read and write Creatives through MCP
 
-`launcher_creatives_get` returns the whole Creative and its `lock_version`. `launcher_creatives_create` takes a whole Creative. `launcher_creatives_update` saves a whole Creative: send the write fields (`name`, `custom_id`, `tags`, `format`, `default_locale`, `cta`, `copy` and `variations`, keeping each variation's `id`) as you read them, with your changes, and pass the `lock_version` you read as `expected_version`. The update ignores the read-only fields `id`, `number`, `lock_version`, `created_at`, `updated_at` and `archived_at`, so you can also send back the whole Creative you read. If someone saved the Creative after your read, the update is refused. Read it again and repeat your change. A save that changes nothing keeps the `lock_version`.
+- `launcher_creatives_get` returns the whole Creative and its `lock_version`.
+- `launcher_creatives_create` takes a whole Creative.
+- `launcher_creatives_update` saves a whole Creative.
 
-Create, update, archive and restore return the saved Creative in the same shape as `launcher_creatives_get`. A large Creative comes in parts: page through it with `launcher_creatives_get`, passing `next_detail_cursor` as `detail_cursor`.
+To update a Creative:
+
+1. Read it with `launcher_creatives_get`.
+2. Send the write fields as you read them, with your changes: `name`, `custom_id`, `tags`, `format`, `default_locale`, `cta`, `copy`, and `variations`. Keep the `id` of each variation.
+3. Pass the `lock_version` that you read as `expected_version`.
+
+The update ignores the read-only fields `id`, `number`, `lock_version`, `created_at`, `updated_at`, and `archived_at`. So you can also send back the whole Creative that you read. If someone saved the Creative after your read, the update is refused. Read it again and repeat your change. A save that changes nothing keeps the `lock_version`.
+
+Create, update, archive, and restore return the saved Creative in the same shape as `launcher_creatives_get`. A large Creative comes in parts: page through it with `launcher_creatives_get`, and pass `next_detail_cursor` as `detail_cursor`.
 
 A Creative has these fields:
 
 | Field | Meaning |
 | --- | --- |
-| `name`, `custom_id`, `tags` | The name, the optional Custom ID and the Creative's tags. In a write, a tag is `{"id": ...}`. |
-| `format` | `single`, `carousel` or `flexible`. |
+| `name`, `custom_id`, `tags` | The name, the optional Custom ID, and the Creative's tags. In a write, a tag is `{"id": ...}`. |
+| `format` | `single`, `carousel`, or `flexible`. |
 | `default_locale` | One language code, such as `en`. Its entry in `copy` is required. |
 | `cta` | One call to action for the whole Creative, such as `SHOP_NOW`. `NO_BUTTON` means no button. `DESTINATION_DEFAULT` uses the button of the Destination the ad launches to: `INSTALL_MOBILE_APP` for an app store, `USE_MOBILE_APP` for a deep link, otherwise `LEARN_MORE`. Creatives made from uploads and Google Drive imports start with it. |
-| `copy` | Copy for each language: `headline`, `primary_text` and `description`. |
-| `variations[].id` | A stable ID. Keep it when you edit. A variation without an `id` is new; a variation you leave out is removed. |
+| `copy` | Copy for each language: `headline`, `primary_text`, and `description`. |
+| `variations[].id` | A stable ID. Keep it when you edit. A variation without an `id` is new. A variation that you leave out is removed. |
 | `variations[].label` | The label people see. Unique in the Creative, ignoring case. |
 | `variations[].media_type` | `image` or `video`. When you leave it out, a new variation takes the type of its first file. |
 | `variations[].note` | A note for your team. |
-| `variations[].files` | Each file has `media_file_id`, `locale` and, for a carousel, `card`. A `locale` of `null` serves every language. Reads add `media_type`, `width`, `height`, `duration_ms` and `aspect_ratio`. |
+| `variations[].files` | Each file has `media_file_id`, `locale`, and, for a carousel, `card`. A `locale` of `null` serves every language. Reads add `media_type`, `width`, `height`, `duration_ms`, and `aspect_ratio`. |
 | `variations[].tags` | Tags of this variation. |
 | `variations[].copy_overrides` | Copy for one or more languages that differs from `copy`. |
-| `variations[].cards` | Carousel cards: `number`, `copy` per language (`headline`, `description`, `cta`) and `link`. A card's `cta` takes the same values as the Creative's. |
+| `variations[].cards` | Carousel cards: `number`, `copy` per language (`headline`, `description`, `cta`), and `link`. A card's `cta` takes the same values as the Creative's. |
 
 This example creates a Creative with an image variation that has a tag and a video variation with its own English headline:
 
@@ -98,7 +129,7 @@ The server refuses a write in these cases:
 
 - A file does not have the media type of its variation.
 - Two variations have the same label, ignoring case.
-- A variation has two files for the same language, aspect ratio and card.
+- A variation has two files for the same language, aspect ratio, and card.
 - A tag is not a tag value in your workspace.
 - The default language has no entry in `copy`.
 - The Creative has more than 200 files.

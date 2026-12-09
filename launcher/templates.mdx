@@ -1,27 +1,89 @@
 ---
 title: "Create launch templates"
-description: "Save identity, campaign, budget, ad set and naming values as a preset for launches and Lanes."
+description: "Save goal, budget, audience, structure, identity and advanced values as a preset for launches and Lanes."
 ---
 
 A template is a preset of launch values. When a launch or Lane uses a template, Superlaunch copies the values into it. You can change any value for that launch or Lane only. A later edit of the template does not change a launch or Lane that already exists.
 
 A template has no versions. Each save changes the template and adds one entry to its **History**.
 
-## Works with
+## Create a template
 
-In **Works with**, choose the Destination kinds that the template launches to: website, web funnel, web2app, app store or deep link. A launch or Lane refuses a Destination of another kind.
+1. Select **New template**.
+2. In the **Your template** panel, select the **Ad account**. The panel also shows a summary: **Name**, **Works with**, **Facebook Page**, **Creates ads as**, **Languages** and **Pixels**.
+3. Fill in the six steps in this order: **Goal**, **Budget**, **Audience**, **Structure**, **Identity** and **Advanced**. Select **Continue to** and the next step name to go on.
+4. On the **Advanced** step, select **Create template**.
 
-The [Destination](/launcher/destinations) gives the click URL or the app, the pixel or app event, and the ad set destination type. The template has no fields for them.
+If a step has a problem, the step is marked, and the app opens the first step with a problem.
+
+## Goal
+
+Enter the **Template name** and choose the **Objective**.
+
+In **Works with**, choose the Destination kinds that the template launches to: **Website**, **Website funnel**, **Website to app or OneLink**, **App install** or **App deep link**. Kinds that the objective cannot use are off. A launch or Lane refuses a Destination of another kind.
+
+Choose the **Optimization goal** and the **Billing event**. When the goal counts an event, choose the **Conversion**:
+
+- **Destination's event**: each Destination counts its own event.
+- **Standard event**: one Meta event for every Destination.
+- **Custom conversion**: a conversion of the ad account, for website Destinations.
+- **Custom app event**: an app event name, for app Destinations.
+
+The template's choice replaces the event of each Destination at launch. The [Destination](/launcher/destinations) gives the click URL or the app and the pixel.
+
+### Choose how campaigns start
+
+Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Paused**. A launch or Lane can change this value in its own copy of the template values. Agents ask you for this value before they save a template.
+
+## Budget
+
+1. Set **Budget level** to **Campaign** or **Ad set**. With **Campaign**, Meta shares one budget across the ad sets. With **Ad set**, each ad set gets its own budget.
+2. Set **Budget period** to **Daily** or **Lifetime**. A lifetime budget needs an end date.
+3. Enter the **Budget amount** and choose the **Currency**.
+4. In **Bidding**, choose the **Bid strategy**.
+
+The launch time starts the work in Superlaunch. The delivery dates on the **Advanced** step control when the created ads can run in Meta.
+
+## Structure
+
+Choose how campaigns and ad sets split:
+
+- **Test each variation**: one campaign, an ad set per variation.
+- **Test each creative**: one campaign, an ad set per creative with its variations. New templates start with this choice.
+- **One campaign per creative**: each creative runs in its own campaign.
+- **One campaign per language**: a campaign for each language the ads use.
+- **Custom**: choose how campaigns and ad sets split, also by a tag.
+
+To split by a tag group, for example the **Concept** group, choose **Custom**. Then choose **One per tag** for **Campaigns** or for **Ad sets in each campaign**, and choose the tag group. If you have no tags yet, add one on the [Tags](/launcher/tags) page first. A Creative with several values of the group goes by the first value in A to Z order.
+
+In **Limits and advanced structure**, set the **Minimum ads per ad set** and the **Maximum ads per ad set**. With ten eligible ads and a maximum of three per set, the plan needs four sets if the last set can have fewer ads. The launch review shows the actual plan after the left-out items and the batch limits.
+
+**Preview** shows the structure with your latest creatives.
+
+### Formats and media types
+
+In **Creative formats**, choose **Single**, **Carousel** or **Flexible**. In **Media types**, choose **Image** or **Video**. New templates start with **Single**, **Image** and **Video**. A launch or Lane can change them in its own copy of the template values. The review leaves out a Creative or variation that the values do not allow and says why. A ThruPlay goal needs a single video, and flexible Creatives need an objective that supports them.
+
+Through MCP, set `creative_policy.allowed_formats` and `creative_policy.allowed_media_types`.
+
+### Language delivery
+
+In **Language delivery**, choose how ads send languages:
+
+- **Separate ads**: one ad for each language.
+- **One ad with all languages (Meta's dynamic language option)**: one ad holds every language. Meta shows each person their language.
+
+A launch or Lane can change this in its own copy of the template values. See [copy and languages](/launcher/copy). Through MCP, set `creative_policy.language_mode` to `separate` or `dlo`.
 
 ## Identity
 
-In **Identity**, choose the Facebook Page and, if you want, the Instagram account. The ads run as this Page and account. Every launch and Lane copies the identity with the other template values.
+Choose the **Facebook Page** and, if you want, the **Instagram account (optional)**. The ads run as this Page and account. Every launch and Lane copies the identity with the other template values.
 
 ### Use the Facebook Page as the Instagram account
 
-If the Page has no Instagram account, choose **Use the Facebook Page as the Instagram account**. The ads then run on Instagram with the Page's name and picture. Meta calls this a Page-backed Instagram account. Nobody can log in to it, and a Page has only one.
+If the Page has no Instagram account, choose **Use the Facebook Page as the Instagram account** in **Instagram account (optional)**. The ads then run on Instagram with the Page's name and picture. Meta calls this a Page-backed Instagram account. Nobody can log in to it, and a Page has only one.
 
-Ads with several languages (DLO) and ads with placement files run on Instagram only with an Instagram account or with this option. Without one of them, the review leaves these ads out of Instagram placements.
+Ads with several languages and ads with placement files run on Instagram only with an Instagram account or with this option. Without one of them, the review leaves these ads out. To launch them without an Instagram account, use Facebook placements only.
 
 The launch preview reads the Page in Meta:
 
@@ -33,38 +95,31 @@ A Lane preview shows the same warning or problem.
 
 Through MCP, set `config.identity.page_backed_instagram` to `true` and leave `instagram_actor_id` empty. A template with both is refused. `launcher_capabilities` lists the options in `identity`.
 
-You cannot restore an archived template that has no Page. Choose a Page first.
+## Advanced
 
-## Group ads and set a budget
+The **Advanced** step has these parts:
 
-Choose the number of ads per ad set. With ten eligible ads and a maximum of three per set, the plan needs four sets if the last set can have fewer ads. Check the actual plan after the left-out items and the batch limits.
+- **Placements**.
+- **Delivery**: the **Delivery window**, the **Delivery time zone**, and the **Delivery start** and **Delivery end**. With **Relative to each launch**, set **Start after creation (minutes)** and **Delivery duration (hours)**.
+- **More Meta settings**, such as **Ad sets share budget** for an ad set budget.
+- **Pixels**.
 
-Set the budget **Level** to campaign or ad set. For a campaign budget, check the amount once per campaign. For an ad set budget, check each planned ad set. Keep the currency and period with the amount. A lifetime budget needs an end time. The launch time starts the work in Superlaunch. The delivery dates control when the created ads can run in Meta.
-
-To split campaigns or ad sets by a tag group, choose the tag group, for example the **Concept** group.
-
-## Choose how campaigns start
-
-Set **Create campaigns as** to **Active** or **Paused**. Active ads can spend after Meta approves them. Paused ads do not spend until you turn them on. New templates start with **Paused**. A launch or Lane can change this value in its own copy of the template values. Agents ask you for this value before they save a template.
-
-## Formats and media types
-
-A template lists the Creative formats that it launches (single, carousel or flexible) and the media types (image, video). Templates made in the app allow single Creatives with images and videos. Through MCP, set `creative_policy.allowed_formats` and `creative_policy.allowed_media_types`. The review leaves out a Creative or variation that the template does not allow and says why. A launch or Lane can narrow the choice but cannot add a format that the template refuses. A ThruPlay goal needs a single video, and flexible Creatives need an objective that supports them.
-
-## Languages and tracking
-
-Set how ads send languages: **Separate** makes one ad per language, **DLO** makes one ad with all languages. A launch or Lane can change this in its own copy of the template values. See [copy and languages](/launcher/copy).
-
-The pixel comes from the Destination. In **Tracking**, add up to 25 **Extra pixels**, digits only and each one time. Every ad of the template also reports to these pixels.
+The pixel that Meta optimizes for comes from each Destination. In **Extra reporting pixels (optional)**, add up to 25 pixel IDs, digits only and each one time. Every ad of the template also sends conversions to these pixels, for reports only.
 
 ## Save, history and use
 
-When you save, Superlaunch checks that nobody else saved the template after you opened it. If somebody did, it shows: "Someone saved this template. Reload to see their changes." Reload, then do your change again.
+To change a template, open it and select **Edit template**. Change any step, then select **Save changes**.
 
-**History** shows each save, newest first: who saved it (a person or an agent), when, and what changed. For text, it shows the old value and the new value.
+When you save, Superlaunch checks that nobody else saved the template after you opened it. If somebody did, it shows: "Someone saved this template. Reload to see their changes." Select **Reload**. Their changes load, and your changes stay on top. Then save again.
 
-**Used in** shows how many launches and Lanes copied this template. Archive a template that you do not use. Launches and Lanes keep their copies of its values. Before you archive it, Superlaunch lists the Lanes that were made from it.
+To use a template, select **Use template** on the template page. This starts a launch from it. In a launch or Lane, the **Template** step offers **Use a template** or **Custom settings**. With **Use a template**, choose the template, and its values fill the form.
 
-Through MCP, read the template with `launcher_templates_get`. Send its `lock_version` as `expected_version` to `launcher_templates_update` with the whole template. Read the changes with `launcher_templates_history`.
+**History** shows each save, newest first: who saved it (a person or an agent), when, and what changed. For text, it shows the old value and the new value. Use the **Section** and **Who** filters to find a save.
+
+**Used in** shows how many launches and Lanes copied this template, and names up to five of the Lanes.
+
+Archive a template that you do not use. The archive dialog says how many launches and Lanes keep their copy of its values. Lanes still launch with their copy. You can restore the template from the archived list. You cannot restore an archived template that has no Facebook Page: duplicate it and choose a Page in the copy.
+
+Through MCP, read the template with `launcher_templates_get`. Send its `lock_version` as `expected_version` to `launcher_templates_update` with the whole template. Read the changes with `launcher_templates_history`. `launcher_templates_archive` with `dry_run` lists the Lanes that were made from the template.
 
 Use the [Destination guide](/launcher/destinations) for links, app IDs and tracking. Use [Naming](/launcher/naming) for the names of planned campaign objects.

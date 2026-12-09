@@ -3,22 +3,22 @@ title: "Authentication and access"
 description: "Understand OAuth scopes, workspace selection, and revocation."
 ---
 
-Superlaunch's product MCP endpoint requires OAuth authorization. Each connection belongs to the member and workspace selected during consent.
+An AI agent needs your approval before it can use Superlaunch. Each connection belongs to one member and one workspace: the ones that you choose when you approve access.
 
 ## Authorize access
 
-Start the connection in your MCP client. Sign in to Superlaunch in the browser, choose the workspace, and review the requested scopes.
+Start the connection in your agent. See [Connect an AI agent](/mcp/connect). Sign in to Superlaunch in the browser, choose the workspace, and check the requested scopes.
 
 - `mcp:read` permits read tools.
 - `mcp:write` permits write tools and requires read scope.
 
-Selecting write scope does not grant new provider or account permissions. Superlaunch checks the connection, workspace membership, function, and referenced objects when you call a tool.
+The write scope does not give the agent more than you have. On each tool call, Superlaunch checks the connection, your workspace membership, your permissions, and the objects that the call names.
 
 ## Workspace selection
 
-Authorize the workspace you intend the agent to use. Switching workspaces in the web application does not redefine the workspace attached to an existing MCP authorization.
+Choose the workspace that the agent must use. If you change the workspace in the web app, the agent's connection stays on the workspace that you approved.
 
-If you need a different workspace, reconnect and choose it during consent. Confirm the returned account list before an operation.
+To use another workspace, connect again and choose it. Before the agent changes something, ask it to list your ad accounts and check the list.
 
 ## Discovery for client developers
 
@@ -30,10 +30,10 @@ https://mcp.superlaunch.pro/.well-known/oauth-protected-resource/mcp
 
 It identifies the resource `https://mcp.superlaunch.pro/mcp`, the authorization server `https://auth.superlaunch.pro/`, and the supported scopes. Use your MCP client's OAuth implementation for registration, authorization, token refresh, and bearer headers.
 
-An unauthenticated request returning HTTP 401 is expected. Adding the URL alone does not authorize access.
+A request without sign-in returns HTTP 401. This is correct. The URL alone gives no access.
 
 ## Revoke access
 
-Open **Connections → AI agents** and select **Disconnect**. Superlaunch rechecks revoked connections on calls. Removing an agent from a conversation and revoking its Superlaunch connection are separate actions.
+Open **Connections → AI agents** and select **Disconnect** next to the agent. The agent loses access immediately. If you remove Superlaunch only in the agent, the access stays until you disconnect it in Superlaunch.
 
-See [MCP troubleshooting](/mcp/troubleshooting) if authorization loops or a tool becomes unavailable.
+See [MCP troubleshooting](/mcp/troubleshooting) if the sign-in repeats or a tool is not available.

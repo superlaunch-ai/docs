@@ -3,7 +3,7 @@ title: "MCP workflows"
 description: "Use discovery, validation, writes, and result checks in the right order."
 ---
 
-Start a workflow by discovering accessible objects and capabilities. Resolve required IDs, review the proposed change, submit it, then inspect the result.
+Each workflow has the same order: find what you can access, get the IDs, check the planned change, submit it, then read the result.
 
 ## Rank campaign performance
 
@@ -20,9 +20,9 @@ Call `custom_metrics_list` to find an account metric. Prepare a small set of val
 
 ## Create a draft rule
 
-Call `rules_schema`, resolve accounts, and build the full rule definition. Supply a target filter, tasks with actions and optional conditions, and a schedule with time zone. Save as a draft with `dry_run: true`.
+Call `rules_schema`, resolve accounts, and build the full rule definition. Supply a target filter, tasks with actions and optional conditions, and a schedule with time zone. Save it as a draft with `dry_run: true`.
 
-Read the rule back and run its current version in dry-run mode. Review decisions before activation. See [Rules](/guides/rules).
+Read the rule back and run it as a dry run. Check the decisions before you activate the rule. See [Rules](/guides/rules).
 
 ## Prepare a Launcher batch
 
@@ -56,7 +56,7 @@ Ad content edits require `creative_policy: "replace"`. New creative content can 
 
 Call `guardrails_capabilities` for current permission grants and settings schemas. Read existing policies with `guardrails_list` before creating another policy. Preview a draft with `guardrails_targets_preview`, then use a stable command request UUID for a policy write. Read the current policy version before `guardrails_update` or `guardrails_delete`.
 
-Direct action and AutoRules execution checks enabled policies again. A denial returns a structured receipt; read it with `actions_get` before a new write. See [Set Guardrails](/guides/guardrails), [Guardrails tools](/mcp/reference/guardrails), and [Activity](/guides/activity).
+Each direct action and each rule action is checked against the enabled policies again when it runs. A denial returns a structured receipt; read it with `actions_get` before a new write. See [Set Guardrails](/guides/guardrails), [Guardrails tools](/mcp/reference/guardrails), and [Activity](/guides/activity).
 
 ## Save a confirmed fact
 

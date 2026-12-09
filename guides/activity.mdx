@@ -7,61 +7,78 @@ Open **Activity** to review operations in your workspace. Use it after an agent 
 
 ## Find an operation
 
-Filter by member, tool, action, account, rule, or status. A request or run ID helps you find a specific operation. Open the record to inspect its parameters, result, timing, and error code.
+1. Open **Activity**.
+2. Choose the **Reporting period**: **Last 24 hours**, **Last 7 days**, **Last 30 days**, or **Custom range**.
+3. Optional: choose a **Type**: **All activity**, **Agent requests**, **Actions**, **Rule runs**, **Launches**, **Lane runs**, or **Creative imports**.
+4. Optional: choose a **Status**. To find dry runs, choose **Skipped**.
+5. Optional: open **Filters** to choose an **Ad account**, a **Source**, or a **Member**.
+6. Optional: type a name, a tool, or an ID in **Search activity**.
+7. Open a record to see its parameters, result, timing, and error code.
 
-A Launcher write by an agent records safe parameters only: IDs, names, keys, versions, counts, and budget numbers. It never records ad text, URLs, or file data. The record names its target, such as the Template it changed or made. Its result has a short summary, such as `Created Template "Spring"`. A refused call is **Failed** with its error code, for example `tag_in_use` or `custom_id_taken`. It changed nothing.
+To see the activity of one rule, open the rule and select **Activity** in its **Runs** section.
 
 An accepted request can still be pending. Report a provider change as successful only after its result confirms that change.
+
+A Launcher write by an agent records safe parameters only: IDs, names, keys, versions, counts, and budget numbers. It never records ad text, URLs, or file data. The record names its target, such as the Template it changed or made. Its result has a short summary, such as `Created Template "Spring"`. A refused call is **Failed** with its error code, for example `tag_in_use` or `custom_id_taken`. It changed nothing.
 
 ## Read the status
 
 | Status | Meaning |
 | --- | --- |
-| **Running** | The operation has not finished yet |
-| **Succeeded** | Meta made the change. The result shows the object before and after the change |
-| **Failed** | Meta refused the write, or the request was not valid. Nothing changed. The result has the message and the Meta code |
-| **Denied** | A guardrail or a permission blocked the action before any write. The error code is `guardrail_blocked`, `guardrail_evaluation_unavailable` or `permission_denied` |
-| **Dry run** | A dry run of a rule or an agent request. Nothing was sent to Meta. The result shows the planned values before and after the change. The stored status is `skipped` with the error code `dry_run` |
-| **Skipped** | The action did not run, for example because its target was not active |
-| **Needs reconciliation** | Meta did not answer, so the change may or may not be in Meta. The error code is `action_outcome_unknown`. Check the object in Ads Manager before you try again |
-| **Reversed** | A later action reversed this one. That action has its own entry, which shows this entry under **Reverses activity** |
-| **Reversal failed** | The reversal did not finish. The object can still have the change |
+| **Running** | The operation has not finished yet. |
+| **Succeeded** | Meta made the change. The result shows the object before and after the change. |
+| **Failed** | Meta refused the write, or the request was not valid. Nothing changed. The result has the message and the Meta code. |
+| **Denied** | A guardrail or a permission blocked the action before any write. The error code is `guardrail_blocked`, `guardrail_evaluation_unavailable`, or `permission_denied`. |
+| **Dry run** | A dry run of a rule or an agent request. Nothing was sent to Meta. The result shows the planned values before and after the change. The stored status is `skipped` with the error code `dry_run`, so the **Status** filter lists it under **Skipped**. |
+| **Skipped** | The action did not run, for example because its target was not active. |
+| **Needs reconciliation** | Meta did not answer, so Meta may or may not have the change. The error code is `action_outcome_unknown`. Check the object in Ads Manager before you try again. |
+| **Reversed** | A later action reversed this one. That action has its own entry, which shows this entry under **Reverses activity**. |
+| **Reversal failed** | The reversal did not finish. The object can still have the change. |
 
 A provider error has one of these codes:
 
 | Code | Meaning |
 | --- | --- |
-| `meta_creation_failed` | Meta refused the write. Nothing was written |
-| `meta_write_rate_limited` | Meta had no capacity for the write. Nothing was written. A later try can succeed |
-| `meta_rollback_failed` | Meta did not delete an object. Superlaunch paused it instead |
-| `action_outcome_unknown` | Meta did not answer. Check the object in Meta |
+| `meta_creation_failed` | Meta refused the write. Nothing was written. |
+| `meta_write_rate_limited` | Meta had no capacity for the write. Nothing was written. A later try can succeed. |
+| `meta_rollback_failed` | Meta did not delete an object. Superlaunch paused it instead. |
+| `action_outcome_unknown` | Meta did not answer. Check the object in Meta. |
 
-Budgets in the result are whole numbers in the minor unit of the account currency, for example `1000` for USD 10.00.
+Budgets in the result are whole numbers in the minor unit of the account currency. For example, `1000` is USD 10.00.
 
-When a failed or stopped launch deletes what it made, each delete is an entry of its own. The step that made the object shows **Reversed**. A step whose object was deleted together with its campaign or ad set also shows **Reversed**.
-
-## Through MCP
-
-Use `activity_list` to search the unified log. Exact filters work for known fields. `query` searches text across tool, action, member, target, request, and error metadata. It also searches the names of ad accounts, rules, connections, launches, and Lanes (a Lane name finds its runs and its tool calls), and the result summary of a tool call. Upload, archive, and bulk save summaries name each file or Creative with its ID (up to ten), so a file name or a `media_asset_id` finds the upload. A signed upload (`media_uploads_create` and its PUT) has a second entry when the file arrives, with the file name and `media_asset_id`. `launch_id` lists a launch's run, its Meta writes, and the submit call that made it. `creatives_create` records two actions: `upload_media` for the file and `create_creative` for the creative.
-
-Use `activity_get` for one complete record and `activity_summary` to count the complete filtered result set. `next_cursor` is a string. Send it back as `cursor` without changes until `complete` is true. Pages do not repeat an entry. A page holds the entries that fit 64 KB, so it can hold fewer than `limit`.
-
-The `rule_activity_*` tools return rule-specific activity. They do not replace the unified log for all tool and action operations.
+When a failed or stopped launch deletes what it made, each delete has its own entry. The step that made the object shows **Reversed**. A step whose object was deleted together with its campaign or ad set also shows **Reversed**.
 
 ## Investigate a failure
 
-1. Find the request's activity record.
+1. Find the activity record of the request.
 2. Check the account and target IDs.
-3. Read the error code and result.
-4. Check related run or action records.
-5. Resolve authorization or input errors before retrying.
+3. Read the error code and the result.
+4. Check the related run or action records.
+5. Fix authorization or input errors before you retry.
 
-After a timeout, read the result before submitting another provider write. For a Launcher batch, open the launch entry. It shows the status and the Meta objects. See [Failed launches](/launcher/recovery).
+After a timeout, read the result before you send another provider write. For a Launcher batch, open the launch entry. It shows the status and the Meta objects. See [Failed launches](/launcher/recovery).
 
 ## Review a Guardrails decision
 
-A blocked action appears as **Denied**. Its details show the policy and version, reason, observed and required values, and the action target or budget subject. A dry-run receipt also shows that the decision is a preview. See [Set Guardrails](/guides/guardrails).
+A blocked action shows **Denied**. Its details show the policy and version, the reason, the observed and required values, and the action target or budget subject. A dry-run receipt also shows that the decision is a preview. See [Set Guardrails](/guides/guardrails).
 
-Through MCP, inspect `guardrail_blocked` or `guardrail_evaluation_unavailable` in the structured action receipt. `isError: true` signals the denied action. Reading it through `actions_get` is a successful read and leaves the original action's denied status unchanged.
+Through MCP, read `guardrail_blocked` or `guardrail_evaluation_unavailable` in the structured action receipt. `isError: true` marks the denied action. Reading the receipt through `actions_get` is a successful read. It does not change the denied status of the original action.
 
-A confirmed denial with `provider_side_effects: false` means that action made no provider write. Partial or uncertain results need child-result and reconciliation review before another write.
+A confirmed denial with `provider_side_effects: false` means that the action made no provider write. For partial or uncertain results, check the child results and the reconciliation state before another write.
+
+## Through MCP
+
+Use `activity_list` to search the unified log. Exact filters work for known fields.
+
+`query` searches text in the tool, action, member, target, request, and error fields. It also searches:
+
+- The names of ad accounts, rules, connections, launches, and Lanes. A Lane name finds its runs and its tool calls.
+- The result summary of a tool call. Upload, archive, and bulk save summaries name each file or Creative with its ID, up to ten. So a file name or a `media_asset_id` finds the upload.
+
+A signed upload (`media_uploads_create` and its PUT) has a second entry when the file arrives, with the file name and `media_asset_id`. `launch_id` lists the run of a launch, its Meta writes, and the submit call that made it. `creatives_create` records two actions: `upload_media` for the file and `create_creative` for the creative.
+
+Use `activity_get` for one complete record. Use `activity_summary` to count all records that match the filters.
+
+`next_cursor` is a string. Send it back as `cursor` without changes until `complete` is true. Pages do not repeat an entry. A page holds the entries that fit in 64 KB, so it can hold fewer than `limit`.
+
+The `rule_activity_*` tools return activity for rules only. Use the unified log for all tool and action operations.

@@ -3,30 +3,37 @@ title: "Connect ad platforms"
 description: "Authorize Meta, choose accounts, and recover a disconnected connection."
 ---
 
-Superlaunch connects to Meta through **Facebook Login for Business** and uses Meta's approved Marketing API access. A workspace owner sets up the connection; other members use the accounts their permissions allow.
+Superlaunch connects to Meta through Facebook Login for Business. A workspace owner makes the connection. Other members use the ad accounts that their permissions allow.
 
 ## Connect Meta
 
-1. Choose the intended workspace.
+1. Choose the workspace.
 2. Open **Connections → Ad platforms**.
-3. Select **Connect Meta**.
-4. Sign in to Meta with an identity that can access the required ad accounts.
-5. Complete the provider authorization and account selection.
-6. Return to Superlaunch and check the connected accounts.
+3. On the Meta card, select **Connect**.
+4. Sign in to Facebook with a login that can access the ad accounts.
+5. Choose the businesses and ad accounts to share. Superlaunch receives only the access that you approve.
+6. Back in Superlaunch, tick the ad accounts to use and select **Save**. A ticked account shows **Enabled**.
 
-Choose only the accounts you intend to use. Your provider identity still needs the permissions required for reading reports or changing ads.
+Your plan sets how many ad accounts you can enable. Your Facebook login still needs permission in Meta to read reports or to change ads.
 
 ## First import
 
-Superlaunch imports account assets and reporting data in the background. Check **Insights** after connecting. If data is missing, review the date range and allow the first import to finish.
-
+Superlaunch imports campaigns, ad sets, ads, and reports in the background. Open **Insights** after you connect. If data is missing, check the dates and wait for the first import to end.
 
 ## Reconnect
 
-Select **Reconnect Meta** on the existing connection and complete authorization again. Reconnect after a provider authorization expires, an identity loses access, or you change the accounts available to the connection.
+Select **Reconnect** on the Meta card and sign in to Facebook again. Enabled accounts stay enabled. Reconnect in these cases:
 
-If an account remains missing, check that you selected the right workspace and that your Meta identity can access it. Ask the workspace owner to review account selection and member permissions.
+- The card shows **Needs sign-in** or **Needs attention**.
+- An ad account shows **Needs reconnect**.
+- Your Facebook login lost access, or you want to share other ad accounts.
+
+If an account is still missing, check that you are in the right workspace and that your Facebook login can access the account. Then ask the workspace owner to check the account selection and your permissions.
+
+## Disconnect
+
+Select **Disconnect** on the Meta card. The enabled ad accounts stop updating.
 
 ## Agent connections
 
-Provider connections give Superlaunch access to advertising accounts. [AI agent connections](/mcp/connect) let an agent use Superlaunch on your behalf. Set up both if you want an agent to analyze or manage your advertising accounts.
+An ad platform connection gives Superlaunch access to ad accounts. An [AI agent connection](/mcp/connect) lets an agent use Superlaunch for you. An agent that analyzes or manages your ad accounts needs both.

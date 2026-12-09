@@ -3,7 +3,9 @@ title: "Superlaunch MCP"
 description: "Connect an AI client to your workspace's advertising data and operations."
 ---
 
-The Model Context Protocol (MCP) lets an AI client discover and call Superlaunch tools. Use it to inspect accounts, analyze performance, prepare launches, manage rules, and use your saved brand guidance.
+The Model Context Protocol (MCP) lets an AI agent find and call Superlaunch tools. With it, an agent can read accounts, analyze performance, prepare launches, manage rules, and use your saved brand guidance.
+
+To connect Claude, ChatGPT, or another agent, see [Connect an AI agent](/mcp/connect). Claude and ChatGPT list Superlaunch in their directories. The settings below are for other MCP clients.
 
 ## Server connection
 
@@ -16,7 +18,7 @@ The Model Context Protocol (MCP) lets an AI client discover and call Superlaunch
 | Read scope | `mcp:read` |
 | Write scope | `mcp:write` |
 
-Sign in through the browser, choose a workspace, and approve access. Your agent uses the resulting connection on your behalf. You do not paste your Superlaunch password or provider credentials into the conversation.
+You sign in through the browser, choose a workspace, and approve access. The agent then works for you through that connection. Do not paste your Superlaunch password or your Meta credentials into a conversation.
 
 ## Supported work
 
@@ -27,12 +29,12 @@ Sign in through the browser, choose a workspace, and approve access. Your agent 
 - Save approved facts and retrieve relevant memory.
 - Review unified activity and operation results.
 
-The tool catalog can vary with approved scopes and feature availability. Use capability tools before preparing actions.
+The tools that an agent sees depend on the approved scopes. An agent calls the capability tools before it prepares an action.
 
 ## Get started
 
-[Connect your client](/mcp/connect), then use [Your first MCP workflow](/mcp/first-workflow). The [tool index](/mcp/tools) lists the documented methods by task.
+[Connect your agent](/mcp/connect), then use [Your first MCP workflow](/mcp/first-workflow). The [tool index](/mcp/tools) lists the documented methods by task.
 
-## Give an assistant the documentation
+## Give an agent the documentation
 
-Use [/llms.txt](/llms.txt?v=20261014) to find pages or [/llms-full.txt](/llms-full.txt?v=20261014) for the full text. To read your account data, the assistant also needs the product connection above.
+Use [/llms.txt](/llms.txt?v=20261031) to find pages or [/llms-full.txt](/llms-full.txt?v=20261031) for the full text. These files hold the documentation only. To read your account data, the agent needs the connection above.
