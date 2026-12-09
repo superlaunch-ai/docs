@@ -5,130 +5,6 @@ description: "Create Lanes for repeated launches and set account campaign and bu
 
 Check capabilities and current access before a write. Use the exact tool arguments below. Read results before retrying an uncertain provider operation.
 
-<span id="launcher-account-limits-get" />
-
-## launcher_account_limits_get
-
-Read configured account-wide campaign and budget admission ceilings, and exposure: what the account has open and committed now, as of the last account scan (observed_at). exposure has open_campaigns, committed_daily_minor and committed_lifetime_minor (with currency), scanned (false: no scan yet, numbers null) and current (false: the scan is older than a launch start accepts, so the start scans again). A launch fails with account_limit when exposure plus the launch goes over a limit.
-
-**Access:** `mcp:read`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `ad_account_id` | uuid | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "ad_account_id": {
-      "format": "uuid",
-      "type": "string"
-    }
-  },
-  "required": [
-    "ad_account_id"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
-<span id="launcher-account-limits-update" />
-
-## launcher_account_limits_update
-
-Set account ceilings; omit expected version only on initial configuration.
-
-**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `ad_account_id` | uuid | Required |
-| `data` | object | Required |
-| `expected_version` | integer or null | `null` |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-<Accordion title="Full input schema">
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "ad_account_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "data": {
-      "additionalProperties": false,
-      "description": "Explicit currency exposure ceilings separate from subscription usage.",
-      "properties": {
-        "schema_version": {
-          "const": 1,
-          "default": 1,
-          "type": "integer"
-        },
-        "currency": {
-          "pattern": "^[A-Z]{3}$",
-          "type": "string"
-        },
-        "max_open_campaigns": {
-          "maximum": 1000000,
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_daily_budget_minor": {
-          "maximum": 9223372036854775807,
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_lifetime_commitment_minor": {
-          "maximum": 9223372036854775807,
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "currency",
-        "max_open_campaigns",
-        "max_daily_budget_minor",
-        "max_lifetime_commitment_minor"
-      ],
-      "type": "object"
-    },
-    "expected_version": {
-      "anyOf": [
-        {
-          "minimum": 1,
-          "type": "integer"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "type": [
-        "integer",
-        "null"
-      ]
-    }
-  },
-  "required": [
-    "ad_account_id",
-    "data"
-  ],
-  "type": "object"
-}
-```
-
-</Accordion>
-
 <span id="launcher-lanes-change-status" />
 
 ## launcher_lanes_change_status
@@ -2341,7 +2217,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_list
 
-List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch, archived_destination_ids and lock_version. archived_destination_ids lists the Destinations the Lane links that are archived; a Lane with any is paused and stays paused until it links another Destination or the Destination is restored. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status. Read launcher_lanes_get for the values.
+List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch, archived_destination_ids and lock_version. archived_destination_ids lists the Destinations the Lane links that are archived; a Lane with any is paused and stays paused until it links another Destination or the Destination is restored. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out leaves them out too, unless status is archived. Read launcher_lanes_get for the values.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 

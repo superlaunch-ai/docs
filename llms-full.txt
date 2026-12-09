@@ -56,7 +56,7 @@ Create, edit, archive, and run rules. Use performance conditions or a condition-
 
 ## Set shared Guardrails
 
-Set maximum budgets, single or cumulative increase limits, and minimum intervals. Protect campaign or ad-set activation, pause, and budget changes across MCP, Rules, or Automation sources. Check `guardrails_capabilities`, preview a selection, and review action decisions in Activity. See [Set Guardrails](https://docs.superlaunch.pro/guides/guardrails) and the [MCP reference](https://docs.superlaunch.pro/mcp/reference/guardrails).
+Set maximum budgets, single or cumulative increase limits, and minimum intervals. Protect campaign or ad-set activation, pause, and budget changes across MCP, Rules, or Automation sources. Limit the open campaigns of each ad account for new and copied campaigns, also from the Launcher. Check `guardrails_capabilities`, preview a selection, and review action decisions in Activity. See [Set Guardrails](https://docs.superlaunch.pro/guides/guardrails) and the [MCP reference](https://docs.superlaunch.pro/mcp/reference/guardrails).
 
 ## Prepare and run Launcher batches
 
@@ -441,9 +441,9 @@ Open the run details or use `rule_runs_get`. Review [Activity](https://docs.supe
 
 Source: https://docs.superlaunch.pro/guides/guardrails
 
-Set budget limits and protect campaign or ad-set changes across MCP and AutoRules.
+Set budget limits, limit open campaigns, and protect campaign or ad-set changes across MCP, AutoRules, and the Launcher.
 
-Use **Guardrails** to check supported Superlaunch actions before they change Meta objects. A policy can limit a budget, limit an increase, or block a protected operation. The same saved policies apply to MCP and AutoRules actions.
+Use **Guardrails** to check supported Superlaunch actions before they change Meta objects. A policy can limit a budget, limit an increase, limit the open campaigns of an ad account, or block a protected operation. The same saved policies apply to MCP and AutoRules actions. The open-campaigns limit also applies to the Launcher.
 
 You need `guardrails.read` to view policies and `guardrails.manage` to create, edit, or delete them. The workspace owner has both permissions. Account access still applies. See [Team access](https://docs.superlaunch.pro/workspace/permissions).
 
@@ -467,6 +467,7 @@ To edit a policy, open it, change its settings, and select **Save guardrail**. A
 | `CumulativeBudgetIncrease` | Limit the sum of positive increases within a rolling time window. |
 | `MinimumIncreaseInterval` | Require a minimum time between positive increases for the same budget owner. |
 | `ProtectedTarget` | Block activation, pause, or budget changes for matching direct targets and action sources. |
+| `MaximumOpenCampaigns` | Limit the number of open campaigns in each ad account. |
 
 You can enable more than one policy. An action must pass each applicable check.
 
@@ -491,6 +492,20 @@ A cumulative policy adds positive increases for the same account, budget owner, 
 A minimum-interval policy blocks another positive increase until its interval has passed. An increase at the exact interval boundary can pass. Superlaunch includes pending reservations when it checks these policies, so concurrent requests cannot each spend the same available capacity. A replay of the same request does not add another increase.
 
 Windows and intervals range from 1 second to 30 days. These histories track Superlaunch actions. They do not provide a complete history of changes made in Meta or other tools.
+
+### Maximum open campaigns
+
+`MaximumOpenCampaigns` limits how many open campaigns each ad account can have. Set **Maximum open campaigns** to a whole number from 0 to 1,000,000. With 0, no new campaign is allowed. Without this policy, there is no limit.
+
+A campaign is open when its configured status is not `ARCHIVED` and not `DELETED`. Active and paused campaigns count. A campaign with an unknown status also counts. The count uses the synced campaigns and the campaigns that Superlaunch created or copied since the last sync.
+
+This policy selects campaigns only, so `target_levels` must be `["campaign"]`. When the policy covers all accounts, each account has its own count. A filter selects which campaigns count. A new campaign that the filter does not select is not checked.
+
+Superlaunch checks only a campaign create or a campaign copy. It checks them from every source: MCP, an AutoRules copy action, and the Launcher. A status change, a delete, and ad-set or ad writes are not checked. When the account already has as many open campaigns as the limit, the new campaign is blocked with `maximum_open_campaigns_exceeded`. The decision shows `account_id`, `open_campaign_count`, and `max_open_campaigns`.
+
+When Superlaunch cannot count the open campaigns, it blocks the new campaign with `open_campaign_data_unavailable`. This happens when the account was never synced, or when the filter cannot read a campaign. For example, a name filter cannot check a campaign copy, because the copy has no name yet.
+
+A launch is checked at each campaign create. When a create goes above the limit, Superlaunch blocks that create and the launch stops. The clean-up deletes the objects that the launch made, and the launch ends **Failed** with `guardrail_blocked`. See [Failed launches](https://docs.superlaunch.pro/launcher/recovery).
 
 ## Understand budget ownership
 
@@ -757,6 +772,7 @@ This sample allows a daily budget increase of at most 10% and USD 20. Replace th
 | `CumulativeBudgetIncrease` | `budget_type`, `max_increase`, and `window_seconds`. |
 | `MinimumIncreaseInterval` | `budget_type` and `interval_seconds`. |
 | `ProtectedTarget` | `operations` from `activate`, `pause`, and `change_budget`; optional `initiator_types` from `mcp`, `rule`, and `automation`. Omit the source list to cover all sources. |
+| `MaximumOpenCampaigns` | `max_open_campaigns`, a whole number from 0 to 1000000. The selection must have `target_levels` `["campaign"]`. Open means a configured status other than `ARCHIVED` or `DELETED`. Only a campaign create or copy is checked. Capabilities describe it in `open_campaigns`. |
 
 Budget types are `daily` and `lifetime`. Time values range from 1 to 2592000 seconds. Percentage strings allow up to six fractional digits and 18 digits in total. Request bodies have a 64 KiB limit. Unknown fields fail validation. Use capabilities or the [MCP schemas](https://docs.superlaunch.pro/mcp/reference/guardrails) for complete bounds.
 
@@ -791,7 +807,7 @@ The quoted version above is a sample. If another writer saved a change, read the
 
 Send `policy`, `page`, and optional `summary_page` to `POST /api/guardrails/targets/preview`. Each page object has `limit` and optional `cursor`.
 
-The response separates target items from account totals. It reports `authoritative: false`, authorized account scope, and a selection basis of `budget_owner`, `account_total`, or `direct_target`. Target and summary pages have independent cursors. Keep the draft and page settings unchanged while paging. A change in the analytical data can invalidate a preview cursor.
+The response separates target items from account totals. It reports `authoritative: false`, authorized account scope, and a selection basis of `budget_owner`, `account_total`, or `direct_target`. `ProtectedTarget` and `MaximumOpenCampaigns` use `direct_target`. Target and summary pages have independent cursors. Keep the draft and page settings unchanged while paging. A change in the analytical data can invalidate a preview cursor.
 
 A preview does not create a policy or authorize a provider action. Execution uses current policies and fresh required facts.
 
@@ -2037,7 +2053,7 @@ On a launch with custom settings or changed values, select **Save as template** 
 
 The review is only a preview. Superlaunch does not keep the preview and does not reserve anything.
 
-Superlaunch makes the plan when the launch starts: now, or at the scheduled time. It uses the Creatives, media files and settings as they are at that time. It also checks the account limits and the budget at that time. If the plan has no ad, the launch ends **Failed** with the code `nothing_to_launch`, and the message says what was left out.
+Superlaunch makes the plan when the launch starts: now, or at the scheduled time. It uses the Creatives, media files and settings as they are at that time. It also checks the budget at that time. If the plan has no ad, the launch ends **Failed** with the code `nothing_to_launch`, and the message says what was left out.
 
 A manual launch can use any Creative again, also a Creative that an earlier launch used.
 
@@ -2091,7 +2107,7 @@ Each Meta write is a child entry of the launch entry. The entry links to the lau
 3. Read the launch with `launcher_launches_get` until it is completed, failed or cancelled.
 4. Read the created objects with `launcher_launches_objects`.
 
-The preview has `problems` and `warnings`. A problem blocks the launch, and `submittable` is false. Correct the values and preview again. A warning does not block the launch. Examples are ACTIVE status, EU ad sets without a beneficiary and payor, ads that use the default language's text, and the account limits as of the last account scan. Check the warnings before you submit.
+The preview has `problems` and `warnings`. A problem blocks the launch, and `submittable` is false. Correct the values and preview again. A warning does not block the launch. Examples are ACTIVE status, EU ad sets without a beneficiary and payor, and ads that use the default language's text. Check the warnings before you submit.
 
 For a scheduled launch, use `launcher_launches_change_status` with a new `scheduled_at` or with `run_now`. Use `launcher_launches_cancel` to cancel or stop a launch.
 
@@ -2217,7 +2233,7 @@ The launch page and the Activity entry show the error message in plain words. Ea
 | `cleanup_failed` | The clean-up could not delete all objects |
 | `cancelled_by_user` | Somebody cancelled or stopped the launch |
 | `nothing_to_launch` | The plan had no ad. The message says what was left out |
-| `account_limit` | The launch was more than the account limits when it started. The details have the limit, its value, the current use, and the part of this launch |
+| `account_limit` | The workspace used its monthly allowance of launches and writes (billing usage) |
 | `delivery_window_expired` | The delivery window ended before the launch started |
 | `settings_invalid` | The settings were not valid when the launch started, for example because a Copy library entry was removed |
 | `internal_error` | An error in Superlaunch |
@@ -2244,7 +2260,7 @@ Superlaunch does not link the new launch to the failed launch. A Lane tries the 
 
 Through MCP, there is no **Copy settings** tool. Read the failed launch with `launcher_launches_get`. Use its `launch.settings` in a new request. Preview it with `launcher_launches_preview`. Then submit it with `launcher_launches_submit` and a new `request_key`. A request key that was already used returns the first launch.
 
-For `account_limit`, read `launcher_account_limits_get`. Its `exposure` shows the open campaigns and the committed budget as of the last account scan. Change the limits or make the launch smaller.
+For `account_limit`, ask the workspace owner to review the usage in **Billing** or to choose a plan. Then start a new launch.
 
 ## Check the result
 
@@ -2644,9 +2660,9 @@ Include the client, approximate time, tool name, activity or run ID, and error c
 
 Source: https://docs.superlaunch.pro/mcp/tools
 
-Find all 153 documented MCP tools by task, access requirement, and exact input schema.
+Find all 151 documented MCP tools by task, access requirement, and exact input schema.
 
-This reference covers 153 tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](https://docs.superlaunch.pro/reference/capabilities) for product workflows.
+This reference covers 151 tools from the MCP source recorded in the catalog. Your access, client settings, and enabled features determine which tools you can use. See the [capability overview](https://docs.superlaunch.pro/reference/capabilities) for product workflows.
 
 Use an MCP client with [OAuth authorization](https://docs.superlaunch.pro/mcp/authentication). Read tools require `mcp:read`. Write tools also require `mcp:write` and the relevant workspace and target permissions. Preserve argument nesting such as `payload`, `request`, `data` and `creative`.
 
@@ -2717,7 +2733,7 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 | [`launcher_launches_preview`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-preview) | Read | Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. |
 | [`launcher_launches_submit`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-submit) | Write | Submit a launch. |
 | [`launcher_launches_list`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-list) | Read | List launches of one ad account, newest first. |
-| [`launcher_launches_get`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-get) | Read | Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid, guardrail_blocked, outcome_unknown or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). |
+| [`launcher_launches_get`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-get) | Read | Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit (the workspace used its monthly allowance of launches and writes), delivery_window_expired, settings_invalid, guardrail_blocked, guardrail_unavailable (the guardrail checks could not be completed; nothing was written, try the launch again), outcome_unknown or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). |
 | [`launcher_launches_objects`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-objects) | Read | List the campaigns, ad sets and ads a launch made that are still in Meta, campaigns first: object_type, object_id (Meta ID), parent_id, name (as sent to Meta), status (the delivery status from the last Meta sync) and ads_manager_url. |
 | [`launcher_launches_change_status`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-change-status) | Write | Give a scheduled launch a new future time (scheduled_at, with an offset) or start it now (run_now true). |
 | [`launcher_launches_cancel`](https://docs.superlaunch.pro/mcp/reference/launcher-launches#launcher-launches-cancel) | Write | Cancel a scheduled or running launch. |
@@ -2789,8 +2805,6 @@ Read the [argument examples](https://docs.superlaunch.pro/mcp/examples) and [IDs
 
 | Tool | Access | Purpose |
 | --- | --- | --- |
-| [`launcher_account_limits_get`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-account-limits-get) | Read | Read configured account-wide campaign and budget admission ceilings, and exposure: what the account has open and committed now, as of the last account scan (observed_at). |
-| [`launcher_account_limits_update`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-account-limits-update) | Write | Set account ceilings; omit expected version only on initial configuration. |
 | [`launcher_lanes_change_status`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-change-status) | Write | Pause or resume a Lane. |
 | [`launcher_lanes_create`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-create) | Write | Create an active Lane in data.ad_account_id. |
 | [`launcher_lanes_delete`](https://docs.superlaunch.pro/mcp/reference/launcher-schedules#launcher-lanes-delete) | Write | Archive a Lane: it stops future runs. |
@@ -6329,7 +6343,7 @@ Read authorized policies with a signed cursor in stable creation order.
 | `page` | object | Required |
 | `q` | string or null | `null` |
 | `enabled` | boolean or null | `null` |
-| `type` | MaximumBudget, MaximumBudgetIncrease, CumulativeBudgetIncrease, MinimumIncreaseInterval, ProtectedTarget or null | `null` |
+| `type` | MaximumBudget, MaximumBudgetIncrease, CumulativeBudgetIncrease, MinimumIncreaseInterval, ProtectedTarget, MaximumOpenCampaigns or null | `null` |
 | `account_id` | uuid or null | `null` |
 | `target_level` | campaign, adset or null | `null` |
 
@@ -6404,7 +6418,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "MaximumBudgetIncrease",
             "CumulativeBudgetIncrease",
             "MinimumIncreaseInterval",
-            "ProtectedTarget"
+            "ProtectedTarget",
+            "MaximumOpenCampaigns"
           ],
           "type": "string"
         },
@@ -6772,6 +6787,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       ],
       "type": "object"
     },
+    "MaximumOpenCampaignsSettings": {
+      "additionalProperties": false,
+      "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+      "properties": {
+        "max_open_campaigns": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_open_campaigns"
+      ],
+      "type": "object"
+    },
     "MinimumIncreaseIntervalSettings": {
       "additionalProperties": false,
       "description": "Minimum time between owner increases.",
@@ -6971,7 +7001,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "MaximumBudgetIncrease",
         "CumulativeBudgetIncrease",
         "MinimumIncreaseInterval",
-        "ProtectedTarget"
+        "ProtectedTarget",
+        "MaximumOpenCampaigns"
       ],
       "type": "string"
     },
@@ -7076,6 +7107,9 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         {
           "$ref": "#/$defs/ProtectedTargetSettings"
+        },
+        {
+          "$ref": "#/$defs/MaximumOpenCampaignsSettings"
         }
       ]
     }
@@ -7378,6 +7412,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       ],
       "type": "object"
     },
+    "MaximumOpenCampaignsSettings": {
+      "additionalProperties": false,
+      "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+      "properties": {
+        "max_open_campaigns": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_open_campaigns"
+      ],
+      "type": "object"
+    },
     "MinimumIncreaseIntervalSettings": {
       "additionalProperties": false,
       "description": "Minimum time between owner increases.",
@@ -7577,7 +7626,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "MaximumBudgetIncrease",
         "CumulativeBudgetIncrease",
         "MinimumIncreaseInterval",
-        "ProtectedTarget"
+        "ProtectedTarget",
+        "MaximumOpenCampaigns"
       ],
       "type": "string"
     },
@@ -7682,6 +7732,9 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         {
           "$ref": "#/$defs/ProtectedTargetSettings"
+        },
+        {
+          "$ref": "#/$defs/MaximumOpenCampaignsSettings"
         }
       ]
     }
@@ -8039,6 +8092,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       ],
       "type": "object"
     },
+    "MaximumOpenCampaignsSettings": {
+      "additionalProperties": false,
+      "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+      "properties": {
+        "max_open_campaigns": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_open_campaigns"
+      ],
+      "type": "object"
+    },
     "MinimumIncreaseIntervalSettings": {
       "additionalProperties": false,
       "description": "Minimum time between owner increases.",
@@ -8262,7 +8330,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "MaximumBudgetIncrease",
         "CumulativeBudgetIncrease",
         "MinimumIncreaseInterval",
-        "ProtectedTarget"
+        "ProtectedTarget",
+        "MaximumOpenCampaigns"
       ],
       "type": "string"
     },
@@ -8367,6 +8436,9 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         {
           "$ref": "#/$defs/ProtectedTargetSettings"
+        },
+        {
+          "$ref": "#/$defs/MaximumOpenCampaignsSettings"
         }
       ]
     }
@@ -20395,7 +20467,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_preview
 
-Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. section pages the planned campaigns, ad_sets, ads, ad_content (one ad's full content: pass its node_id) or exclusions; follow next_cursor with the same request. Each exclusion has reason_text in plain words ("no German file", "no copy", "blocked: multilingual video"). language_mode is the template copy's mode (separate: one ad per language; dlo: one ad per variation with all its languages) and default_language its DLO default (null: each Creative's own); in dlo mode a video or carousel variation with several languages is blocked. In ads, source.copy_sources names per language and field where the copy came from: shared (this language), shared_all (all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). problems lists what blocks the launch; then submittable is false and submit would be refused: fix the values and preview again. warnings lists what to check before submit that does not block it: ACTIVE status (the ads spend at once), EU beneficiary and payor, ads that use the default language's text, and the account limits as of the last account scan; with warnings, next_actions offers preview before submit. When no ad is planned, nothing_to_launch is true, problems says why nothing will launch and exclusion_reasons counts the reasons of the exclusions page. The submitted launch plans again when it starts, so the result can differ when Creatives change. request is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null: start now) and settings. settings holds the launch's own copy of the values: template_id (the Template the values came from, or null for custom settings), template (name and config, as launcher_templates_get returns them; change any value for this launch only), destinations (each with destination_id or null and values, as launcher_destinations_get returns them; each values.kind must be in template.config.destination_kinds), source (kind creatives with creative_ids, filter with a filter, or media with media_file_ids and media_intake), languages.locales (empty: every language) and copy (kind creative: each Creative's copy; kind written: by_locale per language or "*" for all languages, and cta, a value of launcher_capabilities call_to_action.types; kind library: saved_copy_id, the Copy library entry's current copy; a language the entry has no text for uses the Creative's own copy, then the entry's default language). A later edit of the Template or a Destination never changes the launch. The plan is built when the launch starts (now, or at scheduled_at), from the Creatives and media as they are then; it checks the account limits then. All or nothing: when any Meta write fails, the launch deletes what it made in Meta and ends failed; a failed launch is never retried, so start a new launch. Any Creative may be launched again at any time; there is no usage rule. Each Meta write of a launch (upload, ad creative, campaign, ad set, ad, status change) uses one billing usage unit; deletes are free. Only a completed launch keeps its units: a launch that ends failed or cancelled gives them all back (launcher_launches_get usage_given_back). After a failed clean-up, the objects still in Meta stay counted until launcher_launches_cleanup deletes them. A Page-backed Instagram account the launch made stays on the Page.
+Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. section pages the planned campaigns, ad_sets, ads, ad_content (one ad's full content: pass its node_id) or exclusions; follow next_cursor with the same request. Each exclusion has reason_text in plain words ("no German file", "no copy", "blocked: multilingual video"). language_mode is the template copy's mode (separate: one ad per language; dlo: one ad per variation with all its languages) and default_language its DLO default (null: each Creative's own); in dlo mode a video or carousel variation with several languages is blocked. In ads, source.copy_sources names per language and field where the copy came from: shared (this language), shared_all (all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). problems lists what blocks the launch; then submittable is false and submit would be refused: fix the values and preview again. warnings lists what to check before submit that does not block it: ACTIVE status (the ads spend at once), EU beneficiary and payor and ads that use the default language's text; with warnings, next_actions offers preview before submit. When no ad is planned, nothing_to_launch is true, problems says why nothing will launch and exclusion_reasons counts the reasons of the exclusions page. The submitted launch plans again when it starts, so the result can differ when Creatives change. request is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null: start now) and settings. settings holds the launch's own copy of the values: template_id (the Template the values came from, or null for custom settings), template (name and config, as launcher_templates_get returns them; change any value for this launch only), destinations (each with destination_id or null and values, as launcher_destinations_get returns them; each values.kind must be in template.config.destination_kinds), source (kind creatives with creative_ids, filter with a filter, or media with media_file_ids and media_intake), languages.locales (empty: every language) and copy (kind creative: each Creative's copy; kind written: by_locale per language or "*" for all languages, and cta, a value of launcher_capabilities call_to_action.types; kind library: saved_copy_id, the Copy library entry's current copy; a language the entry has no text for uses the Creative's own copy, then the entry's default language). A later edit of the Template or a Destination never changes the launch. The plan is built when the launch starts (now, or at scheduled_at), from the Creatives and media as they are then. All or nothing: when any Meta write fails, the launch deletes what it made in Meta and ends failed; a failed launch is never retried, so start a new launch. Any Creative may be launched again at any time; there is no usage rule. Each Meta write of a launch (upload, ad creative, campaign, ad set, ad, status change) uses one billing usage unit; deletes are free. Only a completed launch keeps its units: a launch that ends failed or cancelled gives them all back (launcher_launches_get usage_given_back). After a failed clean-up, the objects still in Meta stay counted until launcher_launches_cleanup deletes them. A Page-backed Instagram account the launch made stays on the Page.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -22350,7 +22422,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_submit
 
-Submit a launch. It is stored as given and starts now (status running) or at scheduled_at (status scheduled); poll launcher_launches_get. The same request_key with the same request returns the same launch; with another request it is refused. Preview first with launcher_launches_preview. The result is a compact receipt (id, status, lock_version, scheduled_at, cancel_requested_at, cleanup_requested_at, error code and message, object_counts, activity_id); launcher_launches_get returns the settings. request is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null: start now) and settings. settings holds the launch's own copy of the values: template_id (the Template the values came from, or null for custom settings), template (name and config, as launcher_templates_get returns them; change any value for this launch only), destinations (each with destination_id or null and values, as launcher_destinations_get returns them; each values.kind must be in template.config.destination_kinds), source (kind creatives with creative_ids, filter with a filter, or media with media_file_ids and media_intake), languages.locales (empty: every language) and copy (kind creative: each Creative's copy; kind written: by_locale per language or "*" for all languages, and cta, a value of launcher_capabilities call_to_action.types; kind library: saved_copy_id, the Copy library entry's current copy; a language the entry has no text for uses the Creative's own copy, then the entry's default language). A later edit of the Template or a Destination never changes the launch. The plan is built when the launch starts (now, or at scheduled_at), from the Creatives and media as they are then; it checks the account limits then. All or nothing: when any Meta write fails, the launch deletes what it made in Meta and ends failed; a failed launch is never retried, so start a new launch. Any Creative may be launched again at any time; there is no usage rule. Each Meta write of a launch (upload, ad creative, campaign, ad set, ad, status change) uses one billing usage unit; deletes are free. Only a completed launch keeps its units: a launch that ends failed or cancelled gives them all back (launcher_launches_get usage_given_back). After a failed clean-up, the objects still in Meta stay counted until launcher_launches_cleanup deletes them. A Page-backed Instagram account the launch made stays on the Page.
+Submit a launch. It is stored as given and starts now (status running) or at scheduled_at (status scheduled); poll launcher_launches_get. The same request_key with the same request returns the same launch; with another request it is refused. Preview first with launcher_launches_preview. The result is a compact receipt (id, status, lock_version, scheduled_at, cancel_requested_at, cleanup_requested_at, error code and message, object_counts, activity_id); launcher_launches_get returns the settings. request is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null: start now) and settings. settings holds the launch's own copy of the values: template_id (the Template the values came from, or null for custom settings), template (name and config, as launcher_templates_get returns them; change any value for this launch only), destinations (each with destination_id or null and values, as launcher_destinations_get returns them; each values.kind must be in template.config.destination_kinds), source (kind creatives with creative_ids, filter with a filter, or media with media_file_ids and media_intake), languages.locales (empty: every language) and copy (kind creative: each Creative's copy; kind written: by_locale per language or "*" for all languages, and cta, a value of launcher_capabilities call_to_action.types; kind library: saved_copy_id, the Copy library entry's current copy; a language the entry has no text for uses the Creative's own copy, then the entry's default language). A later edit of the Template or a Destination never changes the launch. The plan is built when the launch starts (now, or at scheduled_at), from the Creatives and media as they are then. All or nothing: when any Meta write fails, the launch deletes what it made in Meta and ends failed; a failed launch is never retried, so start a new launch. Any Creative may be launched again at any time; there is no usage rule. Each Meta write of a launch (upload, ad creative, campaign, ad set, ad, status change) uses one billing usage unit; deletes are free. Only a completed launch keeps its units: a launch that ends failed or cancelled gives them all back (launcher_launches_get usage_given_back). After a failed clean-up, the objects still in Meta stay counted until launcher_launches_cleanup deletes them. A Page-backed Instagram account the launch made stays on the Page.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -24439,7 +24511,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_launches_get
 
-Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit, delivery_window_expired, settings_invalid, guardrail_blocked, outcome_unknown or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). A failed launch with cleanup_failed still has objects in Meta: see error.details.left_in_meta and launcher_launches_cleanup. next_actions fit the launch's status; a failed launch also has recovery (what to do next). A failed or cancelled launch has usage_given_back: the billing usage units it gave back (0 when it made no Meta write; a completed launch keeps its units and has no such field). For a large launch, repeat the call with next_detail_cursor as detail_cursor.
+Read one launch: its settings (the values it launches with), status, error (code and a plain message: meta_refused, cleanup_failed, cancelled_by_user, nothing_to_launch, account_limit (the workspace used its monthly allowance of launches and writes), delivery_window_expired, settings_invalid, guardrail_blocked, guardrail_unavailable (the guardrail checks could not be completed; nothing was written, try the launch again), outcome_unknown or internal_error), times, cancel_requested_at, activity_id, object_counts, template_changes and destination_changes (what it changed from its Template and Destinations at submit, by Destination ID), and summary.exclusions: a page of what the plan left out (follow summary.next_cursor as cursor). A failed launch with cleanup_failed still has objects in Meta: see error.details.left_in_meta and launcher_launches_cleanup. next_actions fit the launch's status; a failed launch also has recovery (what to do next). A failed or cancelled launch has usage_given_back: the billing usage units it gave back (0 when it made no Meta write; a completed launch keeps its units and has no such field). For a large launch, repeat the call with next_detail_cursor as detail_cursor.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -25765,130 +25837,6 @@ Source: https://docs.superlaunch.pro/mcp/reference/launcher-schedules
 Create Lanes for repeated launches and set account campaign and budget limits.
 
 Check capabilities and current access before a write. Use the exact tool arguments below. Read results before retrying an uncertain provider operation.
-
-
-
-## launcher_account_limits_get
-
-Read configured account-wide campaign and budget admission ceilings, and exposure: what the account has open and committed now, as of the last account scan (observed_at). exposure has open_campaigns, committed_daily_minor and committed_lifetime_minor (with currency), scanned (false: no scan yet, numbers null) and current (false: the scan is older than a launch start accepts, so the start scans again). A launch fails with account_limit when exposure plus the launch goes over a limit.
-
-**Access:** `mcp:read`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `ad_account_id` | uuid | Required |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "ad_account_id": {
-      "format": "uuid",
-      "type": "string"
-    }
-  },
-  "required": [
-    "ad_account_id"
-  ],
-  "type": "object"
-}
-```
-
-
-
-
-
-## launcher_account_limits_update
-
-Set account ceilings; omit expected version only on initial configuration.
-
-**Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
-
-| Parameter | Type | Required / default |
-| --- | --- | --- |
-| `ad_account_id` | uuid | Required |
-| `data` | object | Required |
-| `expected_version` | integer or null | `null` |
-
-Keep the argument nesting shown in the schema. Expand it for nested fields, allowed values, and limits.
-
-
-
-```json
-{
-  "additionalProperties": false,
-  "properties": {
-    "ad_account_id": {
-      "format": "uuid",
-      "type": "string"
-    },
-    "data": {
-      "additionalProperties": false,
-      "description": "Explicit currency exposure ceilings separate from subscription usage.",
-      "properties": {
-        "schema_version": {
-          "const": 1,
-          "default": 1,
-          "type": "integer"
-        },
-        "currency": {
-          "pattern": "^[A-Z]{3}$",
-          "type": "string"
-        },
-        "max_open_campaigns": {
-          "maximum": 1000000,
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_daily_budget_minor": {
-          "maximum": 9223372036854775807,
-          "minimum": 0,
-          "type": "integer"
-        },
-        "max_lifetime_commitment_minor": {
-          "maximum": 9223372036854775807,
-          "minimum": 0,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "currency",
-        "max_open_campaigns",
-        "max_daily_budget_minor",
-        "max_lifetime_commitment_minor"
-      ],
-      "type": "object"
-    },
-    "expected_version": {
-      "anyOf": [
-        {
-          "minimum": 1,
-          "type": "integer"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "type": [
-        "integer",
-        "null"
-      ]
-    }
-  },
-  "required": [
-    "ad_account_id",
-    "data"
-  ],
-  "type": "object"
-}
-```
-
-
 
 
 
@@ -28102,7 +28050,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## launcher_lanes_list
 
-List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch, archived_destination_ids and lock_version. archived_destination_ids lists the Destinations the Lane links that are archived; a Lane with any is paused and stays paused until it links another Destination or the Destination is restored. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out lists every status. Read launcher_lanes_get for the values.
+List the Lanes of one ad account as summary rows: id, name, status, trigger_kind, template_id, destination_ids, next_run_at, last_launch, archived_destination_ids and lock_version. archived_destination_ids lists the Destinations the Lane links that are archived; a Lane with any is paused and stays paused until it links another Destination or the Destination is restored. template_id and destination_id keep Lanes whose settings came from that preset. archived false leaves archived Lanes out, true lists only them; leaving it out leaves them out too, unless status is archived. Read launcher_lanes_get for the values.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 

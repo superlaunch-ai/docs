@@ -40,7 +40,7 @@ Read authorized policies with a signed cursor in stable creation order.
 | `page` | object | Required |
 | `q` | string or null | `null` |
 | `enabled` | boolean or null | `null` |
-| `type` | MaximumBudget, MaximumBudgetIncrease, CumulativeBudgetIncrease, MinimumIncreaseInterval, ProtectedTarget or null | `null` |
+| `type` | MaximumBudget, MaximumBudgetIncrease, CumulativeBudgetIncrease, MinimumIncreaseInterval, ProtectedTarget, MaximumOpenCampaigns or null | `null` |
 | `account_id` | uuid or null | `null` |
 | `target_level` | campaign, adset or null | `null` |
 
@@ -115,7 +115,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
             "MaximumBudgetIncrease",
             "CumulativeBudgetIncrease",
             "MinimumIncreaseInterval",
-            "ProtectedTarget"
+            "ProtectedTarget",
+            "MaximumOpenCampaigns"
           ],
           "type": "string"
         },
@@ -483,6 +484,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       ],
       "type": "object"
     },
+    "MaximumOpenCampaignsSettings": {
+      "additionalProperties": false,
+      "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+      "properties": {
+        "max_open_campaigns": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_open_campaigns"
+      ],
+      "type": "object"
+    },
     "MinimumIncreaseIntervalSettings": {
       "additionalProperties": false,
       "description": "Minimum time between owner increases.",
@@ -682,7 +698,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "MaximumBudgetIncrease",
         "CumulativeBudgetIncrease",
         "MinimumIncreaseInterval",
-        "ProtectedTarget"
+        "ProtectedTarget",
+        "MaximumOpenCampaigns"
       ],
       "type": "string"
     },
@@ -787,6 +804,9 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         {
           "$ref": "#/$defs/ProtectedTargetSettings"
+        },
+        {
+          "$ref": "#/$defs/MaximumOpenCampaignsSettings"
         }
       ]
     }
@@ -1089,6 +1109,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       ],
       "type": "object"
     },
+    "MaximumOpenCampaignsSettings": {
+      "additionalProperties": false,
+      "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+      "properties": {
+        "max_open_campaigns": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_open_campaigns"
+      ],
+      "type": "object"
+    },
     "MinimumIncreaseIntervalSettings": {
       "additionalProperties": false,
       "description": "Minimum time between owner increases.",
@@ -1288,7 +1323,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "MaximumBudgetIncrease",
         "CumulativeBudgetIncrease",
         "MinimumIncreaseInterval",
-        "ProtectedTarget"
+        "ProtectedTarget",
+        "MaximumOpenCampaigns"
       ],
       "type": "string"
     },
@@ -1393,6 +1429,9 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         {
           "$ref": "#/$defs/ProtectedTargetSettings"
+        },
+        {
+          "$ref": "#/$defs/MaximumOpenCampaignsSettings"
         }
       ]
     }
@@ -1750,6 +1789,21 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
       ],
       "type": "object"
     },
+    "MaximumOpenCampaignsSettings": {
+      "additionalProperties": false,
+      "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+      "properties": {
+        "max_open_campaigns": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_open_campaigns"
+      ],
+      "type": "object"
+    },
     "MinimumIncreaseIntervalSettings": {
       "additionalProperties": false,
       "description": "Minimum time between owner increases.",
@@ -1973,7 +2027,8 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         "MaximumBudgetIncrease",
         "CumulativeBudgetIncrease",
         "MinimumIncreaseInterval",
-        "ProtectedTarget"
+        "ProtectedTarget",
+        "MaximumOpenCampaigns"
       ],
       "type": "string"
     },
@@ -2078,6 +2133,9 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
         },
         {
           "$ref": "#/$defs/ProtectedTargetSettings"
+        },
+        {
+          "$ref": "#/$defs/MaximumOpenCampaignsSettings"
         }
       ]
     }

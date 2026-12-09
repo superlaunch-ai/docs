@@ -112,8 +112,6 @@
     "launcher_templates_update"
   ],
   "mcp/reference/launcher-schedules": [
-    "launcher_account_limits_get",
-    "launcher_account_limits_update",
     "launcher_lanes_change_status",
     "launcher_lanes_create",
     "launcher_lanes_delete",

@@ -20,7 +20,7 @@
 - [Analyze performance](https://docs.superlaunch.pro/guides/insights.md): Choose comparable dates, metrics, attribution, and reporting levels.
 - [Import custom metrics](https://docs.superlaunch.pro/guides/custom-metrics.md): Add daily values from a CSV file, then use them in Insights and Rules.
 - [Create and run rules](https://docs.superlaunch.pro/guides/rules.md): Define targets, conditions, actions, schedules, and dry-run checks.
-- [Set Guardrails](https://docs.superlaunch.pro/guides/guardrails.md): Set budget limits and protect campaign or ad-set changes across MCP and AutoRules.
+- [Set Guardrails](https://docs.superlaunch.pro/guides/guardrails.md): Set budget limits, limit open campaigns, and protect campaign or ad-set changes across MCP, AutoRules, and the Launcher.
 - [Review activity and results](https://docs.superlaunch.pro/guides/activity.md): Trace tool calls, provider actions, and rule runs to their outcomes.
 - [Brand profiles and kits](https://docs.superlaunch.pro/guides/brands.md): Give your team and agent the brand guidance they need.
 - [Save and manage memory](https://docs.superlaunch.pro/guides/memory.md): Save facts for later conversations and choose who can use them.
@@ -56,7 +56,7 @@
 - [Your first MCP workflow](https://docs.superlaunch.pro/mcp/first-workflow.md): Verify access and ask your agent for a read-only performance check.
 - [MCP workflows](https://docs.superlaunch.pro/mcp/workflows.md): Use discovery, validation, writes, and result checks in the right order.
 - [MCP troubleshooting](https://docs.superlaunch.pro/mcp/troubleshooting.md): Resolve connection, permission, input, and result-completeness problems.
-- [MCP tool index](https://docs.superlaunch.pro/mcp/tools.md): Find all 153 documented MCP tools by task, access requirement, and exact input schema.
+- [MCP tool index](https://docs.superlaunch.pro/mcp/tools.md): Find all 151 documented MCP tools by task, access requirement, and exact input schema.
 - [MCP argument examples](https://docs.superlaunch.pro/mcp/examples.md): Valid argument shapes for discovery, reporting, campaign validation, memory, and launch polling.
 
 ## MCP reference

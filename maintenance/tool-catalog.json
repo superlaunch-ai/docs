@@ -5872,7 +5872,7 @@
   {
     "name": "launcher_launches_preview",
     "title": "Preview a launch",
-    "description": "Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. section pages the planned campaigns, ad_sets, ads, ad_content (one ad's full content: pass its node_id) or exclusions; follow next_cursor with the same request. Each exclusion has reason_text in plain words (\"no German file\", \"no copy\", \"blocked: multilingual video\"). language_mode is the template copy's mode (separate: one ad per language; dlo: one ad per variation with all its languages) and default_language its DLO default (null: each Creative's own); in dlo mode a video or carousel variation with several languages is blocked. In ads, source.copy_sources names per language and field where the copy came from: shared (this language), shared_all (all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). problems lists what blocks the launch; then submittable is false and submit would be refused: fix the values and preview again. warnings lists what to check before submit that does not block it: ACTIVE status (the ads spend at once), EU beneficiary and payor, ads that use the default language's text, and the account limits as of the last account scan; with warnings, next_actions offers preview before submit. When no ad is planned, nothing_to_launch is true, problems says why nothing will launch and exclusion_reasons counts the reasons of the exclusions page. The submitted launch plans again when it starts, so the result can differ when Creatives change.\n\nrequest is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null:\nstart now) and settings. settings holds the launch's own copy of the values:\ntemplate_id (the Template the values came from, or null for custom settings),\ntemplate (name and config, as launcher_templates_get returns them; change any\nvalue for this launch only), destinations (each with destination_id or null\nand values, as launcher_destinations_get returns them; each values.kind must be\nin template.config.destination_kinds), source (kind creatives with\ncreative_ids, filter with a filter, or media with media_file_ids and\nmedia_intake), languages.locales (empty: every language) and copy (kind\ncreative: each Creative's copy; kind written: by_locale per language or \"*\"\nfor all languages, and cta, a value of launcher_capabilities\ncall_to_action.types; kind library: saved_copy_id, the Copy library entry's\ncurrent copy; a language the entry has no text for uses the Creative's own\ncopy, then the entry's default language). A later edit of the Template or a\nDestination never changes the launch.\n\nThe plan is built when the launch starts (now, or at scheduled_at), from the\nCreatives and media as they are then; it checks the account limits then. All\nor nothing: when any Meta write fails, the launch deletes what it made in Meta\nand ends failed; a failed launch is never retried, so start a new launch. Any\nCreative may be launched again at any time; there is no usage rule. Each Meta\nwrite of a launch (upload, ad creative, campaign, ad set, ad, status change)\nuses one billing usage unit; deletes are free. Only a completed launch keeps its\nunits: a launch that ends failed or cancelled gives them all back\n(launcher_launches_get usage_given_back). After a failed clean-up, the objects\nstill in Meta stay counted until launcher_launches_cleanup deletes them. A\nPage-backed Instagram account the launch made stays on the Page.",
+    "description": "Plan a launch with the current Creatives and show it; nothing is stored and nothing is reserved. section pages the planned campaigns, ad_sets, ads, ad_content (one ad's full content: pass its node_id) or exclusions; follow next_cursor with the same request. Each exclusion has reason_text in plain words (\"no German file\", \"no copy\", \"blocked: multilingual video\"). language_mode is the template copy's mode (separate: one ad per language; dlo: one ad per variation with all its languages) and default_language its DLO default (null: each Creative's own); in dlo mode a video or carousel variation with several languages is blocked. In ads, source.copy_sources names per language and field where the copy came from: shared (this language), shared_all (all languages), card, variation, creative, or the default language's text when the ad's language has none: shared_default (the library entry's default language), variation_default or creative_default; cta is shared, creative or destination_default (the Destination's button). problems lists what blocks the launch; then submittable is false and submit would be refused: fix the values and preview again. warnings lists what to check before submit that does not block it: ACTIVE status (the ads spend at once), EU beneficiary and payor and ads that use the default language's text; with warnings, next_actions offers preview before submit. When no ad is planned, nothing_to_launch is true, problems says why nothing will launch and exclusion_reasons counts the reasons of the exclusions page. The submitted launch plans again when it starts, so the result can differ when Creatives change.\n\nrequest is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null:\nstart now) and settings. settings holds the launch's own copy of the values:\ntemplate_id (the Template the values came from, or null for custom settings),\ntemplate (name and config, as launcher_templates_get returns them; change any\nvalue for this launch only), destinations (each with destination_id or null\nand values, as launcher_destinations_get returns them; each values.kind must be\nin template.config.destination_kinds), source (kind creatives with\ncreative_ids, filter with a filter, or media with media_file_ids and\nmedia_intake), languages.locales (empty: every language) and copy (kind\ncreative: each Creative's copy; kind written: by_locale per language or \"*\"\nfor all languages, and cta, a value of launcher_capabilities\ncall_to_action.types; kind library: saved_copy_id, the Copy library entry's\ncurrent copy; a language the entry has no text for uses the Creative's own\ncopy, then the entry's default language). A later edit of the Template or a\nDestination never changes the launch.\n\nThe plan is built when the launch starts (now, or at scheduled_at), from the\nCreatives and media as they are then. All or nothing: when any Meta write\nfails, the launch deletes what it made in Meta\nand ends failed; a failed launch is never retried, so start a new launch. Any\nCreative may be launched again at any time; there is no usage rule. Each Meta\nwrite of a launch (upload, ad creative, campaign, ad set, ad, status change)\nuses one billing usage unit; deletes are free. Only a completed launch keeps its\nunits: a launch that ends failed or cancelled gives them all back\n(launcher_launches_get usage_given_back). After a failed clean-up, the objects\nstill in Meta stay counted until launcher_launches_cleanup deletes them. A\nPage-backed Instagram account the launch made stays on the Page.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -7822,7 +7822,7 @@
   {
     "name": "launcher_launches_submit",
     "title": "Submit a launch",
-    "description": "Submit a launch. It is stored as given and starts now (status running) or at scheduled_at (status scheduled); poll launcher_launches_get. The same request_key with the same request returns the same launch; with another request it is refused. Preview first with launcher_launches_preview. The result is a compact receipt (id, status, lock_version, scheduled_at, cancel_requested_at, cleanup_requested_at, error code and message, object_counts, activity_id); launcher_launches_get returns the settings.\n\nrequest is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null:\nstart now) and settings. settings holds the launch's own copy of the values:\ntemplate_id (the Template the values came from, or null for custom settings),\ntemplate (name and config, as launcher_templates_get returns them; change any\nvalue for this launch only), destinations (each with destination_id or null\nand values, as launcher_destinations_get returns them; each values.kind must be\nin template.config.destination_kinds), source (kind creatives with\ncreative_ids, filter with a filter, or media with media_file_ids and\nmedia_intake), languages.locales (empty: every language) and copy (kind\ncreative: each Creative's copy; kind written: by_locale per language or \"*\"\nfor all languages, and cta, a value of launcher_capabilities\ncall_to_action.types; kind library: saved_copy_id, the Copy library entry's\ncurrent copy; a language the entry has no text for uses the Creative's own\ncopy, then the entry's default language). A later edit of the Template or a\nDestination never changes the launch.\n\nThe plan is built when the launch starts (now, or at scheduled_at), from the\nCreatives and media as they are then; it checks the account limits then. All\nor nothing: when any Meta write fails, the launch deletes what it made in Meta\nand ends failed; a failed launch is never retried, so start a new launch. Any\nCreative may be launched again at any time; there is no usage rule. Each Meta\nwrite of a launch (upload, ad creative, campaign, ad set, ad, status change)\nuses one billing usage unit; deletes are free. Only a completed launch keeps its\nunits: a launch that ends failed or cancelled gives them all back\n(launcher_launches_get usage_given_back). After a failed clean-up, the objects\nstill in Meta stay counted until launcher_launches_cleanup deletes them. A\nPage-backed Instagram account the launch made stays on the Page.",
+    "description": "Submit a launch. It is stored as given and starts now (status running) or at scheduled_at (status scheduled); poll launcher_launches_get. The same request_key with the same request returns the same launch; with another request it is refused. Preview first with launcher_launches_preview. The result is a compact receipt (id, status, lock_version, scheduled_at, cancel_requested_at, cleanup_requested_at, error code and message, object_counts, activity_id); launcher_launches_get returns the settings.\n\nrequest is LaunchWrite: request_key, ad_account_id, name, scheduled_at (null:\nstart now) and settings. settings holds the launch's own copy of the values:\ntemplate_id (the Template the values came from, or null for custom settings),\ntemplate (name and config, as launcher_templates_get returns them; change any\nvalue for this launch only), destinations (each with destination_id or null\nand values, as launcher_destinations_get returns them; each values.kind must be\nin template.config.destination_kinds), source (kind creatives with\ncreative_ids, filter with a filter, or media with media_file_ids and\nmedia_intake), languages.locales (empty: every language) and copy (kind\ncreative: each Creative's copy; kind written: by_locale per language or \"*\"\nfor all languages, and cta, a value of launcher_capabilities\ncall_to_action.types; kind library: saved_copy_id, the Copy library entry's\ncurrent copy; a language the entry has no text for uses the Creative's own\ncopy, then the entry's default language). A later edit of the Template or a\nDestination never changes the launch.\n\nThe plan is built when the launch starts (now, or at scheduled_at), from the\nCreatives and media as they are then. All or nothing: when any Meta write\nfails, the launch deletes what it made in Meta\nand ends failed; a failed launch is never retried, so start a new launch. Any\nCreative may be launched again at any time; there is no usage rule. Each Meta\nwrite of a launch (upload, ad creative, campaign, ad set, ad, status change)\nuses one billing usage unit; deletes are free. Only a completed launch keeps its\nunits: a launch that ends failed or cancelled gives them all back\n(launcher_launches_get usage_given_back). After a failed clean-up, the objects\nstill in Meta stay counted until launcher_launches_cleanup deletes them. A\nPage-backed Instagram account the launch made stays on the Page.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -9901,7 +9901,7 @@
   {
     "name": "launcher_launches_get",
     "title": "Get a launch",
-    "description": "Read one launch: its settings (the values it launches with), status,\nerror (code and a plain message: meta_refused, cleanup_failed,\ncancelled_by_user, nothing_to_launch, account_limit,\ndelivery_window_expired, settings_invalid, guardrail_blocked,\noutcome_unknown or internal_error), times,\ncancel_requested_at, activity_id, object_counts, template_changes and\ndestination_changes (what it changed from its Template and Destinations at\nsubmit, by Destination ID), and summary.exclusions: a page of what the plan\nleft out (follow summary.next_cursor as cursor). A failed launch with\ncleanup_failed still has objects in Meta: see error.details.left_in_meta and\nlauncher_launches_cleanup. next_actions fit the launch's status; a failed\nlaunch also has recovery (what to do next). A failed or cancelled launch\nhas usage_given_back: the billing usage units it gave back (0 when it made\nno Meta write; a completed launch keeps its units and has no such field).\nFor a large launch, repeat the call with next_detail_cursor as\ndetail_cursor.",
+    "description": "Read one launch: its settings (the values it launches with), status,\nerror (code and a plain message: meta_refused, cleanup_failed,\ncancelled_by_user, nothing_to_launch, account_limit (the workspace used its\nmonthly allowance of launches and writes), delivery_window_expired,\nsettings_invalid, guardrail_blocked,\nguardrail_unavailable (the guardrail checks could not be completed; nothing\nwas written, try the launch again), outcome_unknown or internal_error), times,\ncancel_requested_at, activity_id, object_counts, template_changes and\ndestination_changes (what it changed from its Template and Destinations at\nsubmit, by Destination ID), and summary.exclusions: a page of what the plan\nleft out (follow summary.next_cursor as cursor). A failed launch with\ncleanup_failed still has objects in Meta: see error.details.left_in_meta and\nlauncher_launches_cleanup. next_actions fit the launch's status; a failed\nlaunch also has recovery (what to do next). A failed or cancelled launch\nhas usage_given_back: the billing usage units it gave back (0 when it made\nno Meta write; a completed launch keeps its units and has no such field).\nFor a large launch, repeat the call with next_detail_cursor as\ndetail_cursor.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -10188,7 +10188,7 @@
   {
     "name": "launcher_lanes_list",
     "title": "List account Lanes",
-    "description": "List the Lanes of one ad account as summary rows: id, name, status,\ntrigger_kind, template_id, destination_ids, next_run_at, last_launch,\narchived_destination_ids and lock_version. archived_destination_ids lists the\nDestinations the Lane links that are archived; a Lane with any is paused and\nstays paused until it links another Destination or the Destination is restored.\ntemplate_id and destination_id keep Lanes whose settings came from that\npreset. archived false leaves archived Lanes out, true lists only them;\nleaving it out lists every status. Read launcher_lanes_get for the values.",
+    "description": "List the Lanes of one ad account as summary rows: id, name, status,\ntrigger_kind, template_id, destination_ids, next_run_at, last_launch,\narchived_destination_ids and lock_version. archived_destination_ids lists the\nDestinations the Lane links that are archived; a Lane with any is paused and\nstays paused until it links another Destination or the Destination is restored.\ntemplate_id and destination_id keep Lanes whose settings came from that\npreset. archived false leaves archived Lanes out, true lists only them;\nleaving it out leaves them out too, unless status is archived. Read\nlauncher_lanes_get for the values.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -18734,128 +18734,6 @@
     }
   },
   {
-    "name": "launcher_account_limits_get",
-    "title": "Get Launcher account limits",
-    "description": "Read configured account-wide campaign and budget admission ceilings,\nand exposure: what the account has open and committed now, as of the\nlast account scan (observed_at). exposure has open_campaigns,\ncommitted_daily_minor and committed_lifetime_minor (with currency),\nscanned (false: no scan yet, numbers null) and current (false: the scan\nis older than a launch start accepts, so the start scans again). A launch\nfails with account_limit when exposure plus the launch goes over a limit.",
-    "inputSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "ad_account_id": {
-          "format": "uuid",
-          "type": "string"
-        }
-      },
-      "required": [
-        "ad_account_id"
-      ],
-      "type": "object"
-    },
-    "outputSchema": {
-      "additionalProperties": true,
-      "type": "object"
-    },
-    "annotations": {
-      "title": "Get Launcher account limits",
-      "readOnlyHint": true,
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": false
-    },
-    "_meta": {
-      "fastmcp": {
-        "tags": []
-      }
-    }
-  },
-  {
-    "name": "launcher_account_limits_update",
-    "title": "Update Launcher account limits",
-    "description": "Set account ceilings; omit expected version only on initial configuration.",
-    "inputSchema": {
-      "additionalProperties": false,
-      "properties": {
-        "ad_account_id": {
-          "format": "uuid",
-          "type": "string"
-        },
-        "data": {
-          "additionalProperties": false,
-          "description": "Explicit currency exposure ceilings separate from subscription usage.",
-          "properties": {
-            "schema_version": {
-              "const": 1,
-              "default": 1,
-              "type": "integer"
-            },
-            "currency": {
-              "pattern": "^[A-Z]{3}$",
-              "type": "string"
-            },
-            "max_open_campaigns": {
-              "maximum": 1000000,
-              "minimum": 0,
-              "type": "integer"
-            },
-            "max_daily_budget_minor": {
-              "maximum": 9223372036854775807,
-              "minimum": 0,
-              "type": "integer"
-            },
-            "max_lifetime_commitment_minor": {
-              "maximum": 9223372036854775807,
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          "required": [
-            "currency",
-            "max_open_campaigns",
-            "max_daily_budget_minor",
-            "max_lifetime_commitment_minor"
-          ],
-          "type": "object"
-        },
-        "expected_version": {
-          "anyOf": [
-            {
-              "minimum": 1,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "type": [
-            "integer",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "ad_account_id",
-        "data"
-      ],
-      "type": "object"
-    },
-    "outputSchema": {
-      "additionalProperties": true,
-      "type": "object"
-    },
-    "annotations": {
-      "title": "Update Launcher account limits",
-      "readOnlyHint": false,
-      "destructiveHint": true,
-      "idempotentHint": false,
-      "openWorldHint": false
-    },
-    "_meta": {
-      "fastmcp": {
-        "tags": []
-      }
-    }
-  },
-  {
     "name": "launcher_drive_folders_list",
     "title": "List saved Drive folders",
     "description": "List saved workspace folders. Connect Google Drive in Superlaunch first.\nconnection_id is the ID of a Google Drive connection the person made in\nSuperlaunch (Launcher, Imports tab: /app/launchers?tab=imports). No MCP tool\nlists these connections; ask the person for the ID.",
@@ -21927,7 +21805,8 @@
                 "MaximumBudgetIncrease",
                 "CumulativeBudgetIncrease",
                 "MinimumIncreaseInterval",
-                "ProtectedTarget"
+                "ProtectedTarget",
+                "MaximumOpenCampaigns"
               ],
               "type": "string"
             },
@@ -22286,6 +22165,21 @@
           ],
           "type": "object"
         },
+        "MaximumOpenCampaignsSettings": {
+          "additionalProperties": false,
+          "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+          "properties": {
+            "max_open_campaigns": {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_open_campaigns"
+          ],
+          "type": "object"
+        },
         "MinimumIncreaseIntervalSettings": {
           "additionalProperties": false,
           "description": "Minimum time between owner increases.",
@@ -22485,7 +22379,8 @@
             "MaximumBudgetIncrease",
             "CumulativeBudgetIncrease",
             "MinimumIncreaseInterval",
-            "ProtectedTarget"
+            "ProtectedTarget",
+            "MaximumOpenCampaigns"
           ],
           "type": "string"
         },
@@ -22590,6 +22485,9 @@
             },
             {
               "$ref": "#/$defs/ProtectedTargetSettings"
+            },
+            {
+              "$ref": "#/$defs/MaximumOpenCampaignsSettings"
             }
           ]
         }
@@ -22885,6 +22783,21 @@
           ],
           "type": "object"
         },
+        "MaximumOpenCampaignsSettings": {
+          "additionalProperties": false,
+          "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+          "properties": {
+            "max_open_campaigns": {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_open_campaigns"
+          ],
+          "type": "object"
+        },
         "MinimumIncreaseIntervalSettings": {
           "additionalProperties": false,
           "description": "Minimum time between owner increases.",
@@ -23084,7 +22997,8 @@
             "MaximumBudgetIncrease",
             "CumulativeBudgetIncrease",
             "MinimumIncreaseInterval",
-            "ProtectedTarget"
+            "ProtectedTarget",
+            "MaximumOpenCampaigns"
           ],
           "type": "string"
         },
@@ -23189,6 +23103,9 @@
             },
             {
               "$ref": "#/$defs/ProtectedTargetSettings"
+            },
+            {
+              "$ref": "#/$defs/MaximumOpenCampaignsSettings"
             }
           ]
         }
@@ -23534,6 +23451,21 @@
           ],
           "type": "object"
         },
+        "MaximumOpenCampaignsSettings": {
+          "additionalProperties": false,
+          "description": "The most open campaigns of an ad account (not ARCHIVED, not DELETED).",
+          "properties": {
+            "max_open_campaigns": {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_open_campaigns"
+          ],
+          "type": "object"
+        },
         "MinimumIncreaseIntervalSettings": {
           "additionalProperties": false,
           "description": "Minimum time between owner increases.",
@@ -23757,7 +23689,8 @@
             "MaximumBudgetIncrease",
             "CumulativeBudgetIncrease",
             "MinimumIncreaseInterval",
-            "ProtectedTarget"
+            "ProtectedTarget",
+            "MaximumOpenCampaigns"
           ],
           "type": "string"
         },
@@ -23862,6 +23795,9 @@
             },
             {
               "$ref": "#/$defs/ProtectedTargetSettings"
+            },
+            {
+              "$ref": "#/$defs/MaximumOpenCampaignsSettings"
             }
           ]
         }

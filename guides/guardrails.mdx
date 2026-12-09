@@ -1,9 +1,9 @@
 ---
 title: "Set Guardrails"
-description: "Set budget limits and protect campaign or ad-set changes across MCP and AutoRules."
+description: "Set budget limits, limit open campaigns, and protect campaign or ad-set changes across MCP, AutoRules, and the Launcher."
 ---
 
-Use **Guardrails** to check supported Superlaunch actions before they change Meta objects. A policy can limit a budget, limit an increase, or block a protected operation. The same saved policies apply to MCP and AutoRules actions.
+Use **Guardrails** to check supported Superlaunch actions before they change Meta objects. A policy can limit a budget, limit an increase, limit the open campaigns of an ad account, or block a protected operation. The same saved policies apply to MCP and AutoRules actions. The open-campaigns limit also applies to the Launcher.
 
 You need `guardrails.read` to view policies and `guardrails.manage` to create, edit, or delete them. The workspace owner has both permissions. Account access still applies. See [Team access](/workspace/permissions).
 
@@ -27,6 +27,7 @@ To edit a policy, open it, change its settings, and select **Save guardrail**. A
 | `CumulativeBudgetIncrease` | Limit the sum of positive increases within a rolling time window. |
 | `MinimumIncreaseInterval` | Require a minimum time between positive increases for the same budget owner. |
 | `ProtectedTarget` | Block activation, pause, or budget changes for matching direct targets and action sources. |
+| `MaximumOpenCampaigns` | Limit the number of open campaigns in each ad account. |
 
 You can enable more than one policy. An action must pass each applicable check.
 
@@ -51,6 +52,20 @@ A cumulative policy adds positive increases for the same account, budget owner, 
 A minimum-interval policy blocks another positive increase until its interval has passed. An increase at the exact interval boundary can pass. Superlaunch includes pending reservations when it checks these policies, so concurrent requests cannot each spend the same available capacity. A replay of the same request does not add another increase.
 
 Windows and intervals range from 1 second to 30 days. These histories track Superlaunch actions. They do not provide a complete history of changes made in Meta or other tools.
+
+### Maximum open campaigns
+
+`MaximumOpenCampaigns` limits how many open campaigns each ad account can have. Set **Maximum open campaigns** to a whole number from 0 to 1,000,000. With 0, no new campaign is allowed. Without this policy, there is no limit.
+
+A campaign is open when its configured status is not `ARCHIVED` and not `DELETED`. Active and paused campaigns count. A campaign with an unknown status also counts. The count uses the synced campaigns and the campaigns that Superlaunch created or copied since the last sync.
+
+This policy selects campaigns only, so `target_levels` must be `["campaign"]`. When the policy covers all accounts, each account has its own count. A filter selects which campaigns count. A new campaign that the filter does not select is not checked.
+
+Superlaunch checks only a campaign create or a campaign copy. It checks them from every source: MCP, an AutoRules copy action, and the Launcher. A status change, a delete, and ad-set or ad writes are not checked. When the account already has as many open campaigns as the limit, the new campaign is blocked with `maximum_open_campaigns_exceeded`. The decision shows `account_id`, `open_campaign_count`, and `max_open_campaigns`.
+
+When Superlaunch cannot count the open campaigns, it blocks the new campaign with `open_campaign_data_unavailable`. This happens when the account was never synced, or when the filter cannot read a campaign. For example, a name filter cannot check a campaign copy, because the copy has no name yet.
+
+A launch is checked at each campaign create. When a create goes above the limit, Superlaunch blocks that create and the launch stops. The clean-up deletes the objects that the launch made, and the launch ends **Failed** with `guardrail_blocked`. See [Failed launches](/launcher/recovery).
 
 ## Understand budget ownership
 

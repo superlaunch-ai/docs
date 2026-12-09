@@ -27,7 +27,7 @@ On a launch with custom settings or changed values, select **Save as template** 
 
 The review is only a preview. Superlaunch does not keep the preview and does not reserve anything.
 
-Superlaunch makes the plan when the launch starts: now, or at the scheduled time. It uses the Creatives, media files and settings as they are at that time. It also checks the account limits and the budget at that time. If the plan has no ad, the launch ends **Failed** with the code `nothing_to_launch`, and the message says what was left out.
+Superlaunch makes the plan when the launch starts: now, or at the scheduled time. It uses the Creatives, media files and settings as they are at that time. It also checks the budget at that time. If the plan has no ad, the launch ends **Failed** with the code `nothing_to_launch`, and the message says what was left out.
 
 A manual launch can use any Creative again, also a Creative that an earlier launch used.
 
@@ -81,7 +81,7 @@ Each Meta write is a child entry of the launch entry. The entry links to the lau
 3. Read the launch with `launcher_launches_get` until it is completed, failed or cancelled.
 4. Read the created objects with `launcher_launches_objects`.
 
-The preview has `problems` and `warnings`. A problem blocks the launch, and `submittable` is false. Correct the values and preview again. A warning does not block the launch. Examples are ACTIVE status, EU ad sets without a beneficiary and payor, ads that use the default language's text, and the account limits as of the last account scan. Check the warnings before you submit.
+The preview has `problems` and `warnings`. A problem blocks the launch, and `submittable` is false. Correct the values and preview again. A warning does not block the launch. Examples are ACTIVE status, EU ad sets without a beneficiary and payor, and ads that use the default language's text. Check the warnings before you submit.
 
 For a scheduled launch, use `launcher_launches_change_status` with a new `scheduled_at` or with `run_now`. Use `launcher_launches_cancel` to cancel or stop a launch.
 
