@@ -129,10 +129,6 @@
   "navbar": {
     "links": [
       {
-        "label": "Pricing",
-        "href": "https://superlaunch.pro/pricing"
-      },
-      {
         "label": "Support",
         "href": "https://superlaunch.pro/contact"
       }
@@ -147,6 +143,40 @@
     "options": [
       "copy",
       "view"
+    ]
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "Superlaunch",
+        "items": [
+          {
+            "label": "Website",
+            "href": "https://superlaunch.pro/"
+          },
+          {
+            "label": "Pricing",
+            "href": "https://superlaunch.pro/pricing"
+          },
+          {
+            "label": "Contact",
+            "href": "https://superlaunch.pro/contact"
+          }
+        ]
+      },
+      {
+        "header": "Legal",
+        "items": [
+          {
+            "label": "Privacy",
+            "href": "https://superlaunch.pro/privacy.html"
+          },
+          {
+            "label": "Terms",
+            "href": "https://superlaunch.pro/terms.html"
+          }
+        ]
+      }
     ]
   },
   "description": "Set up Superlaunch, manage advertising workflows, and connect AI agents through MCP.",

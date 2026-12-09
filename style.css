@@ -1,0 +1,10 @@
+/* The theme gives the footer up to 7rem of space above and below. Keep it small. */
+#footer.advanced-footer > div {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  gap: 1.5rem;
+}
+
+#footer.advanced-footer > div > div:first-child > div:last-child > div > div {
+  gap: 0.5rem;
+}
