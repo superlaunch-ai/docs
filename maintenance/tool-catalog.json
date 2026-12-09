@@ -24549,16 +24549,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -25012,16 +25002,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -25514,16 +25494,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -25889,16 +25859,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -26235,16 +26195,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -26653,16 +26603,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -28141,16 +28081,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -28734,16 +28664,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -29097,16 +29017,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -29444,16 +29354,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
@@ -29807,16 +29707,6 @@
             }
           ],
           "default": null
-        },
-        "child_results": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/$defs/JsonValue"
-            },
-            "type": "object"
-          },
-          "title": "Child Results",
-          "type": "array"
         }
       },
       "required": [
