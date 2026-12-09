@@ -3,7 +3,7 @@ title: "MCP workflows"
 description: "Use discovery, validation, writes, and result checks in the right order."
 ---
 
-Start a workflow by discovering accessible objects and capabilities. Resolve required IDs, review the proposed change, submit it, then inspect the result.
+Each workflow has the same order: find what you can access, get the IDs, check the planned change, submit it, then read the result.
 
 ## Rank campaign performance
 
@@ -20,15 +20,15 @@ Call `custom_metrics_list` to find an account metric. Prepare a small set of val
 
 ## Create a draft rule
 
-Call `rules_schema`, resolve accounts, and build the full rule definition. Supply a target filter, tasks with actions and optional conditions, and a schedule with time zone. Save as a draft with `dry_run: true`.
+Call `rules_schema`, resolve accounts, and build the full rule definition. Supply a target filter, tasks with actions and optional conditions, and a schedule with time zone. Save it as a draft with `dry_run: true`.
 
-Read the rule back and run its current version in dry-run mode. Review decisions before activation. See [Rules](/guides/rules).
+Read the rule back and run it as a dry run. Check the decisions before you activate the rule. See [Rules](/guides/rules).
 
 ## Prepare a Launcher batch
 
 Call `launcher_discover`, choose an account, and inspect saved creatives and templates. [Upload or import media](/launcher/media) if you need new files.
 
-Select exact saved creative versions, resolve the selection, inspect an existing target where required, and preview the launch. Submit with one stable request key. Poll the launch and operation records, including partial failures.
+Select Creatives or media files, a template and a Destination, and review the resulting ads and budget. Preview the launch with `launcher_launches_preview`, then submit it with one stable request key. Superlaunch makes the plan when the launch starts. Read the launch with `launcher_launches_get` and its Meta objects with `launcher_launches_objects`.
 
 ## Create Meta objects directly
 
@@ -46,19 +46,17 @@ Use `campaigns_duplicate`, `adsets_duplicate`, or `ads_duplicate` to copy an exi
 
 To use a setup in a different account, prepare a new launch with that account's assets and compatible template settings. Check its currency, Pages, pixels, audiences, and permissions before submitting.
 
-For successful Launcher tests, choose **Promote successful tests** and select the source ads. See [Prepare and submit a launch](/launcher/launch).
-
 ## Update existing Meta objects
 
 Use `campaigns_update`, `adsets_update`, or `ads_update` for supported partial changes. Read the current object, select only the fields you intend to change, and run a dry run first. Budget values use account-currency minor units.
 
-Ad content edits require `creative_policy: "replace"`. New creative content can trigger provider review and does not preserve the existing post engagement. Inspect the returned verification state: `simulation`, `confirmed`, or `reconciliation_required`. Read results before retrying an uncertain write.
+Ad content edits require `creative_policy: "replace"`. New creative content can trigger provider review and does not preserve the existing post engagement. A dry run returns `details.simulation: true` and the planned `before` and `after`. A live result has the verification state `confirmed` or `reconciliation_required`. Read results before retrying an uncertain write.
 
 ## Set and check Guardrails
 
 Call `guardrails_capabilities` for current permission grants and settings schemas. Read existing policies with `guardrails_list` before creating another policy. Preview a draft with `guardrails_targets_preview`, then use a stable command request UUID for a policy write. Read the current policy version before `guardrails_update` or `guardrails_delete`.
 
-Direct action and AutoRules execution checks enabled policies again. A denial returns a structured receipt; read it with `actions_get` before a new write. See [Set Guardrails](/guides/guardrails), [Guardrails tools](/mcp/reference/guardrails), and [Activity](/guides/activity).
+Each direct action and each rule action is checked against the enabled policies again when it runs. A denial returns a structured receipt; read it with `actions_get` before a new write. See [Set Guardrails](/guides/guardrails), [Guardrails tools](/mcp/reference/guardrails), and [Activity](/guides/activity).
 
 ## Save a confirmed fact
 

@@ -27,9 +27,9 @@ A daily report and a period ranking answer different questions. Keep the query d
 
 Check the rule status, dry-run setting, schedule, current version, target filter, and task conditions. Inspect the run and activity records for skipped targets or errors. A dry run can record decisions without changing provider state.
 
-## Launch partially failed
+## Launch failed
 
-Read individual operation results. Retry eligible unchanged work or prepare a corrected replacement. Avoid submitting the entire successful and failed set again. See [Recover a launch](/launcher/recovery).
+A launch makes everything or nothing. When a step fails, Superlaunch deletes what the launch made in Meta. Read the error message on the launch page. Correct the cause, then select **Copy settings** to start a new launch. If the clean-up could not delete all objects, select **Try clean-up again**. See [Failed launches](/launcher/recovery).
 
 ## Contact support
 

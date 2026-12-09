@@ -3,31 +3,86 @@ title: "Upload and import media"
 description: "Add images and videos to the shared library or import selected Drive files."
 ---
 
-Add images and videos under **Launcher → Creatives → Import media**, then use them in a [creative](/launcher/creatives).
+Open **Media** to upload images and videos or to import selected Google Drive files. Use them in a [Creative](/launcher/creatives) or select them directly in a [Launch](/launcher/launch).
 
-## Upload a file
+## Upload files
 
-1. Select **Upload files** and choose an image or video.
-2. Select **Upload selected file**.
-3. Keep the page open until the upload finishes.
-4. Check the media item's status and preview before using it.
+1. Open **Media** and select **Upload files**.
+2. Drop your files on the page, or select **Choose files**. The page shows the file types and the size limit: JPEG, PNG, WebP, MP4, or MOV, up to 1 GB each.
+3. Check the list of chosen files. **Your upload** shows the number of files and their total size.
+4. Optional: choose **Tags for every file**. To also add tags from the filenames, turn on **Also add tags from filenames** and check what it reads.
+5. Check the note on each file row. A row shows when the file is already in **Media**.
+6. Select the button that adds the files. It shows the number of files, for example **Add 3 files** or **Upload 3 files**.
+7. Wait for the result. Check any failed file, then select **Retry failed files**.
 
-The upload control shows the file types and size limits. If a thumbnail fails, check the media status and retry the thumbnail before uploading the file again.
+A file is already in **Media** when a Media file has the same name and the same content. A file with the same name and other content uploads as a new file.
+
+- When **Make creatives from these files** is selected, a file that is already in Media is skipped. Select **Keep a copy** on its row to upload it again.
+- Otherwise, the upload keeps another copy of the file.
+
+If a thumbnail fails, select **Retry thumbnail** on the file before you upload the file again.
+
+Through the API or MCP, `duplicate_policy: "reuse_exact"` reuses a saved file that has the same filename and the same file hash. A different name creates a separate library record.
+
+### Group files into creatives
+
+The upload page shows what it read from each name. It groups the files into the Creatives that they will make. Each group shows its Custom ID, the number of variations and files, and the pattern that read them. Each file row shows its variation, language, and aspect ratio. When the name has no aspect ratio, the row shows **Measured on upload**. Select **Filename rules** to change the patterns.
+
+To fix what was read, select files and use **Set for selected files**. You can enter a **Custom ID**, a **Variation**, or a **Language**. The list regroups at once.
+
+With **Make creatives from these files** selected, the **Add** button uploads the files and then makes the Creatives:
+
+- Files with the same Custom ID become one Creative. Inside it, files with the same variation label become one variation.
+- One Creative can hold image variations and video variations. The group line then reads, for example, **2 variations (1 image, 1 video)**.
+- A file that fits no pattern becomes its own Creative and can launch as it is. That Creative has one variation labelled **V1**, is named after the file, and has no copy.
+- A file already in Media is skipped and does not count toward the group.
+- When a pattern reads a name without its last parts (**The last parts can be missing**), the file row says which parts were missing. Check that the name was read correctly.
+
+Tag values from the filenames go to the level where they apply:
+
+- A value that every file of the Creative has becomes a Creative tag.
+- A value that differs between variations becomes a tag of the variations that have it.
+- A value that differs between files of one variation stays on those files only. The review shows a note for it. The note does not block saving.
+
+### Join an existing Creative
+
+If a Creative with that Custom ID already exists, the group shows **Joins** and the Creative's number. The files are added to that Creative as new variations, languages, or files. Its name, tags, copy, and call to action stay as they are. Running the same upload again changes nothing.
+
+To make a new Creative without the Custom ID, select **Keep separate** on the joining group.
+
+When a group cannot join, the result says why and leaves the files in Media:
+
+- A variation can join only with files of its own media type. If a variation of the existing Creative holds images and the new files are videos, those files are left out (code `join_type`). The rest of the group saves.
+- A place that already holds a different file is not overwritten.
+- Uploads find an existing variation by its label, ignoring case.
+
+To upload only, clear **Make creatives from these files**. You can make Creatives later from **Creatives**.
+
+### Carousels, places, and media types
+
+Files with a carousel card number, such as `C01` and `C02`, make a carousel. Card 1 is the first card. The group line reads, for example, **1 variation · 2 cards · 6 files**. A card file without a language serves every language. All files of a carousel need a card number. A group with and without card numbers is not saved (code `card_mixed`).
+
+One variation holds one file for each language, aspect ratio, and card. 1080 × 1350 and 1440 × 1800 are the same place, because both are 4:5. When two files of one upload are for the same place, the first one is kept and the others stay in Media. The review names both files, and the rest of the Creative still saves (code `slot_taken`).
+
+One variation holds one media type. The first file of a variation sets its type. A file of the other type is left out and stays in Media. The review names the file and says why (code `media_type_refused`), and the rest of the group still saves. Name the file for a variation of its own type and upload it again.
 
 ## Import from Google Drive
 
-1. Select **Import from Google Drive**.
-2. Connect your Google account if prompted.
-3. Select the files you want to make available to Superlaunch.
-4. Review the selection and select **Import selected files**.
-5. Check the results for files that need another attempt.
+1. Open **Media** and select **Upload files**.
+2. In the **Google Drive** row, select **Connect Google Drive** if you are not connected yet. If access expired, select **Reconnect Google Drive**.
+3. Select **Choose from Drive**. After you choose local files, this button is **Add from Drive**.
+4. In Google Picker, select the files you want to make available to Superlaunch.
+5. Check the list under **Selected files** and select **Import selected files**.
+6. Check **Import results**. If some files failed, select **Retry failed files**.
 
-Superlaunch can read files you select through Google Picker. Selecting a folder does not give access to all its files or start an import. Select each new batch of files before refreshing the folder browser.
+Superlaunch can read only the files you select through Google Picker. Selecting a folder does not give access to all its files or start an import. Select each new batch of files before refreshing the folder browser.
+
+The Drive tools for AI agents need a `connection_id`. It is the ID of the Google Drive connection that you made on the **Media** page of the Launcher. No MCP tool lists these connections, so give the ID to your assistant.
 
 ## Upload through an AI client
 
-Clients that support the Superlaunch upload picker can accept up to ten files per batch, with a default combined limit of 64 MiB. Ask your assistant to upload your images or videos to the workspace library.
+Clients that support the Superlaunch upload picker accept up to 10 files per batch, with a default combined limit of 64 MiB. Ask your agent to upload your images or videos to the workspace library.
 
-If your client cannot show the picker, use the browser steps above. The assistant can find saved files with `launcher_media_list` and read their details with `launcher_media_get`.
+If your client cannot show the picker, use the browser steps above. The agent can find saved files with `launcher_media_list` and read their details with `launcher_media_get`.
 
-Developers can also use the [signed upload workflow](/mcp/workflows) and [media tool reference](/mcp/reference/actions).
+Developers can also use the [signed upload workflow](/mcp/workflows) and the [media tool reference](/mcp/reference/actions).

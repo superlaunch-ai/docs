@@ -9,36 +9,47 @@ Your workspace owner manages members and their permissions from **Team**. The sa
 
 1. Open **Team** in the correct workspace.
 2. Enter the email address the teammate will use to sign in.
-3. Choose the workspace role and ad-account roles you may assign.
-4. Send the invitation and check its queued, sent, or failed status.
-5. Ask the teammate to accept the email link and verify their email if required.
+3. Choose the workspace role and the ad account roles.
+4. Send the invitation. Its status shows queued, sent, or failed.
+5. Ask the teammate to open the link in the email. They verify their email if Superlaunch asks.
 
-You can resend or revoke a pending invitation. On acceptance, Superlaunch applies the saved roles after it checks current access.
+You can resend or revoke a pending invitation. The teammate gets the saved roles when they accept.
 
-Membership and account access are separate. A teammate can belong to your workspace without permission to read a particular ad account.
+Membership and account access are separate. A teammate can be in your workspace with no access to some ad accounts.
 
 ## Review permissions
 
-Open the member's permissions. Grant the required functions for the relevant ad accounts, such as reading assets or insights, managing rules, or performing provider actions.
+Open the member's permissions. For each ad account, give only the functions that the member needs, for example to read insights, to manage rules, or to change ads in Meta.
 
 Custom metric reads need current account and Insights access. Imports and definition changes have separate account grants. A team manager can issue an API key for selected accounts and operations from **Team → API keys**. The key's issuer must keep their own access. See [Custom metrics API](/reference/custom-metrics-api).
 
-Launcher uses its own read, author, execution, scheduling, and control permissions. Authoring a creative does not imply permission to launch it. Use the available permission definitions in the member editor.
+Launcher has its own permissions to read, to author, to launch, to schedule, and to control. A member who can make a creative cannot launch it without the launch permission. The member editor lists each permission.
 
-Brand and memory access also depend on their scope. A private memory belongs to its author; team, brand, and ad-account memories follow their corresponding access rules.
+Access to brands and memory depends on the scope. A private memory belongs to its author. Team, brand, and ad account memories follow the access to that team, brand, or account.
 
 ## Guardrails permissions
 
-`guardrails.read` permits policy reads and target previews. `guardrails.manage` permits creation, replacement, and deletion, and also permits reads. The workspace owner has both. These grants do not add account visibility. Only the owner can select all accounts through an empty account list; other managers must select explicit visible accounts. See [Set Guardrails](/guides/guardrails).
+- `guardrails.read` lets a member read policies and preview their targets.
+- `guardrails.manage` lets a member create, change, and delete policies. It includes read access.
 
-## MCP access
+The workspace owner has both. These permissions do not show a member more ad accounts. Only the owner can make a policy for all accounts. Other managers select accounts that they can see. See [Set Guardrails](/guides/guardrails).
 
-An MCP connection uses the member who authorized it. `mcp:read` permits read tools; `mcp:write` permits write tools in addition to read access. These scopes do not expand the member's account or functional permissions.
+## AI agent access
 
-Superlaunch rechecks membership, connection status, and target access on tool calls. If access changes, an existing conversation can lose access too.
+An AI agent works for the member who connected it. `mcp:read` allows read tools. `mcp:write` allows write tools and includes read access. The scopes do not give the agent more than the member has.
+
+Superlaunch checks the membership, the connection, and the access to each object on every tool call. If your access changes, a conversation that is open loses that access too.
 
 ## Resolve an access error
 
-Check the workspace, account, member permissions, OAuth scopes, and connection status. If a rule targets several accounts, the member needs the required access to its complete target set.
+Check these items in order:
+
+1. The workspace.
+2. The ad account.
+3. The member's permissions.
+4. The agent's scopes.
+5. The connection status.
+
+If a rule has several ad accounts, the member needs access to all of them.
 
 See [MCP authentication](/mcp/authentication) and [Troubleshooting](/support/troubleshooting).

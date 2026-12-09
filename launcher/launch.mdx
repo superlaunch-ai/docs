@@ -1,48 +1,110 @@
 ---
-title: "Prepare and submit a launch"
-description: "Select an operation, saved content, target, timing, and delivery status."
+title: "Start a launch"
+description: "Choose Creatives, copy, a Destination, a template and a time, then follow the launch to its result in Meta."
 ---
 
-Before you submit, confirm the workspace, ad account, saved creative versions, and campaign settings. A launch can create campaigns and ads in Meta and count toward your workspace usage.
+A launch makes new campaigns, ad sets and ads in one ad account. It does not add ads to an existing ad set. Nothing goes live until you confirm.
 
-## Choose an operation
+Choose the ad account, then select **New launch**. The form has six steps: **Creatives**, **Copy**, **Destination**, **Template**, **Schedule** and **Review**. The side panel shows the values of this launch.
 
-Choose a **Launch type**:
+## Prepare the launch
 
-| Launch type | Use it to |
+1. **Creatives**. Choose the source:
+   - **Saved creatives**: ads you already prepared. Select rows in the table. The **Last launched** column shows when a completed launch last used each Creative.
+   - **Media files**: files from the media library. Under **Group files**, choose **One creative per file** or **Group by filename**. When the launch starts, Superlaunch saves the groups in the library as Creatives. Launching media files needs the Creator role.
+
+   Use **Search by name**, **Type** and **Tags** to filter the table. To take every match, select all rows on the page, then select **Select all N that match**. The launch then takes every item that matches the filter when it runs.
+2. **Copy**. Choose the languages and the language delivery: **Separate ads**, or **One ad with all languages (Meta's dynamic language option)**. Then choose where the copy comes from: **Creative's copy**, **Write for this launch** or **Use from Copy library**. For media files, the choices are **Write the copy** and **Use from Copy library**. **Call to action** replaces the button for this launch only. See [copy and languages](/launcher/copy).
+3. **Destination**. Choose **Saved Destination** and select one or more saved Destinations. Or choose **New Destination**, select the **Kind**, and select **Add Destination**. Superlaunch copies the values into the launch. Select **Edit values** to change them for this launch only. To keep a new Destination in the library, select **Save as a Destination**.
+4. **Template**. Choose **Use a template** or **Custom settings**.
+   - With **Use a template**, choose a template. Its values fill **Template values**. You can change any value for this launch only. The template does not change.
+   - With **Custom settings**, there is no template. You fill in every value.
+
+   Select **Edit** on a part to change it: **Goal**, **Budget**, **Audience**, **Structure**, **Identity** or **Advanced**. The kind of each Destination must be in the template's **Works with** list.
+5. **Schedule**. Enter the **Launch name**, or leave it empty to use the suggestion. Under **When to launch**, choose **Now** or **On a date**. For **On a date**, set the date, time and time zone. To launch again and again, choose **Repeat** and select **Continue as a Lane**. See [Run a Lane](/launcher/schedules).
+6. **Review**. Check the totals: **Campaign**, **Ad sets**, **Ads**, **Budget a day** (or **Lifetime budget**) and **Created as**. The tabs **Ads**, **Ad sets**, **Campaign** and **Left out** show the details. **Left out** lists each item that will not launch, with the reason. If your values are not the same as the template, the review shows **Changed from template** with each change. It does the same for each saved Destination. The review compares with the template as it is now.
+7. Select **Confirm launch**. For a launch on a date, the button is **Schedule launch**.
+
+The **Goal** part has **Create campaigns as**: **Active** or **Paused**. The **Identity** part has the Facebook Page and the Instagram account. Check them before you confirm. Active ads can spend after Meta approves them.
+
+## Save as template
+
+On the **Template** step, select **Save as template** and enter a **Template name**. Superlaunch saves the current values as a new template. Destinations are not part of a template. The launch then uses the new template, so **Changed from template** is empty.
+
+## When the plan is made
+
+The review is only a preview. The side panel shows its counts as **If it ran now**. Superlaunch does not keep the preview and does not reserve anything.
+
+Superlaunch makes the plan when the launch starts: now, or at the scheduled time. It uses the Creatives, media files and settings as they are at that time. It also checks the budget at that time. If the plan has no ad, the launch ends **Failed** with the code `nothing_to_launch`, and the message says what was left out.
+
+A manual launch can use any Creative again, also a Creative that an earlier launch used.
+
+## Launch statuses
+
+| Status | Meaning |
 | --- | --- |
-| Test new creatives | Create a test from saved library content |
-| Promote successful tests | Use results from earlier tests in a new campaign or an existing ad set |
-| Refresh an existing ad set | Add creatives to an ad set you select |
+| **Scheduled** | The launch waits for its time |
+| **Running** | Superlaunch makes the plan and creates the objects in Meta |
+| **Completed** | Meta confirmed every object |
+| **Failed** | A step failed and the clean-up deleted what the launch made, or the clean-up could not delete all of it |
+| **Cancelled** | You cancelled or stopped the launch |
 
-For an existing ad set, review its current settings before submitting. Use `launcher_source_details_get` to read normalized source settings and page through source ads. Use the returned IDs and follow `next_cursor`.
+While a stopped launch deletes its objects, the status shows **Rolling back**. While **Try clean-up again** runs, it shows **Cleaning up**.
 
-Through MCP, call `launcher_discover`, resolve accounts, and use `launcher_targets_list` followed by `launcher_targets_get` when an existing target is required.
+## Change a scheduled launch
 
-## Prepare the inputs
+Open the scheduled launch. You can:
 
-1. Open **Launcher** and choose the ad account.
-2. Select **New launch** and enter a **Launch name**.
-3. Select the operation and template version. Pin exact saved creative versions when you need specific content.
-4. Choose creatives or resolve a collection.
-5. Review grouping, budget, and targeting.
-6. Choose the launch time. Recurring timing is available for **Test new creatives**.
-7. Choose **Create paused** or **Activate after creation**.
+- Select **Change time**, set a new date, time and time zone in the future, and select **Save new time**.
+- Select **Run now** to start the launch at once.
+- Select **Cancel launch**. The launch does not run, and nothing is made in Meta.
 
-Activation can start delivery and spend. Confirm that choice before submission.
+To stop a running launch, select **Stop launch**. The launch makes no more writes. It deletes the campaigns, ad sets and ads that it made so far, and ends **Cancelled**. The finish time shows when the clean-up ends. If the clean-up cannot delete all objects, the launch ends **Failed**. You cannot cancel a completed launch.
 
-## Preview
+## The launch page
 
-Select **Preview (optional)** to check the planned Meta objects, names, estimated usage, and configured budgets. Meta can still reject a request at submission or execution.
+The top of the launch page shows the status, the launch ID, the start time, how long the launch took, and who started it. It has these actions:
 
-Correct missing inputs and review the selection. Submission checks permissions, saved content eligibility, provider state, billing, and limits again.
+- **Open in Activity** opens the launch entry in **Activity**.
+- **Cancel launch** or **Stop launch**, while the launch is scheduled or running.
+- **Copy settings** opens a new launch form with the settings of this launch. Superlaunch does not link the two launches.
 
-## Version reuse
+When the launch failed, the page shows the error message in plain words. See [Failed launches](/launcher/recovery).
 
-Use `selection.creative_versions` to pin exact versions. Use `manual_groups.creative_version_ids` for explicit grouping. Selecting another saved version needs no retest reason. Reusing the same confirmed version requires `retest_reason`; held or uncertain usage cannot be retested. Read current usage before submitting.
+While the launch runs and after it completes, **Created in Meta** lists the campaigns, ad sets and ads that the launch made, with a count for each kind. Each object shows its Meta ID and a link to Ads Manager. Names and status come from the last Meta sync.
 
-## Submit and track
+The **This launch** panel shows what launched, where it went, the settings used, and the run times. The template name shows where the values came from. **Changed from template** and the changes for each Destination compare with the template when the launch was sent. A later template edit does not show here.
 
-Submit the launch once. Your agent should use one stable `request_key` for the intended operation and retain the returned launch ID.
+To launch the same values in another ad account, select **Launch into another account** and choose the account. A new launch starts at the first step with the same creatives, copy and settings. A notice says what to check in the new account. Nothing goes live until you confirm.
 
-Read `launcher_launches_get` and `launcher_run_operations` until you understand the final outcome. A batch can contain both successful and failed operations. See [Recover a launch](/launcher/recovery).
+## The Activity entry
+
+Each launch has one entry in **Activity**. Superlaunch writes it when you confirm the launch. The entry shows:
+
+- The launch name and who started it: a person, an agent, or a Lane with its name.
+- The status, the start time and the finish time.
+- For a failed launch, the error message. It also says that the clean-up deleted the objects, or it lists the objects that are still in Meta, with links.
+- For a completed launch, the counts first, for example **1 campaign · 2 ad sets · 10 ads**. Expand the list to see each campaign, ad set and ad with its Meta ID and a link to Ads Manager.
+
+Each Meta write is a child entry of the launch entry. The entry links to the launch page with **Open launch**, and the launch page links back with **Open in Activity**.
+
+## Through MCP
+
+1. Preview with `launcher_launches_preview`. Nothing is stored.
+2. Submit with `launcher_launches_submit`. Send a `template_id` with the template values, or `null` and your own values. The same `request_key` with the same request returns the same launch. With another request, the call is refused.
+3. Read the launch with `launcher_launches_get` until it is completed, failed or cancelled.
+4. Read the created objects with `launcher_launches_objects`.
+
+The preview has `problems` and `warnings`. A problem blocks the launch, and `submittable` is false. Correct the values and preview again. A warning does not block the launch. Examples are ACTIVE status, EU ad sets without a beneficiary and payor, and ads that use the default language's text. Check the warnings before you submit.
+
+For a scheduled launch, use `launcher_launches_change_status` with a new `scheduled_at` or with `run_now`. Use `launcher_launches_cancel` to cancel or stop a launch.
+
+## Check how launches perform
+
+After a launch, read its results through MCP:
+
+- `launcher_launch_results_list` lists the campaigns, ad sets, and ads of all launches in an ad account.
+- `launcher_performance_query` reports delivery and results for launched objects. Set `request.unit` to group it by ad, ad set, campaign, launch, creative, variation, or media file. Filter it with `request.conditions` and sort it with `request.order_by`.
+- `launcher_performance_preview` takes the same request. It also shows every candidate and the reason it is in the report or not.
+
+The numbers come from the last Meta sync. A creative, variation, or media file appears in the report only after a sync links its ads.

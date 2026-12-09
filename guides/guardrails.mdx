@@ -1,99 +1,167 @@
 ---
 title: "Set Guardrails"
-description: "Set budget limits and protect campaign or ad-set changes across MCP and AutoRules."
+description: "Set budget limits, limit open campaigns, and protect campaign or ad-set changes across MCP, Rules, and the Launcher."
 ---
 
-Use **Guardrails** to check supported Superlaunch actions before they change Meta objects. A policy can limit a budget, limit an increase, or block a protected operation. The same saved policies apply to MCP and AutoRules actions.
+Use **Guardrails** to check supported Superlaunch actions before they change Meta objects. A policy can:
 
-You need `guardrails.read` to view policies and `guardrails.manage` to create, edit, or delete them. The workspace owner has both permissions. Account access still applies. See [Team access](/workspace/permissions).
+- Limit a budget.
+- Limit a budget increase.
+- Limit the open campaigns of an ad account.
+- Block a protected operation.
+
+The same saved policies apply to actions from MCP and from Rules. The open-campaigns limit also applies to the Launcher.
+
+To view policies, you need `guardrails.read` (**View guardrails**). To create, edit, or delete them, you need `guardrails.manage` (**Manage guardrails**). The workspace owner has both permissions. Account access still applies. See [Team access](/workspace/permissions).
 
 ## Create a policy
 
-1. Open **Guardrails** and create a guardrail.
-2. Enter a name and select the policy type.
-3. Select the accounts and target levels. Add filters when you need a narrower selection.
-4. Set the limits or protected operations. Check the budget type and currency.
-5. Review the target preview. Enable the policy and select **Create guardrail**.
+1. Open **Guardrails** and select **New guardrail**.
+2. In **Guardrail details**, enter a **Guardrail name** and choose the **Policy type**. Keep **Enabled** on if the policy must check actions after you save.
+3. In **Target assets**, choose the **Ad accounts**, the **Assets**, and the **Asset level**. To narrow the selection, choose **Only matching assets** and add filters.
+4. In **Policy settings**, set the limits or the **Blocked operations**. For a budget policy, check the **Budget type** and the **Currency**.
+5. Check the summary beside the form. Select **Create guardrail**.
 6. Test a planned action in dry-run mode. Open its [Activity record](/guides/activity) to check the decision.
 
-To edit a policy, open it, change its settings, and select **Save guardrail**. A saved edit applies to the next action check. A preview does not reserve capacity or grant permission to execute. Superlaunch checks current policies and provider facts again before a write.
+Select **How guardrail checks work** for an example of the selected policy type.
+
+To edit a policy, select its name or the edit button in the list. Change its settings and select **Save changes**. You cannot change the policy type of a saved policy. Use the switch in the **Status** column to enable or disable a policy. To delete a policy, open **More actions** and select **Delete**. You cannot undo a delete.
+
+A saved edit applies to the next action check. Superlaunch checks the current policies again before each write. The check uses synced account data and the writes that Superlaunch accepted since the last sync. A change made in Ads Manager counts after the next sync, up to about 15 minutes later.
+
+Through MCP, `guardrails_targets_preview` shows which targets a selection matches. A preview does not reserve capacity or give permission to run an action.
 
 ## Choose a policy type
 
 | Policy type | Check |
 | --- | --- |
-| `MaximumBudget` | Limit each budget owner or the selected budget total for each account. |
-| `MaximumBudgetIncrease` | Limit one positive increase by amount, percentage, or both. |
-| `CumulativeBudgetIncrease` | Limit the sum of positive increases within a rolling time window. |
-| `MinimumIncreaseInterval` | Require a minimum time between positive increases for the same budget owner. |
-| `ProtectedTarget` | Block activation, pause, or budget changes for matching direct targets and action sources. |
+| **Maximum budget** (`MaximumBudget`) | Limit each budget owner, or the selected budget total of each account. |
+| **Maximum budget increase** (`MaximumBudgetIncrease`) | Limit one positive increase by amount, percentage, or both. |
+| **Cumulative budget increase** (`CumulativeBudgetIncrease`) | Limit the sum of positive increases within a rolling time window. |
+| **Minimum increase interval** (`MinimumIncreaseInterval`) | Require a minimum time between positive increases for the same budget owner. |
+| **Protected target** (`ProtectedTarget`) | Block activation, pause, or budget changes for matching direct targets and action sources. |
+| **Maximum open campaigns** (`MaximumOpenCampaigns`) | Limit the number of open campaigns in each ad account. |
 
-You can enable more than one policy. An action must pass each applicable check.
+You can enable more than one policy. An action must pass each policy that applies to it.
 
 ### Maximum budget
 
-Choose **Each budget** to check a campaign or ad-set budget on its own. Choose **Account total** to check the total across matching budget owners in each account. Separate accounts have separate totals. Daily and lifetime budgets have separate totals. Superlaunch does not convert currencies.
+Under **Limit applies to**, choose one option:
 
-By default, a proposed budget must stay below the limit. Turn on **Allow equality with the limit** if the proposed value may equal it. For example, with a USD 100 limit, equality off blocks USD 100; equality on allows USD 100 and blocks USD 100.01.
+- **Each budget** checks each campaign or ad set budget on its own.
+- **Account total** checks the total of the matching budget owners in each account. Each account has its own total. Daily and lifetime budgets have separate totals.
 
-For account totals, choose active budgets or all budgets. Active means the owner's configured status and its parent campaign's configured status are `ACTIVE`. A temporary delivery restriction does not release capacity. All budgets includes paused owners and paused parent campaigns. Archived or deleted objects do not contribute.
+Superlaunch does not convert currencies.
+
+By default, a proposed budget must stay below the limit. Turn on **Allow equality with the limit** if the proposed value can equal the limit. For example, with a USD 100 limit:
+
+- With equality off, USD 100 is blocked.
+- With equality on, USD 100 is allowed and USD 100.01 is blocked.
+
+For **Account total**, choose what to count under **Count budgets for**:
+
+- **Active assets**: the owner and its parent campaign both have the configured status `ACTIVE`. A temporary delivery restriction does not release capacity.
+- **All assets, including paused assets**: paused owners and paused parent campaigns also count.
+
+Archived or deleted objects never count.
+
+A copy takes the budget of its source, and Superlaunch checks that budget. A name filter counts the copy as matching, because the copy has no name yet.
 
 ### Increase amount, percentage, or both
 
-With an amount limit of USD 20, an increase from USD 100 to USD 120 passes; USD 120.01 fails. With a 10% limit, USD 100 to USD 110 passes; USD 110.01 fails. Equality passes for increase limits.
+Under **Limit increase by**, choose **Percentage**, **Amount**, or **Both**.
 
-When you set both limits, the increase must pass both. The percentage uses the current budget before the action. An unavailable or nonpositive baseline cannot pass a percentage check. API and MCP percentages use decimal strings, such as `"10"` or `"2.5"`.
+- With an amount limit of USD 20, an increase from USD 100 to USD 120 passes. An increase to USD 120.01 fails.
+- With a 10% limit, an increase from USD 100 to USD 110 passes. An increase to USD 110.01 fails.
+
+An increase equal to the limit passes. With **Both**, the increase must pass both limits. The percentage uses the current budget before the action. If that budget is unknown, zero, or negative, the percentage check fails. In the API and MCP, percentages are decimal strings, such as `"10"` or `"2.5"`.
 
 ### Cumulative increase and minimum interval
 
-A cumulative policy adds positive increases for the same account, budget owner, and budget type during its rolling window. Decreases do not cancel earlier increases. Equality with the cumulative amount passes.
+A cumulative policy adds the positive increases for the same account, budget owner, and budget type during its **Rolling window**. Decreases do not cancel earlier increases. A total equal to the limit passes.
 
-A minimum-interval policy blocks another positive increase until its interval has passed. An increase at the exact interval boundary can pass. Superlaunch includes pending reservations when it checks these policies, so concurrent requests cannot each spend the same available capacity. A replay of the same request does not add another increase.
+A minimum-interval policy blocks another positive increase until the **Minimum interval** has passed. An increase at the exact end of the interval can pass.
 
-Windows and intervals range from 1 second to 30 days. These histories track Superlaunch actions. They do not provide a complete history of changes made in Meta or other tools.
+Superlaunch counts pending reservations when it checks these policies. Two requests at the same time cannot both use the same remaining capacity. A replay of the same request does not add another increase.
+
+Windows and intervals range from 1 second to 30 days. These histories track Superlaunch actions only. They do not include all changes made in Meta or in other tools.
+
+### Maximum open campaigns
+
+`MaximumOpenCampaigns` limits how many open campaigns each ad account can have. Set **Maximum open campaigns** to a whole number from 0 to 1,000,000. With 0, no new campaign is allowed. Without this policy, there is no limit.
+
+A campaign is open when its configured status is not `ARCHIVED` and not `DELETED`. Active and paused campaigns count. A campaign with an unknown status also counts. The count uses the synced campaigns and the campaigns that Superlaunch created or copied since the last sync.
+
+This policy selects campaigns only, so `target_levels` must be `["campaign"]`. When the policy covers all accounts, each account has its own count. A filter selects which campaigns count. A new campaign that the filter does not select is not checked.
+
+Superlaunch checks only a campaign create or a campaign copy. It checks them from every source: MCP, a copy action in a rule, and the Launcher. It does not check a status change, a delete, or an ad set or ad write.
+
+When the account already has as many open campaigns as the limit, the new campaign is blocked with `maximum_open_campaigns_exceeded`. The decision shows `account_id`, `open_campaign_count`, and `max_open_campaigns`.
+
+When Superlaunch cannot count the open campaigns, it blocks the new campaign with `open_campaign_data_unavailable`. This happens only when the account was never synced. A campaign that the filter cannot read yet counts as matching. For example, a campaign copy has no name until Meta names it, so a name filter counts it. The count is never too low.
+
+A launch is checked at each campaign create. When a create goes above the limit, Superlaunch blocks that create and the launch stops. The clean-up deletes the objects that the launch made, and the launch ends **Failed** with `guardrail_blocked`. See [Failed launches](/launcher/recovery).
 
 ## Understand budget ownership
 
-A campaign with campaign budget optimization (CBO) owns the budget. Its ad sets do not add the same budget to an account total again. With ad-set budget optimization (ABO), each ad set owns its budget. A campaign without its own budget adds no separate campaign budget.
+A campaign with campaign budget optimization (CBO) owns the budget. Its ad sets do not add the same budget to an account total again. With ad set budget optimization (ABO), each ad set owns its budget. A campaign without its own budget adds no campaign budget.
 
-Choose `campaign`, `adset`, or both as needed. An ad-set-only budget selection covers ad-set-owned budgets; select campaign owners when you need CBO coverage. The ownership level and the budget type are independent: a campaign or an ad set can own a daily or lifetime budget. Budget checks resolve the actual owner, even when the action targets a child object.
+Choose **Campaign budgets**, **Ad set budgets**, or both. An ad set selection covers only budgets that ad sets own. To cover CBO budgets, select campaign budgets. The owner level and the budget type are separate: a campaign or an ad set can own a daily or a lifetime budget.
 
-A pure pause or a decrease can reduce exposure and can pass budget-limit policies. A `ProtectedTarget` policy can still block it. A patch that pauses a target and changes its budget is a budget change, so a protected pause or budget-change rule can block that patch.
+**Each budget** checks only the budget of the object that the action changes. For example, activating a campaign does not check the budgets of its ad sets. Use **Account total** to cover such changes.
+
+A pause or a decrease alone can pass budget-limit policies, because it reduces exposure. A **Protected target** policy can still block it. A patch that pauses a target and changes its budget is a budget change. A protected pause or budget-change policy can block that patch. A patch that sends the current budget value again is not a budget change.
 
 ## Select current and future targets
 
-Filters describe a selection, rather than a saved list of object IDs. New objects that match the selection can fall under the policy. Superlaunch checks metadata before and after a proposed change. Renaming an object out of a protected selection does not bypass that check.
+Filters describe a selection. They are not a saved list of object IDs. New objects that match the selection can come under the policy. Superlaunch checks the object before and after a proposed change. Renaming an object out of a protected selection does not bypass that check.
 
-Supported fields are `id`, `name`, `status`, and `effective_status`. ID and name support equality, inequality, contains, not-contains, starts-with, and ends-with. Status fields support equality and inequality. Combine filters with AND or OR. An empty root AND group selects the whole chosen level.
+Each filter has a **Field**, a **Condition**, and a **Value**. The fields are **Name**, **ID**, **Configured status**, and **Effective status** (`name`, `id`, `status`, and `effective_status`).
 
-For ad-set-only selections, you can filter the parent campaign through the ancestor scope. Use the [capabilities tool](/mcp/reference/guardrails#guardrails-capabilities) for supported status values and exact filter bounds.
+- **Name** and **ID** support **is**, **is not**, **contains**, **does not contain**, **starts with**, and **ends with**.
+- The status fields support **is** and **is not**.
 
-Only the workspace owner can select all accounts through an empty `account_ids` list. Other policy managers must select explicit accounts that they can read. A policy preview shows authorized account scope and may lag provider changes. Treat it as a selection check, not execution approval.
+Combine filters with **AND (all)** or **OR (any)**. Select **Add filter** or **Add group** to add more. An empty top-level AND group selects the whole chosen level.
+
+For an ad set selection, you can filter by the parent campaign. These fields start with **Parent campaign**. Use the [capabilities tool](/mcp/reference/guardrails#guardrails-capabilities) for supported status values and exact filter limits.
+
+Only the workspace owner can select **All workspace accounts**, which is an empty `account_ids` list. Other policy managers must select accounts that they can read. A preview shows only the accounts that you can access, and it can be behind recent provider changes. Use it to check the selection. It does not approve an action.
 
 ## Protect operations and action sources
 
-For `ProtectedTarget`, select **Blocked operations**:
+For **Protected target**, select the **Blocked operations**:
 
-- `activate`: block activation.
-- `pause`: block pausing.
-- `change_budget`: block budget writes, including decreases and patches that change both status and budget.
+- **Activate** (`activate`): block activation.
+- **Pause** (`pause`): block pausing.
+- **Change budget** (`change_budget`): block budget writes, including decreases and patches that change both status and budget.
 
-Choose **All sources** to cover current and future Superlaunch action sources. Choose **Selected sources** to select MCP (`mcp`), Rules (`rule`), or Automation (`automation`). Superlaunch determines the source from the execution context. An agent cannot set its own source in a direct action request.
+Under **Action sources**, choose one option:
 
-Protected selections apply to direct campaign or ad-set targets. Budget-limit policies use budget owners. Check both when you need protection for a hierarchy.
+- **All sources** covers current and future Superlaunch action sources.
+- **Selected sources** covers only the sources you select: **MCP** (`mcp`), **Rules** (`rule`), or **Automation** (`automation`).
+
+Superlaunch sets the source from where the action runs. An agent cannot set its own source in a direct action request.
+
+Protected selections apply to campaigns or ad sets that the action targets directly. Budget-limit policies apply to budget owners. To protect a hierarchy, check both.
 
 ## Review a blocked action
 
-In **Activity**, a guardrail rejection has status **Denied**. Open the record to inspect the policy ID and version, reason code, observed and required values, action target, and budget-owner or account subject.
+In **Activity**, a guardrail rejection has the status **Denied**. Open the record to see:
 
-MCP returns `isError: true` with a structured receipt. A blocked write has `status: "denied"`, `provider_side_effects: false`, and a `guardrails` decision. Read it through `actions_get` using `activity_id`. The receipt read succeeds even when the original action was denied. See [MCP Guardrails reference](/mcp/reference/guardrails).
+- The policy ID and version.
+- The reason code.
+- The observed and required values.
+- The action target.
+- The budget owner or account that was checked.
 
-A denied action with no provider side effect does not consume an action charge. Its retry with the same request ID returns the saved receipt. Use a new request ID only for a new action after you resolve the cause. For partial or uncertain provider results, inspect the child results and reconciliation state before another write.
+MCP returns `isError: true` with a structured receipt. A blocked write has `status: "denied"`, `provider_side_effects: false`, and a `guardrails` decision. Read it through `actions_get` with the `activity_id`. This read succeeds even when the original action was denied. See [MCP Guardrails reference](/mcp/reference/guardrails).
+
+A denied action with no provider side effect does not use an action charge. A retry with the same request ID returns the saved receipt. Use a new request ID only for a new action, after you fix the cause. If a provider result is partial or uncertain, check the child results and the reconciliation state before another write.
 
 ## Limits
 
-Guardrails check supported actions executed through Superlaunch. They do not impose a Meta account spending limit, measure actual spend, or stop changes made outside Superlaunch. Provider changes can affect the current facts used by the next check.
+Guardrails check supported actions that run through Superlaunch. They do not set a Meta account spending limit, measure actual spend, or stop changes made outside Superlaunch. Provider changes affect the next check after the next sync.
 
-When Superlaunch cannot obtain facts needed for an applicable policy, it blocks the write. Disabling a policy stops its future checks; it does not undo earlier provider changes. Keep Meta permissions, budget settings, and account monitoring in place.
+When Superlaunch cannot get the facts that a policy needs, it blocks the write. Disabling a policy stops its future checks. It does not undo earlier provider changes. Keep your Meta permissions, budget settings, and account monitoring in place.
 
 For integrations, use the [workspace HTTP API](/reference/guardrails-api) or the [seven MCP tools](/mcp/reference/guardrails).

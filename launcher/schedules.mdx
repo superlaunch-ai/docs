@@ -1,33 +1,118 @@
 ---
-title: "Schedule recurring launches"
-description: "Set recurring timing, selection behavior, and batch limits."
+title: "Run a Lane"
+description: "Launch new content from the library on a schedule or when you run the Lane."
 ---
 
-A recurring schedule prepares launches from saved configuration. You need scheduling access as well as the permissions required for the launch.
+A Lane launches new content again and again in one ad account. Each run takes a batch from its source and makes one launch with it. Each Lane launch is a normal launch: it makes everything or nothing. See [Start a launch](/launcher/launch).
 
-## Create a schedule
+## Set up a Lane
 
-1. Open launch setup.
-2. Choose **Test new creatives** and a saved template version.
-3. Choose a collection and review its selection behavior.
-4. Select recurring timing.
-5. Set the frequency, time, and **Schedule time zone**.
-6. Set the batch count and budget limits.
-7. Review whether created objects stay paused or activate.
-8. Save the schedule.
+Select **New Lane**. You can also choose **Repeat** on the **Schedule** step of a new launch and select **Continue as a Lane**. The Lane then starts with the values of that launch.
 
-The schedule time zone determines when the recurring job starts. Provider delivery settings in the template are separate.
+The Lane setup has the same six steps as a launch: **Creatives**, **Copy**, **Destination**, **Template**, **Schedule** and **Review**.
 
-## Check saved settings
+1. **Creatives**. Choose **Saved creatives** or **Media files**, then choose **Which of them** and set the filters. See [Source and filters](#source-and-filters).
+2. **Copy**. Choose the languages, the language delivery and where the copy comes from. See [copy and languages](/launcher/copy) and the [Copy library](/launcher/copy-library).
+3. **Destination**. Choose saved Destinations or add a new one. The Lane keeps its own copy of each Destination.
+4. **Template**. Choose **Use a template** or **Custom settings**. The Lane keeps its own copy of the template values. A later edit of the template or a Destination does not change the Lane. Select **Save as template** to save the Lane's values as a new template.
+5. **Schedule**. Enter the **Lane name**, choose when the Lane runs, and set the run size. See [Trigger and run size](#trigger-and-run-size).
+6. **Review**. Check what the Lane would launch now.
+7. Select **Save and turn on**, or **Save, keep off** to save the Lane paused.
 
-The schedule uses specific template and collection versions. Review them before saving; editing a template later does not update the version selected by the schedule. Runs that have already started keep their original settings.
+## Source and filters
 
-Superlaunch skips overlapping and missed runs. Each new run checks saved creative eligibility, access, billing, and limits before launching.
+Choose **Saved creatives** or **Media files** as the source. **Saved creatives** picks up saved Creatives that match. **Media files** launches files from the media library, grouped into ads by the Lane.
 
-## Pause, edit, and inspect
+Set the filters:
 
-Open the schedule to inspect its current status and recent work. Read its lock version before an MCP update. Use `launcher_schedules_change_status` to change status and `launcher_schedules_update` to revise configuration.
+- **Name contains** matches the Creative's name or Custom ID, or the file name. It ignores case.
+- **Type** limits Creatives to **Image**, **Video**, **Carousel** or **Flexible**. Leave it empty to launch every type that the template allows. A media Lane has no **Type** filter.
+- **Tags** matches a Creative when its own tags or the tags of any of its variations match. The Lane then launches only the variations whose combined tags match. The combined tags of a variation are the Creative's tags plus its own. A variation tag replaces a Creative tag of the same tag group.
 
-Read the resulting launch and operation records after an occurrence. If it fails, review the reason before re-enabling or retrying.
+Without a filter, each Creative or file of the workspace can match. **Matches now** shows how many match and how many go into one launch.
 
-See [Launcher MCP tools](/mcp/reference/launcher-schedules) for exact schedule fields.
+Each variation becomes one ad per language, or one ad with all its languages when the Lane uses **One ad with all languages (Meta's dynamic language option)**. Its aspect ratios go inside each ad.
+
+A Lane that starts from chosen Creatives or files has a fixed list. A fixed list does not get new content. Select **Change to a rule** to use filters.
+
+## Which of them
+
+**Which of them** sets how old the content can be:
+
+| Choice | What the Lane launches |
+| --- | --- |
+| **New since the last run** | Content made after you save the Lane. This is the default |
+| **New since a date** | Content made on or after the date in **Made after** |
+| **All that match** | All content that matches |
+
+Only the creation time of the Creative or media file counts. A tag that you add later does not make old content new. When you edit a saved Lane, the choice shows as **New since a date** with its date. The date stays the same unless you change it.
+
+## Leave out already launched
+
+The **Leave out already launched** switch is next to the filters. It is on by default.
+
+- With saved creatives, the Lane skips Creatives that a launch in this ad account already launched.
+- With media files, the Lane skips files that a launch in this ad account already launched: the same file in the same language.
+
+Completed launches count. Scheduled and running launches also count, so two launches do not take the same content at the same time. Failed and cancelled launches do not count, so the Lane tries their content again at its next run. Turn the switch off to launch the same content again.
+
+## Trigger and run size
+
+Under **When the Lane runs**, choose the trigger:
+
+- **On a schedule** runs the Lane at the times you pick. Under **Repeats**, choose **Every day**, **Weekdays (Mon to Fri)**, **Chosen days of the week**, **Every few hours**, **One day of each month** or **Custom (cron expression)**. Then set the time and the **Time zone**.
+- **Only when I run it** runs the Lane only when you select **Run now** on the Lane page. An agent can also start a run.
+
+**Run now** also works for a Lane that runs on a schedule.
+
+A Lane runs at most once every 15 minutes. The presets always follow this rule. With **Custom (cron expression)**, the save is refused when two runs can be less than 15 minutes apart. The message says how often the schedule runs, for example **This schedule can run every 5 minutes**. Use at least 15 minutes between runs, for example `*/15 * * * *`. The check also counts the days when the clocks change in the Lane's time zone. **Run now** and delayed launches have no such limit.
+
+Under **Run size**, each run takes every ready Creative by default. To set a limit, turn on **Limit each run** and enter the number in **Take at most**. With more ready, the next run takes the rest. Under **Advanced**, **Wait until at least** sets how many must be ready before a run launches. With fewer ready, the run launches nothing, and Activity shows the reason.
+
+## Review
+
+The review, titled **If the Lane ran now**, is a preview. Each run makes its own plan. The totals are **Match now**, **Creatives a run**, **Runs**, **Budget a day** and **Ads created as**. The tabs **Ads**, **Ad sets**, **Campaigns** and **Left out** list the ads that would launch and the ones that would not, with the reason. Each ad shows where its copy comes from.
+
+If a run would fail with these settings, the review says so. You can still save a Lane that does not have enough ready content.
+
+## Runs
+
+Each run selects the batch. When the batch is ready, the run makes one launch with only the selected items. The launch starts at once and has a link to its Lane. Ads start active or paused as the Lane's template values say.
+
+When nothing is ready, the run makes no launch. Its entry says why, for example **Nothing to launch: 0 new Creatives match** or **Minimum 3 ready, 1 found**.
+
+If a Lane launch fails, the clean-up deletes what it made in Meta. The Lane tries the same content again at its next run. See [Failed launches](/launcher/recovery).
+
+## The Lane page
+
+The top of the page shows the status, the trigger, the creation time and the last launch. The actions are **Edit Lane**, **Duplicate**, and a menu with **Pause** or **Resume** and **Archive**.
+
+- **Next run** shows what the next run takes, for example **3 creatives → 8 ads**, and when it runs. Its tabs list the queue, for example **Ads to launch**, **Needs fixing** and **Already launched**. To run the Lane once, select **Run now** and confirm in the dialog, for example with **Launch 3 creatives**.
+- **Runs** lists each run, newest first: the time and trigger, the content, the result, and the launch or the reason when nothing launched. Select **Open launch** to open its launch.
+- **Summary** shows the **Trigger**, **Next run**, **Content**, **Ready now**, **Skip rule**, **Batch**, **Last launch** and **Copy**, then the template values and the Destinations.
+- **History** lists each save of the Lane: who saved it (a person or an agent), when, and what changed, also inside its settings.
+
+Each run also has an entry in **Activity**. A run that launched links to its launch. The launch entry lists the Meta objects. A failed run shows the launch error and that the clean-up deleted the objects.
+
+## Take new template or Destination values
+
+The Lane keeps its own copy of the values. When the template or a saved Destination changed after the Lane copied it, **Summary** shows **Template changed** or **Changed since**. Select **Review** next to it. The **Update from template** or **Update from Destination** dialog shows the differences between the Lane and the preset. Select the copy button, for example **Copy 2 changes**, to copy the preset values into the Lane and save it. Other values stay as they are, and **History** records the update.
+
+## Edit, pause, duplicate or archive
+
+- **Edit Lane** opens the same steps. The side panel lists the unsaved changes, and **Undo** reverts one. Select **Save changes**, or **Check the next run first** to see the review. Changes apply from the next run.
+- **Pause** stops all runs, also **Run now**. **Resume** starts the Lane again.
+- **Duplicate** opens a new Lane with the same values. Save it as a new Lane. The copy has no link to the first Lane.
+- **Archive** stops all future runs. Its launches stay. To run an archived Lane again, duplicate it.
+- When a Destination of the Lane is archived, the Lane is paused. Select **Open Settings** and choose another Destination.
+- A Lane saved before the 15-minute rule keeps its shorter schedule. It still runs, and you can pause it, archive it and save its other settings. The Lane shows a warning. To change its schedule, or to resume it after a pause, use at least 15 minutes between runs.
+
+A Lane runs for the user who created it, also when an agent created it. Keep that user's workspace access and account connection active.
+
+## Through MCP
+
+Use `launcher_lanes_create` and `launcher_lanes_update` with the whole Lane, and `launcher_lanes_preview` or `launcher_lanes_queue` to see what the next run would launch. Use `launcher_lanes_run_now` to run it once. Read the runs with `launcher_lanes_runs` and the saves with `launcher_lanes_history`. `launcher_lanes_duplicate` makes a paused copy whose content starts at the time of the copy.
+
+In the Lane data, `starts_from` is the **Which of them** choice: leave it out for **New since the last run** (the save time), send a date for **New since a date**, or send `null` for **All that match**. `repeats.skip_launched` is **Leave out already launched**. `batch.minimum_ready` and `batch.maximum` are the run size.
+
+A save refuses a schedule that runs more often than every 15 minutes, with the reason on `data.trigger.cron_expression`. `launcher_capabilities` returns the limit as `limits.lane_schedule_min_interval_minutes`. A Lane saved before the rule lists the warning in `warnings`.

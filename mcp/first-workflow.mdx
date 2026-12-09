@@ -3,7 +3,7 @@ title: "Your first MCP workflow"
 description: "Verify access and ask your agent for a read-only performance check."
 ---
 
-[Connect your client](/mcp/connect), then ask your assistant to check campaign performance. This exercise reads reports without changing ads.
+[Connect your agent](/mcp/connect), then ask it to check campaign performance. This exercise reads reports only. It changes no ads.
 
 ## 1. Choose an account
 
@@ -15,11 +15,11 @@ Choose an account from the result. If two accounts have the same name, ask for t
 
 > For this account, show daily campaign spend, impressions, and clicks for the last seven complete days. Check which metrics Superlaunch supports first. State the dates, currency, and time zone, and tell me if any results are missing.
 
-The assistant uses `insights_capabilities` to check supported reports, then `insights_query` to read the data. If the result spans several pages, it needs to read each page before presenting a complete report.
+The agent uses `insights_capabilities` to check the supported reports, then `insights_query` to read the data. If the result has several pages, the agent must read each page before it gives a complete report.
 
 ## 3. Check the answer
 
-Confirm that the report uses the account and dates you selected. Ask the assistant to explain any missing data or warnings before drawing conclusions.
+Check that the report uses the account and the dates that you selected. Ask the agent to explain missing data or warnings before you draw conclusions.
 
 You can follow up with:
 

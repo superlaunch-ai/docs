@@ -212,7 +212,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## brands_update
 
-Update mutable fields on one writable brand. Supply a fresh request_id UUID and at least one field. Reuse the request_id with the same brand and payload to safely retry; changed payloads conflict. Empty markets or languages clear those lists. Use kit to partially update messaging, voice, colors, or typography; a changed kit creates an immutable version. kit.positioning is required when no active kit exists.
+Update mutable fields on one writable brand. Supply a fresh request_id UUID and at least one field. Reuse the request_id with the same brand and payload to safely retry; changed payloads conflict. Empty markets or languages clear those lists. Use kit to partially update messaging, voice, colors, or typography; a changed kit creates an immutable version. kit.positioning is optional; an empty string clears it.
 
 **Access:** `mcp:read` and `mcp:write`. Workspace and target permissions also apply.
 
@@ -337,7 +337,6 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                   "anyOf": [
                     {
                       "maxLength": 300,
-                      "minLength": 1,
                       "type": "string"
                     },
                     {

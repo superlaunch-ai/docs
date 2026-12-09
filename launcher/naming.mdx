@@ -1,0 +1,59 @@
+---
+title: "Configure naming"
+description: "Parse filenames and preview names for planned Meta objects."
+---
+
+The Naming page has three tabs: **Launch names**, **Creative names** and **Media files**. Each one applies to the whole workspace.
+
+## Read your filenames
+
+Open **Media files** to set the **Filename rules**. A pattern reads the names of your media files.
+
+1. Enter an **Example filename** and the **Separator**, then select **Split the filename into parts**.
+2. For each part, choose the **Meaning**, and choose the **Tag** it adds, if any.
+3. In **Test a filename**, type one of your filenames, or select **Choose from library**, and check how it is read.
+4. Select **Save filename rules**.
+
+Files that do not fit the pattern are still uploaded. To add filename tags to new files, select **Also add tags from filenames** when you upload.
+
+If parts with fixed text between them cannot describe your names, select **Regular expression**. It must match the whole name, and each named group, such as `(?P<concept>[^_]+)`, becomes a part. Look-around and back-references are not supported.
+
+## Name campaigns, ad sets and ads
+
+Open **Launch names**. In **Choose what to name**, choose **Campaign**, **Ad set** or **Ad**, then build the name from parts. **Example** shows the name for your latest launch. Select **Change the example values** to try other values. For optional sections, check an example with the value present and one with it missing. Select **Save launch names**, then review the resulting names in the Launch hierarchy.
+
+Campaign and ad set names can also use values of the ads inside: creative, concept, format, size, language, variation, call to action, parts read from filenames, and tags. Campaign names can use the audience type, event and placement of their ad sets. One shared value is written as it is, and two or three are joined with a plus sign. With four or more, the name shows the first two and how many more there are. To give each concept its own campaign, split campaigns by the concept tag in the template.
+
+## Use several filename patterns
+
+Keep one pattern for each way your files are named. In **Filename rules**, select **+ Add pattern** to add another. A workspace can hold up to ten patterns. Select **Turn off** to stop a pattern from reading names. With no pattern turned on, no filename is read automatically.
+
+Superlaunch tries the patterns in the order shown, and the first pattern a name fits reads it. Put your current naming first and older naming below it. The result shows which pattern read each name. A name that fits no pattern is still uploaded and becomes its own Creative.
+
+Parts of a name can have these meanings:
+
+| Part | What it reads |
+| --- | --- |
+| Custom ID | Your own ID for a Creative, such as `CR101`. Files with the same Custom ID belong to one Creative. |
+| Variation | A label for one variation of that Creative, such as `V2` or `hook1`. The label is kept as written: `v01` stays `v01`. |
+| Carousel card | The card number, digits only. Write the letter in the pattern: `C{card}` reads `C01` as card 1. Files with a card number make a carousel. |
+
+Older digit-only parts for the creative number and variation number still work. The app marks them as **(older)**.
+
+### Make a part optional
+
+Select **Optional** for the part. In **Edit as text**, this puts square brackets around the part and its separator. For example, `{creative-id}__{variation}__[{language}__]C{card}__{ratio}.{ext}` reads `CR520__B__EN__C01__1x1.jpg` with the language EN, and `CR520__B__C02__1x1.jpg` without a language. A file without a language serves every language. A pattern can have up to four optional sections, and each section needs at least one part.
+
+### Let the last parts be missing
+
+Select **The last parts can be missing** on a pattern that names some parts only sometimes. For example, `{creative-id}_{variation}_{concept}_{language}.{ext}` reads `CR101_hook1_TTYA.mp4` and leaves the language empty.
+
+A shorter name still needs at least two parts besides the file extension. So `CR101_hook1.mp4` fits and `CR101.mp4` does not. Keep a pattern with this option last in the list. It fits many names, so it would read files meant for the patterns below it.
+
+This option can also misread a name. For example, `{creative-id}-{variation}-{concept}-{ratio}-{language}.{ext}` with it reads `window-light-final.jpg` as Custom ID `window`. The upload review warns for each file read without its last parts. To make only one part optional, use **Optional** instead.
+
+## Use MCP
+
+Save patterns only as the `filename_patterns` list, each with its own `mappings`. A naming scheme with the older top-level fields `filename_pattern`, `filename_syntax` or `mappings` is refused.
+
+Use the same fields through the `launcher_naming_get`, `launcher_naming_update`, `launcher_naming_preview` and `launcher_media_filename_preview` tools. The [account naming code](/mcp/reference/launcher-library#launcher-account-naming-code-get) has its own pair of tools.

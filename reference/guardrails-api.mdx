@@ -74,6 +74,7 @@ This sample allows a daily budget increase of at most 10% and USD 20. Replace th
 | `CumulativeBudgetIncrease` | `budget_type`, `max_increase`, and `window_seconds`. |
 | `MinimumIncreaseInterval` | `budget_type` and `interval_seconds`. |
 | `ProtectedTarget` | `operations` from `activate`, `pause`, and `change_budget`; optional `initiator_types` from `mcp`, `rule`, and `automation`. Omit the source list to cover all sources. |
+| `MaximumOpenCampaigns` | `max_open_campaigns`, a whole number from 0 to 1000000. The selection must have `target_levels` `["campaign"]`. Open means a configured status other than `ARCHIVED` or `DELETED`. Only a campaign create or copy is checked. Capabilities describe it in `open_campaigns`. |
 
 Budget types are `daily` and `lifetime`. Time values range from 1 to 2592000 seconds. Percentage strings allow up to six fractional digits and 18 digits in total. Request bodies have a 64 KiB limit. Unknown fields fail validation. Use capabilities or the [MCP schemas](/mcp/reference/guardrails) for complete bounds.
 
@@ -108,7 +109,7 @@ The quoted version above is a sample. If another writer saved a change, read the
 
 Send `policy`, `page`, and optional `summary_page` to `POST /api/guardrails/targets/preview`. Each page object has `limit` and optional `cursor`.
 
-The response separates target items from account totals. It reports `authoritative: false`, authorized account scope, and a selection basis of `budget_owner`, `account_total`, or `direct_target`. Target and summary pages have independent cursors. Keep the draft and page settings unchanged while paging. A change in the analytical data can invalidate a preview cursor.
+The response separates target items from account totals. It reports `authoritative: false`, authorized account scope, and a selection basis of `budget_owner`, `account_total`, or `direct_target`. `ProtectedTarget` and `MaximumOpenCampaigns` use `direct_target`. Target and summary pages have independent cursors. Keep the draft and page settings unchanged while paging. A change in the analytical data can invalidate a preview cursor.
 
 A preview does not create a policy or authorize a provider action. Execution uses current policies and fresh required facts.
 

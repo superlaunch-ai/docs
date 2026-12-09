@@ -5,46 +5,61 @@ description: "Add daily values from a CSV file, then use them in Insights and Ru
 
 Custom metrics let you use daily results from your own data. Values can come from a CSV file, the public API, or MCP. All three methods use the same metric and import records.
 
-You need access to an ad account and the **Custom metrics** import permission. To create or edit a metric, you also need the manage permission.
+You need access to the ad account and the **Upload custom metric values** permission (`custom_metrics.import`). To create or edit a metric, you also need **Manage custom metrics** (`custom_metrics.manage`).
 
 ## Create a metric
 
-1. Open **Custom metrics** in the Data menu.
-2. Select the ad account.
-3. Create a metric. Enter a key, name, description, value type, unit, and supported levels.
-4. Save the metric.
+1. Open **Custom metrics** in the **Data** menu.
+2. Select the **Ad account**.
+3. Select **Create metric**.
+4. Enter the **Name**, the **Key**, and the **Definition**.
+5. Choose the **Metric type**: **Imported value** or **Calculated ratio**.
+6. For an imported value, choose the **Value type** and the **Unit**. Select **Allow negative values** if the metric can be below zero.
+7. Select at least one of the **Input levels**.
+8. Select **Save metric**.
 
-Use `integer` or `decimal` for imported values. Use `count`, `currency`, or `seconds` as the unit. A metric can accept account, campaign, ad set, or ad values. Keep one meaning for each metric key. If its meaning changes, create a new metric.
+The **Value type** is **Integer** or **Decimal**. The **Unit** is **Count**, **Account currency**, or **Seconds**. A metric can accept account, campaign, ad set, or ad values. You cannot change the **Key** or **Allow negative values** after you save the metric.
 
-Calculated metrics use the `amount_per_count` or `amount_per_spend` template. Import their additive parts. The system calculates the ratio from totals.
+Keep one meaning for each metric key. If the meaning changes, create a new metric.
+
+A calculated ratio uses the **Ratio template** **Amount per count** or **Amount per spend**. Choose its **Numerator** and **Denominator**. Import the parts, and Superlaunch calculates the ratio from the totals.
 
 ## Import a CSV file
 
-1. Select **Download CSV template** for the current account. The template includes active metric keys and account fields.
-2. Enter one value for each metric, entity, and closed account date. Enter an exact decimal in the `value` column. A blank value is invalid.
-3. Select **Upload values**, then select the CSV file.
-4. Select **Prepare import**. Check row errors and the preview of current and new values.
-5. Select **Commit import** when the preview is valid.
+1. Select **Download CSV template** for the current account. The template includes the active metric keys and the account fields.
+2. Enter one value for each metric, entity, and closed account date. Enter an exact decimal in the `value` column. A blank value is not valid.
+3. Select **Upload values**, then select the **CSV file**.
+4. Select **Prepare import**. Check the row errors and the preview of current and new values.
+5. When the preview is valid, select **Commit import**.
 
-Preparation does not change values. Commit creates a task. The task page shows its ID, file, status, row counts, and confirmed progress. You can leave the page and return through **Import history**. When the task completes, select **Open in Insights**. If the file has more than one entity level, select the level first.
+Preparing an import does not change values. Commit starts a task. The task page shows its ID, file, status, row counts, and confirmed progress. You can leave the page and come back through **Import history**.
 
-A supplied `0` is a value. A missing row is unknown. A later import replaces the same metric, entity, and date. Dates that you omit stay unchanged.
+When the task is complete, select **Open in Insights**. If the file has more than one entity level, choose the **Insights level** first.
 
-Only one import can run for an ad account at a time. A failed task can leave some values applied. Check its confirmed counts. Prepare a new import to correct those values.
+A supplied `0` is a value. A missing row is unknown. A later import replaces the value for the same metric, entity, and date. Dates that you leave out stay unchanged.
+
+Only one import can run for an ad account at a time. A failed task can leave some values applied. Check its confirmed counts, then prepare a new import to correct those values.
 
 ## Read the values
 
-In **Insights**, open the metric selector and choose the **Custom metrics** group. Select custom and Meta metrics in the same report. Use the account, entity level, and date filters. A missing value stays empty.
+1. Open **Insights**.
+2. Open **Metrics** and find the **Custom metrics** group.
+3. Select the custom metrics you need. You can select Meta metrics in the same report.
+4. Set the account, the level, and the dates.
 
-You can also use a custom metric in a Rule. Rules use closed account dates and check all required custom inputs before they select a task. A missing input cannot pass through an `OR` condition or a fallback task. During an active or failed import, a Rule reads the current stored values. Run a new Rule in dry-run mode and check its decisions before you enable live actions.
+A missing value stays empty.
+
+You can also use a custom metric in a rule. Rules use closed account dates. They check all required custom values before they select a task. A missing value cannot pass through an `OR` condition or a fallback task. During an active or failed import, a rule reads the values that are stored now. Test a new rule with a dry run and check its decisions before you allow live actions. See [Create and run rules](/guides/rules).
 
 ## Use another input method
 
 - [Custom metrics API](/reference/custom-metrics-api) covers API keys, JSON and CSV preparation, commit, task status, and queries.
-- [Custom metric MCP tools](/mcp/reference/custom-metrics) lists the tool arguments and input schemas. A fresh authorized MCP client can discover all 11 tools.
+- [Custom metric MCP tools](/mcp/reference/custom-metrics) lists the tool arguments and input schemas. An authorized MCP client can discover all 11 tools.
 
 ## Access and history
 
-The metric and its values belong to one team and ad account. Reads require current account and Insights access. Imports and definition changes need their own grants. An archived metric keeps its stored values and history. An active calculated metric or enabled Rule can block archive.
+A metric and its values belong to one team and one ad account. To read them, you need current access to the account and to Insights. Imports and metric changes need their own permissions.
 
-Import history keeps the task ID and result. An operator retention command can expire unused previews after 24 hours. It can clear old task payloads after 7 or 90 days, based on task status. Current metric values remain available.
+An archived metric keeps its stored values and history. An active calculated metric or an enabled rule that uses the metric can block the archive.
+
+**Import history** keeps the task ID and the result. Superlaunch can delete unused previews after 24 hours. It can clear the details of old tasks after 7 or 90 days, based on the task status. Current metric values stay available.

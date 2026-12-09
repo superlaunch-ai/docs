@@ -1,0 +1,34 @@
+---
+title: "Reuse copy from the library"
+description: "Save approved copy once and use it in Creatives, Launches and Lanes."
+---
+
+The Copy library holds saved copies, such as **Black Friday 2026**. Each entry has a name, copy for each language, an optional call to action and tags. The default language's copy is the fallback for the other languages: an ad uses it only when the Creative has no copy in the ad's language.
+
+Open **Copy library** to find entries by name or tag. Select **Show archived** to see archived entries. Each entry shows how many Lanes use it and how many Creatives it was inserted into.
+
+## Create an entry
+
+1. Select **New copy**.
+2. Enter the **Name** and choose the **Default language**.
+3. If you want, choose the **Call to action** and add **Tags**. Without a call to action, the ad keeps the Creative's button.
+4. Write the copy. The default language needs its text. Other languages hold only what differs.
+5. Select **Create copy**.
+
+## Insert into a Creative
+
+Select **Insert from library** on a Creative or on one variation. Superlaunch copies the entry's text once. Each language of the entry replaces that language's copy, and other languages stay. Inserted into the Creative, the entry's call to action becomes the Creative's call to action. There is no link. Later edits of the entry never change the Creative. The Creative's history records the insert.
+
+## Use in a Launch or Lane
+
+Select **Use from Copy library** in the **Copy** step of a Launch or Lane. The Lane keeps a link to the entry and launches its current text from its next launch. Ads that already launched keep their copy. Select **Make my own copy** to replace the link with the entry's current text as the Lane's own copy.
+
+## Edit or archive an entry
+
+To save a change, select **Save copy**. If Lanes use the entry, Superlaunch first shows how many Lanes change from their next launch. Select the **Save and update** button, such as **Save and update 2 Lanes**. Each save adds one entry to the entry's history: who changed which field, and when.
+
+If someone saved the entry after you opened it, it shows "Someone saved this entry while you were editing", and you cannot save. Select **Load latest**, or **Discard mine and load latest** if you have changes. Then repeat your change.
+
+Select **Archive entry** to archive it. If Lanes use the entry, a warning names them first. Those Lanes then keep launching its last text and show **Library entry archived**. Creatives do not change. Select **Restore entry** to edit an archived entry again.
+
+Agents use the `launcher_copy_library_*` tools. `launcher_copy_library_insert` inserts an entry into a Creative, and `launcher_lanes_own_copy` makes a Lane's own copy.

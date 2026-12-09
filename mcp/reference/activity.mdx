@@ -9,7 +9,7 @@ Check capabilities and current access before a write. Use the exact tool argumen
 
 ## activity_list
 
-Search the complete authorized tool, action, and rule-run log. Use exact filters for known fields or `query` for case-insensitive text search across tool, action, member, target, request, and error metadata. Follow `next_cursor` until `complete` is true.
+Search the complete authorized tool, action, and rule-run log. Use exact filters for known fields or `query` for case-insensitive text search across tool, action, member, target, request, and error metadata, the names of ad accounts, rules, connections and launches, and the result summary of a tool call (such as 'Created Template "Spring"'). `launch_id` lists a launch's run, its Meta writes and the submit call that made it. `next_cursor` is a string: pass it back as `cursor` unchanged until `complete` is true; pages never repeat an entry. A page keeps the entries that fit 64 KB, so it can hold fewer than `limit`. A launch_run entry has `launch`: its summary (id, name, status, error_code, cancel_requested_at, cleanup_requested_at and object_counts); activity_get gives who started it, its objects and its rollback. A lane_run entry has `lane_run` (trigger, outcome, reason_text and the launch it made).
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -51,6 +51,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "action",
                 "rule_run",
                 "launch_run",
+                "lane_run",
                 "creative_import"
               ],
               "type": "string"
@@ -251,10 +252,20 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
           "type": "integer"
         },
         "cursor": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          ],
           "default": 0,
-          "maximum": 4294967295,
-          "minimum": 0,
-          "type": "integer"
+          "description": "next_cursor of the previous page; leave it out for the first page. A page never shows entries that started after the first page was read, so following next_cursor never repeats or skips an entry."
         }
       },
       "type": "object"
@@ -273,7 +284,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
 
 ## activity_get
 
-Read one complete authorized activity record by ID.
+Read one complete authorized activity record by ID. A launch_run entry (and each of its Meta writes) has `launch`: launch_id, launch_name, started_by (kind user, agent or lane, with the Lane name), status, started_at, finished_at, error, object_counts (campaigns, adsets, ads), objects (each with its Meta ID and ads_manager_url) and rollback (deleted, and left_in_meta when the clean-up failed; null for a completed launch). objects and rollback.left_in_meta hold the first 100 of object_counts: page the rest with launcher_launches_objects (ad_account_id and launch_id). A lane_run entry has `lane_run`: trigger (schedule or manual), outcome (launched, nothing_to_launch or failed), reason_text, launch_id, launch_status, eligible_count and selected_count.
 
 **Access:** `mcp:read`. Workspace and target permissions also apply.
 
@@ -349,6 +360,7 @@ Keep the argument nesting shown in the schema. Expand it for nested fields, allo
                 "action",
                 "rule_run",
                 "launch_run",
+                "lane_run",
                 "creative_import"
               ],
               "type": "string"
